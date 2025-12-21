@@ -1,5 +1,6 @@
 {
     "cSpell.words": [
         "Roboflow"
-    ]
+    ],
+    "git.ignoreLimitWarning": true
 }

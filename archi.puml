@@ -1,0 +1,105 @@
+@startuml
+title AI Career Ecosystem - System Architecture
+
+actor Student
+actor "Placement Officer" as TPO
+actor Admin
+
+rectangle "Frontend (Next.js)" {
+  component FE_Student as "Student Portal"
+  component FE_TPO as "TPO Dashboard"
+  component FE_Admin as "Admin Console"
+  component FE_Practice as "Practice UI"
+  component FE_Learn as "Learning UI"
+  component FE_Tools as "AI Tools UI"
+  component FE_Comp as "Competitions UI"
+}
+
+rectangle "Backend (Node.js)" {
+  component Auth as "Auth Service"
+  component Onboard as "Role-Fit Exam"
+  component Readiness as "Readiness Engine"
+  component Learning as "Learning Engine"
+  component Coding as "Coding Engine"
+  component Aptitude as "Aptitude Engine"
+  component Competition as "Competition Engine"
+  component Leaderboard as "Leaderboard Engine"
+  component AITools as "AI Tools Service"
+  component JD as "JD Analyzer"
+  component Mentor as "AI Mentor"
+  component Interview as "AI Interview"
+  component Dashboards as "Dashboard Service"
+  component Analytics as "Analytics Service"
+}
+
+database Supabase as "Supabase"
+node Convex as "Convex"
+node Cloudinary as "Cloudinary"
+
+rectangle "Hugging Face API" {
+  component HF_NER as "NER Model"
+  component HF_Role as "Role Classifier"
+  component HF_Summary as "Summarizer"
+  component HF_Resume as "Resume Screening"
+  component HF_Ideas as "Project Ideas"
+  component HF_LI as "LinkedIn Optimizer"
+}
+
+' ==== USER FLOWS =====
+Student --> FE_Student
+Student --> FE_Practice
+Student --> FE_Learn
+Student --> FE_Tools
+Student --> FE_Comp
+
+TPO --> FE_TPO
+Admin --> FE_Admin
+
+' ==== FRONTEND → BACKEND ====
+FE_Student --> Auth
+FE_Student --> Onboard
+FE_Student --> Readiness
+FE_Learn --> Learning
+FE_Practice --> Coding
+FE_Practice --> Aptitude
+
+FE_Comp --> Competition
+FE_Tools --> AITools
+FE_Tools --> JD
+FE_Tools --> Mentor
+FE_Tools --> Interview
+
+FE_TPO --> Dashboards
+FE_Admin --> Dashboards
+
+' ==== BACKEND → DATABASES ====
+Auth --> Supabase
+Onboard --> Supabase
+Readiness --> Supabase
+Learning --> Supabase
+Coding --> Supabase
+Aptitude --> Supabase
+Competition --> Supabase
+Dashboards --> Supabase
+Analytics --> Supabase
+
+Leaderboard --> Convex
+Competition --> Convex
+Mentor --> Convex
+
+Auth --> Cloudinary
+
+' ==== BACKEND → HUGGINGFACE ====
+JD --> HF_NER
+JD --> HF_Role
+JD --> HF_Summary
+
+AITools --> HF_Resume
+AITools --> HF_LI
+AITools --> HF_Ideas
+AITools --> HF_Summary
+
+Interview --> HF_Role
+Mentor --> HF_Ideas
+
+@enduml
