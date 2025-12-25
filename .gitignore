@@ -1,6 +1,7 @@
 # Dependencies
-node_modules/
-.next/
+backend/node_modules/
+frontend1/node_modules/
+frontend1/.next/
 .pnp
 .pnp.js
 
