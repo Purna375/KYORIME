@@ -16,6 +16,8 @@ const quizRoutes = require('./routes/quizRoutes');
 const resumeRoutes = require('./routes/resumeRoutes');
 const coverLetterRoutes = require('./routes/coverLetterRoutes');
 const courseRoutes = require('./routes/courseRoutes');
+const profileRoutes = require('./routes/profileRoutes');
+const assessmentRoutes = require('./routes/assessmentRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -62,6 +64,8 @@ app.use('/api/quiz', quizRoutes);
 app.use('/api/resume', resumeRoutes);
 app.use('/api/cover-letter', coverLetterRoutes);
 app.use('/api/courses', courseRoutes);
+app.use('/api/profile', profileRoutes);
+app.use('/api/assessment', assessmentRoutes);
 
 // 404 handler
 app.use(notFound);

@@ -1,105 +1,494 @@
-@startuml
-title AI Career Ecosystem - System Architecture
+@startuml KALKI_Platform_Complete_Architecture
+ ' !theme cerulean-outline
+skinparam defaultFontColor #000000
+skinparam defaultBorderColor #2F4F4F
+skinparam componentBorderColor #2F4F4F
+skinparam packageBorderColor #2F4F4F
+skinparam databaseBorderColor #2F4F4F
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam linetype ortho
 
-actor Student
-actor "Placement Officer" as TPO
-actor Admin
+title KALKI - AI-Powered Career Readiness Platform\n<size:14>Complete System Architecture & Workflow</size>
 
-rectangle "Frontend (Next.js)" {
-  component FE_Student as "Student Portal"
-  component FE_TPO as "TPO Dashboard"
-  component FE_Admin as "Admin Console"
-  component FE_Practice as "Practice UI"
-  component FE_Learn as "Learning UI"
-  component FE_Tools as "AI Tools UI"
-  component FE_Comp as "Competitions UI"
+'================================
+' ACTORS & USER ROLES
+'================================
+together {
+  actor "Student\\nLearner" as Student #ADD8E6
+  actor "Placement\\nOfficer" as TPO #90EE90
+  actor "System\\nAdmin" as Admin #F08080
+  actor "AI Services" as AI #FF69B4
 }
 
-rectangle "Backend (Node.js)" {
-  component Auth as "Auth Service"
-  component Onboard as "Role-Fit Exam"
-  component Readiness as "Readiness Engine"
-  component Learning as "Learning Engine"
-  component Coding as "Coding Engine"
-  component Aptitude as "Aptitude Engine"
-  component Competition as "Competition Engine"
-  component Leaderboard as "Leaderboard Engine"
-  component AITools as "AI Tools Service"
-  component JD as "JD Analyzer"
-  component Mentor as "AI Mentor"
-  component Interview as "AI Interview"
-  component Dashboards as "Dashboard Service"
-  component Analytics as "Analytics Service"
+'================================
+' PRESENTATION LAYER - FRONTEND
+'================================
+package "Frontend Layer (Next.js 15 + React 19)" #E8F4F8 {
+
+  together {
+    component "Authentication System\n- Sign In/Sign Up\n- OAuth Integration\n- Session Management\n- Password Reset" as Auth_UI #87CEEB
+    component "Onboarding Flow\n- Profile Creation\n- Role Selection\n- AI Assessment\n- Score Calculation" as Onboard_UI #87CEEB
+  }
+
+  package "Core Dashboard Modules" #D4E8F0 {
+    component "Analytics Dashboard\n- Readiness Score (0-1000)\n- Progress Tracking\n- Performance Metrics\n- Skill Gap Analysis" as Dashboard_UI #4682B4
+    component "Learning Management\n- AI Course Generator\n- Video Integration\n- Chapter Progress\n- Certificate Generation" as Learning_UI #4682B4
+    component "Interactive Coding\n- Monaco Editor\n- Multi-language Support\n- Real-time Execution\n- Code Sandbox" as Coding_UI #4682B4
+    component "Assessment System\n- MCQ Tests\n- Coding Challenges\n- Timed Assessments\n- Auto-grading" as Quiz_UI #4682B4
+  }
+
+  package "AI-Powered Career Tools" #C8E0EC {
+    component "Resume Builder\n- LaTeX Compilation\n- ATS Optimization\n- PDF Export\n- Template Library" as Resume_UI #5F9EA0
+    component "Cover Letter Generator\n- AI Customization\n- Job Matching\n- Multi-format Output" as CoverLetter_UI #5F9EA0
+    component "Portfolio Manager\n- Project Showcase\n- AI Enhancement\n- SEO Optimization\n- Export Options" as Portfolio_UI #5F9EA0
+    component "Project Ideas Generator\n- AI-Powered Ideas\n- Tech Stack Suggestions\n- Implementation Guides\n- Difficulty Scoring" as ProjectIdea_UI #5F9EA0
+    component "AI Interview Prep\n- Mock Interviews\n- Real-time Feedback\n- Performance Analysis\n- Question Bank" as Interview_UI #5F9EA0
+  }
+
+  component "Gamification & Social\n- Leaderboards\n- Achievements\n- Competitions\n- Peer Learning" as Competition_UI #FFD700
+  component "TPO Management\n- Student Analytics\n- Placement Tracking\n- Reports Generation\n- Bulk Operations" as TPO_UI #90EE90
+  component "Admin Console\n- System Monitoring\n- User Management\n- Content Moderation\n- Analytics" as Admin_UI #F08080
 }
 
-database Supabase as "Supabase"
-node Convex as "Convex"
-node Cloudinary as "Cloudinary"
+'================================
+' APPLICATION LAYER - BACKEND
+'================================
+package "Backend Layer (Node.js + Express.js)" #FFF8DC {
 
-rectangle "Hugging Face API" {
-  component HF_NER as "NER Model"
-  component HF_Role as "Role Classifier"
-  component HF_Summary as "Summarizer"
-  component HF_Resume as "Resume Screening"
-  component HF_Ideas as "Project Ideas"
-  component HF_LI as "LinkedIn Optimizer"
+  package "Authentication & Security" #F0E68C {
+    component "Auth Service\n- JWT Tokens\n- Role-based Access\n- Session Management\n- Password Hashing" as Auth_Service #FFD700
+    component "Security Middleware\n- Rate Limiting\n- Input Validation\n- CORS Protection\n- XSS Prevention" as Security_Service #FFD700
+  }
+
+  package "User Management" #F0E68C {
+    component "Profile Service\n- User Management\n- College Info\n- Preferences\n- Account Settings" as Profile_Service #FFD700
+    component "Role Management\n- Job Roles\n- Skill Mapping\n- Career Paths\n- Industry Standards" as Role_Service #FFD700
+  }
+
+  package "Assessment Engine" #F5DEB3 {
+    component "Question Generation\n- AI Question Creation\n- Difficulty Balancing\n- Skill Assessment\n- Dynamic Content" as Question_Service #DAA520
+    component "Assessment Controller\n- Test Management\n- Answer Evaluation\n- Score Calculation\n- Result Processing" as Assessment_Service #DAA520
+    component "Code Execution Engine\n- Sandbox Environment\n- Multi-language Support\n- Test Case Validation\n- Performance Metrics" as Code_Service #DAA520
+  }
+
+  package "Learning & Content" #F5DEB3 {
+    component "Course Management\n- AI Course Generation\n- Chapter Organization\n- Progress Tracking\n- Learning Analytics" as Course_Service #DAA520
+    component "Quiz System\n- Question Bank Management\n- Test Creation\n- Result Analysis\n- Performance Insights" as Quiz_Service #DAA520
+    component "Content Generation\n- AI Content Creation\n- Template Management\n- Format Conversion\n- Quality Assurance" as Content_Service #DAA520
+  }
+
+  package "Career Tools Suite" #FAEBD7 {
+    component "Resume AI\n- Content Analysis\n- ATS Optimization\n- LaTeX Rendering\n- PDF Generation" as Resume_Service #CD853F
+    component "Cover Letter AI\n- Job Analysis\n- Personalization\n- Tone Matching\n- Format Optimization" as CoverLetter_Service #CD853F
+    component "Portfolio AI\n- Content Enhancement\n- Design Suggestions\n- SEO Optimization\n- Media Processing" as Portfolio_Service #CD853F
+    component "Project Ideas AI\n- Trend Analysis\n- Tech Stack Matching\n- Feasibility Scoring\n- Implementation Planning" as ProjectIdea_Service #CD853F
+  }
+
+  package "Real-time Features" #FAEBD7 {
+    component "Competition Engine\n- Live Leaderboards\n- Real-time Updates\n- Tournament Management\n- Achievement System" as Competition_Service #CD853F
+    component "Collaboration Tools\n- Peer Learning\n- Code Reviews\n- Mentoring System\n- Discussion Forums" as Collaboration_Service #CD853F
+  }
+
+  package "System Services" #FFE4B5 {
+    component "Notification Service\n- Email/SMS Alerts\n- Push Notifications\n- Event Triggers\n- Template Engine" as Notification_Service #BC8F8F
+    component "Logger & Monitoring\n- Winston Logging\n- Error Tracking\n- Performance Monitoring\n- Audit Trails" as Logger_Service #BC8F8F
+    component "Background Jobs\n- Queue Management\n- Scheduled Tasks\n- Report Generation\n- Data Processing" as Job_Service #BC8F8F
+  }
 }
 
-' ==== USER FLOWS =====
-Student --> FE_Student
-Student --> FE_Practice
-Student --> FE_Learn
-Student --> FE_Tools
-Student --> FE_Comp
+'================================
+' DATA LAYER - DATABASES & STORAGE
+'================================
+package "Data Layer & Storage" #E0FFE0 {
 
-TPO --> FE_TPO
-Admin --> FE_Admin
+  database "Supabase (PostgreSQL)\n\n**Authentication:**\n- auth.users\n- user_sessions\n\n**User Management:**\n- user_profiles\n- user_roles\n- job_roles\n\n**Assessment System:**\n- assessment_questions\n- user_assessments\n- user_assessment_answers\n- job_readiness_scores\n\n**Learning Platform:**\n- courses\n- chapters\n- enrollments\n- course_progress\n- certificates\n\n**Career Tools:**\n- resumes\n- cover_letters\n- portfolios\n- project_ideas\n\n**Gamification:**\n- achievements\n- badges\n- user_stats\n\n**Admin:**\n- system_logs\n- user_activity\n- reports" as Supabase #90EE90
 
-' ==== FRONTEND → BACKEND ====
-FE_Student --> Auth
-FE_Student --> Onboard
-FE_Student --> Readiness
-FE_Learn --> Learning
-FE_Practice --> Coding
-FE_Practice --> Aptitude
+  database "Convex (Real-time)\n\n**Live Features:**\n- leaderboards\n- competitions\n- live_sessions\n- chat_messages\n- notifications\n\n**Real-time Updates:**\n- user_presence\n- typing_indicators\n- live_collaboration\n- event_streams" as Convex #98FB98
 
-FE_Comp --> Competition
-FE_Tools --> AITools
-FE_Tools --> JD
-FE_Tools --> Mentor
-FE_Tools --> Interview
+  cloud "Cloudinary (Media)\n\n**User Content:**\n- profile_images\n- resume_pdfs\n- portfolio_media\n- course_assets\n- certificates\n\n**AI Generated:**\n- optimized_images\n- thumbnails\n- previews" as Cloudinary #87CEEB
 
-FE_TPO --> Dashboards
-FE_Admin --> Dashboards
+  database "Redis (Cache)\n\n**Session Storage:**\n- user_sessions\n- jwt_blacklist\n\n**Performance:**\n- api_cache\n- leaderboard_cache\n- assessment_cache\n\n**Rate Limiting:**\n- request_counts\n- ip_tracking" as Redis #FFB6C1
+}
 
-' ==== BACKEND → DATABASES ====
-Auth --> Supabase
-Onboard --> Supabase
-Readiness --> Supabase
-Learning --> Supabase
-Coding --> Supabase
-Aptitude --> Supabase
-Competition --> Supabase
-Dashboards --> Supabase
-Analytics --> Supabase
+'================================
+' EXTERNAL AI & THIRD-PARTY SERVICES
+'================================
+package "AI & External Services" #FFE4E1 {
 
-Leaderboard --> Convex
-Competition --> Convex
-Mentor --> Convex
+  cloud "Groq AI (Primary)\n\n**Qwen-2.5-72B:**\n- Assessment Questions\n- Course Content\n- Resume Writing\n- Cover Letters\n- Quiz Generation\n- Code Analysis" as Groq #FF69B4
 
-Auth --> Cloudinary
+  cloud "Google Gemini 2.0\n\n**Gemini Pro:**\n- Project Ideas\n- Interview Prep\n- Content Enhancement\n- Code Review\n- Career Advice" as Gemini #FF6347
 
-' ==== BACKEND → HUGGINGFACE ====
-JD --> HF_NER
-JD --> HF_Role
-JD --> HF_Summary
+  cloud "Hugging Face\n\n**NLP Models:**\n- Text Analysis\n- Sentiment Analysis\n- Content Classification\n- Language Detection" as HuggingFace #DDA0DD
 
-AITools --> HF_Resume
-AITools --> HF_LI
-AITools --> HF_Ideas
-AITools --> HF_Summary
+  cloud "LaTeX Compiler\n\n**Document Generation:**\n- Resume Rendering\n- PDF Creation\n- Mathematical Typesetting\n- Document Formatting" as LaTeX #DDA0DD
 
-Interview --> HF_Role
-Mentor --> HF_Ideas
+  cloud "Email Service\n\n**Communication:**\n- Welcome Emails\n- Assessment Results\n- Notifications\n- Marketing Campaigns" as EmailService #87CEEB
+
+  cloud "Monitoring & Analytics\n\n**Application Monitoring:**\n- Error Tracking\n- Performance Metrics\n- User Analytics\n- Business Intelligence" as Monitoring #FFA500
+}
+
+'================================
+' DEPLOYMENT & INFRASTRUCTURE
+'================================
+package "Infrastructure & Deployment" #F0F8FF {
+
+  cloud "Frontend Deployment\n\n**Vercel/Netlify:**\n- Static Site Generation\n- CDN Distribution\n- Edge Functions\n- Automatic Scaling" as Frontend_Deploy #4682B4
+
+  cloud "Backend Deployment\n\n**Railway/Render:**\n- Container Orchestration\n- Auto-scaling\n- Load Balancing\n- Environment Management" as Backend_Deploy #FFD700
+
+  cloud "Database Hosting\n\n**Supabase:**\n- Managed PostgreSQL\n- Automatic Backups\n- Real-time Features\n- Row Level Security" as Database_Deploy #90EE90
+
+  cloud "Real-time Services\n\n**Convex:**\n- Serverless Functions\n- Real-time Database\n- Global CDN\n- Automatic Scaling" as Realtime_Deploy #98FB98
+
+  cloud "Media Storage\n\n**Cloudinary:**\n- Global CDN\n- Image Optimization\n- Video Processing\n- Automatic Backups" as Media_Deploy #87CEEB
+
+  cloud "AI Services\n\n**Managed APIs:**\n- Rate Limiting\n- Usage Monitoring\n- Cost Optimization\n- Fallback Systems" as AI_Deploy #FF69B4
+}
+
+'================================
+' USER JOURNEY CONNECTIONS
+'================================
+Student -down-> Auth_UI : "Login/Register"
+Student -down-> Onboard_UI : "Complete Profile"
+Student -down-> Dashboard_UI : "View Analytics"
+Student -down-> Learning_UI : "Take Courses"
+Student -down-> Coding_UI : "Practice Coding"
+Student -down-> Quiz_UI : "Take Assessments"
+Student -down-> Resume_UI : "Build Resume"
+Student -down-> CoverLetter_UI : "Generate Letters"
+Student -down-> Portfolio_UI : "Manage Portfolio"
+Student -down-> ProjectIdea_UI : "Get Ideas"
+Student -down-> Interview_UI : "Practice Interviews"
+Student -down-> Competition_UI : "Join Competitions"
+
+TPO -down-> TPO_UI : "Monitor Students"
+TPO -down-> Dashboard_UI : "View Reports"
+
+Admin -down-> Admin_UI : "System Management"
+Admin -down-> TPO_UI : "Admin Override"
+
+'================================
+' FRONTEND → BACKEND FLOWS
+'================================
+Auth_UI -down-> Auth_Service : "Authentication"
+Onboard_UI -down-> Profile_Service : "Profile Management"
+Onboard_UI -down-> Assessment_Service : "Assessment Flow"
+Dashboard_UI -down-> Profile_Service : "User Data"
+Learning_UI -down-> Course_Service : "Course Operations"
+Coding_UI -down-> Code_Service : "Code Execution"
+Quiz_UI -down-> Quiz_Service : "Quiz Management"
+Resume_UI -down-> Resume_Service : "Resume Generation"
+CoverLetter_UI -down-> CoverLetter_Service : "Letter Creation"
+Portfolio_UI -down-> Portfolio_Service : "Portfolio Management"
+ProjectIdea_UI -down-> ProjectIdea_Service : "Idea Generation"
+Interview_UI -down-> Assessment_Service : "Interview Prep"
+Competition_UI -down-> Competition_Service : "Competition Logic"
+TPO_UI -down-> Profile_Service : "Student Management"
+Admin_UI -down-> Auth_Service : "User Administration"
+
+'================================
+' BACKEND → DATABASE FLOWS
+'================================
+Auth_Service -down-> Supabase : "User Auth Data"
+Profile_Service -down-> Supabase : "Profile Data"
+Role_Service -down-> Supabase : "Role Data"
+Assessment_Service -down-> Supabase : "Assessment Data"
+Course_Service -down-> Supabase : "Course Data"
+Quiz_Service -down-> Quiz_Service : "Quiz Data"
+Resume_Service -down-> Supabase : "Resume Data"
+CoverLetter_Service -down-> Supabase : "Letter Data"
+Portfolio_Service -down-> Supabase : "Portfolio Data"
+ProjectIdea_Service -down-> Supabase : "Project Data"
+Competition_Service -down-> Convex : "Real-time Data"
+Notification_Service -down-> Supabase : "Notification Logs"
+
+'================================
+' BACKEND → EXTERNAL SERVICES
+'================================
+Question_Service -right-> Groq : "Question Generation"
+Content_Service -right-> Groq : "Content Creation"
+Resume_Service -right-> Groq : "Resume Content"
+CoverLetter_Service -right-> Groq : "Letter Content"
+ProjectIdea_Service -right-> Gemini : "Idea Generation"
+Interview_UI -right-> Gemini : "Interview Prep"
+Resume_Service -right-> LaTeX : "PDF Generation"
+CoverLetter_Service -right-> LaTeX : "PDF Generation"
+Notification_Service -right-> EmailService : "Email Delivery"
+Logger_Service -right-> Monitoring : "Error Tracking"
+
+'================================
+' INFRASTRUCTURE CONNECTIONS
+'================================
+Frontend_Deploy -down-> Frontend_UI : "Hosts"
+Backend_Deploy -down-> Auth_Service : "Hosts"
+Database_Deploy -down-> Supabase : "Hosts"
+Realtime_Deploy -down-> Convex : "Hosts"
+Media_Deploy -down-> Cloudinary : "Hosts"
+AI_Deploy -right-> Groq : "Hosts"
+AI_Deploy -right-> Gemini : "Hosts"
+
+'================================
+' SECURITY & MONITORING OVERLAY
+'================================
+Security_Service ..> Auth_UI : "Protects"
+Security_Service ..> Learning_UI : "Validates"
+Security_Service ..> Resume_UI : "Secures"
+Logger_Service ..> Auth_Service : "Logs"
+Logger_Service ..> Assessment_Service : "Audits"
+Monitoring ..> Backend_Deploy : "Monitors"
+
+'================================
+' LEGEND & SYSTEM METRICS
+'================================
+legend right
+  <size:12>**Technology Stack**</size>
+  |= Component |= Technology |
+  | Frontend | Next.js 15, React 19, TailwindCSS |
+  | Backend | Node.js, Express.js 5 |
+  | Database | Supabase (PostgreSQL), Convex |
+  | Real-time | Convex, Socket.io |
+  | Storage | Cloudinary, Redis |
+  | AI Models | Groq (Qwen), Gemini 2.0 |
+  | Auth | Supabase Auth, JWT |
+  | Security | Helmet, CORS, Rate Limiting |
+  | Deployment | Vercel, Railway, Supabase |
+  | Monitoring | Winston, Sentry, Analytics |
+
+  <size:12>**System Scale**</size>
+  ✅ 10,000+ Users
+  ✅ 50+ Job Roles
+  ✅ 1M+ Assessment Questions
+  ✅ 100+ AI-Generated Courses
+  ✅ Real-time Competitions
+  ✅ Multi-tenant Architecture
+
+  <size:12>**Key Workflows**</size>
+  🔄 User Onboarding → Assessment → Scoring
+  🔄 Course Generation → Learning → Certification
+  🔄 Resume Building → ATS Optimization → PDF Export
+  🔄 Live Coding → Execution → Leaderboards
+  🔄 AI Interview → Feedback → Improvement
+endlegend
+
+note top of Supabase
+  **Row Level Security (RLS)**
+  All tables protected with
+  user-based access policies
+end note
+
+note bottom of Groq
+  **Primary AI Engine**
+  Qwen-2.5-72B-Instruct for
+  content generation and analysis
+end note
+
+@enduml
+
+'================================
+' ACTORS & USER ROLES
+'================================
+together {
+  actor "Student\\nLearner" as Student #ADD8E6
+  actor "Placement\\nOfficer" as TPO #90EE90
+  actor "System\\nAdmin" as Admin #F08080
+}
+
+'================================
+' PRESENTATION LAYER - FRONTEND
+'================================
+package "Frontend Layer (Next.js 15)" #E8F4F8 {
+  
+  together {
+    component "Authentication\n- Sign In/Sign Up\n- OAuth Integration\n- Session Management" as Auth_UI #87CEEB
+    component "Onboarding Flow\n- Profile Creation\n- Role Selection\n- Initial Assessment" as Onboard_UI #87CEEB
+  }
+  
+  package "Student Dashboard Modules" #D4E8F0 {
+    component "Analytics Dashboard\n- Readiness Score\n- Progress Tracking\n- Performance Metrics" as Dashboard_UI #4682B4
+    component "Learning Platform\n- AI Course Generator\n- Video Integration\n- Progress Tracking" as Learning_UI #4682B4
+    component "Coding Practice\n- Monaco Editor\n- Real-time Execution\n- Multi-language Support" as Coding_UI #4682B4
+    component "Quiz System\n- MCQ Assessments\n- Timed Tests\n- Auto-grading" as Quiz_UI #4682B4
+  }
+  
+  package "AI-Powered Tools" #C8E0EC {
+    component "Resume Builder\n- LaTeX Compilation\n- ATS Optimization\n- PDF Export" as Resume_UI #5F9EA0
+    component "Cover Letter Generator\n- AI Customization\n- Job Matching\n- Template Library" as CoverLetter_UI #5F9EA0
+    component "Portfolio Manager\n- Project Showcase\n- AI Enhancement\n- Export Options" as Portfolio_UI #5F9EA0
+    component "Project Ideas Generator\n- AI-Powered Ideas\n- Tech Stack Suggestions\n- Implementation Guides" as ProjectIdea_UI #5F9EA0
+    component "AI Interview Prep\n- Mock Interviews\n- Real-time Feedback\n- Performance Analysis" as Interview_UI #5F9EA0
+  }
+  
+  component "Competitions\nLeaderboard\nChallenges" as Competition_UI #FFD700
+  component "TPO Dashboard\n- Student Analytics\n- Placement Tracking\n- Reports Generation" as TPO_UI #90EE90
+}
+
+'================================
+' APPLICATION LAYER - BACKEND
+'================================
+package "Backend Layer (Express.js)" #FFF8DC {
+  
+  package "Core Services" #F0E68C {
+    component "Auth Service\n- JWT Tokens\n- Role-based Access\n- Session Mgmt" as Auth_Service #FFD700
+    component "Profile Service\n- User Management\n- College Info\n- Preferences" as Profile_Service #FFD700
+    component "Assessment Engine\n- Question Bank\n- Auto-grading\n- Score Calculation" as Assessment_Service #FFD700
+  }
+  
+  package "Learning & Practice Modules" #F5DEB3 {
+    component "Course Controller\n- AI Course Gen\n- Chapter Management\n- Enrollment Tracking" as Course_Service #DAA520
+    component "Quiz Controller\n- Question Generation\n- Test Management\n- Results Analysis" as Quiz_Service #DAA520
+    component "Code Execution\n- Multi-language Support\n- Sandbox Environment\n- Real-time Results" as Code_Service #DAA520
+  }
+  
+  package "AI-Powered Generators" #FAEBD7 {
+    component "Resume Generator\n- LaTeX Compilation\n- ATS Scoring\n- Format Export" as Resume_Service #CD853F
+    component "Cover Letter AI\n- Job Analysis\n- Personalization\n- Multi-format Output" as CoverLetter_Service #CD853F
+    component "Portfolio AI\n- Content Enhancement\n- Design Suggestions\n- SEO Optimization" as Portfolio_Service #CD853F
+    component "Project Idea AI\n- Trend Analysis\n- Tech Matching\n- Difficulty Scoring" as ProjectIdea_Service #CD853F
+  }
+  
+  package "Middleware & Utilities" #FFE4B5 {
+    component "Security Layer\n- Rate Limiting\n- Input Validation\n- Error Handling" as Middleware #BC8F8F
+    component "Logger Service\n- Winston Logging\n- Error Tracking\n- Audit Trails" as Logger #BC8F8F
+  }
+}
+
+'================================
+' DATA LAYER - DATABASES
+'================================
+package "Data Layer" #E0FFE0 {
+  
+  database "Supabase (PostgreSQL)\n\n**Core Tables:**\n- auth.users\n- user_profiles\n- job_roles\n- user_roles\n\n**Assessment:**\n- assessment_questions\n- user_assessments\n- user_assessment_answers\n- job_readiness_scores\n\n**Learning:**\n- courses\n- chapters\n- enrollments\n- course_views\n\n**Quiz System:**\n- quizzes\n- quiz_questions\n- quiz_attempts\n- quiz_results\n\n**Career Tools:**\n- resumes\n- cover_letters\n- portfolios\n- project_ideas" as Supabase #90EE90
+  
+  database "Convex\n\n- Real-time Updates\n- Leaderboards\n- Competition Data\n- Live Mentoring\n- Chat/Messages" as Convex #98FB98
+  
+  cloud "Cloudinary\n\n- Profile Images\n- Resume PDFs\n- Portfolio Media\n- Course Assets" as Cloudinary #87CEEB
+}
+
+'================================
+' EXTERNAL AI SERVICES
+'================================
+package "AI & ML Services" #FFE4E1 {
+  
+  cloud "Hugging Face\n\n**Qwen Model:**\n- Course Generation\n- Quiz Creation\n- Resume Writing\n- Cover Letters\n- Portfolio Content" as HuggingFace #FF69B4
+  
+  cloud "Google Gemini\n\n**Gemini 2.0:**\n- Project Ideas\n- Code Analysis\n- Interview Prep\n- Content Enhancement" as Gemini #FF6347
+  
+  cloud "LaTeX Compiler\n\n- Resume Rendering\n- PDF Generation\n- Document Formatting" as LaTeX #DDA0DD
+}
+
+'================================
+' USER CONNECTIONS
+'================================
+Student -down-> Auth_UI
+Student -down-> Dashboard_UI
+Student -down-> Learning_UI
+Student -down-> Coding_UI
+Student -down-> Resume_UI
+
+TPO -down-> TPO_UI
+Admin -down-> TPO_UI
+
+'================================
+' FRONTEND → BACKEND FLOWS
+'================================
+Auth_UI -down-> Auth_Service
+Onboard_UI -down-> Profile_Service
+Onboard_UI -down-> Assessment_Service
+Dashboard_UI -down-> Profile_Service
+Learning_UI -down-> Course_Service
+Coding_UI -down-> Code_Service
+Quiz_UI -down-> Quiz_Service
+Resume_UI -down-> Resume_Service
+CoverLetter_UI -down-> CoverLetter_Service
+Portfolio_UI -down-> Portfolio_Service
+ProjectIdea_UI -down-> ProjectIdea_Service
+Interview_UI -down-> Assessment_Service
+Competition_UI -down-> Code_Service
+TPO_UI -down-> Profile_Service
+
+'================================
+' BACKEND → DATABASE FLOWS
+'================================
+Auth_Service -down-> Supabase
+Auth_Service -down-> Cloudinary
+Profile_Service -down-> Supabase
+Assessment_Service -down-> Supabase
+Course_Service -down-> Supabase
+Quiz_Service -down-> Supabase
+Code_Service -down-> Supabase
+Resume_Service -down-> Supabase
+CoverLetter_Service -down-> Supabase
+Portfolio_Service -down-> Supabase
+Portfolio_Service -down-> Cloudinary
+ProjectIdea_Service -down-> Supabase
+Competition_UI -down-> Convex
+
+'================================
+' BACKEND → AI SERVICE FLOWS
+'================================
+Course_Service -right-> HuggingFace : Qwen API
+Quiz_Service -right-> HuggingFace : Qwen API
+Resume_Service -right-> HuggingFace : Qwen API
+Resume_Service -right-> LaTeX : PDF Gen
+CoverLetter_Service -right-> HuggingFace : Qwen API
+CoverLetter_Service -right-> LaTeX : PDF Gen
+Portfolio_Service -right-> HuggingFace : Qwen API
+ProjectIdea_Service -right-> Gemini : Gemini 2.0
+Interview_UI -right-> Gemini : Gemini 2.0
+
+'================================
+' MIDDLEWARE CONNECTIONS
+'================================
+Auth_UI ..> Middleware : validate
+Learning_UI ..> Middleware : validate
+Coding_UI ..> Middleware : validate
+Resume_UI ..> Middleware : validate
+
+Auth_Service ..> Logger : log
+Profile_Service ..> Logger : log
+Assessment_Service ..> Logger : log
+Course_Service ..> Logger : log
+
+'================================
+' LEGEND & NOTES
+'================================
+legend right
+  <size:12>**Technology Stack**</size>
+  |= Component |= Technology |
+  | Frontend | Next.js 15, React 19, TailwindCSS |
+  | Backend | Node.js, Express.js 5 |
+  | Database | Supabase (PostgreSQL) |
+  | Real-time | Convex |
+  | Storage | Cloudinary |
+  | AI Models | Qwen (HF), Gemini 2.0 |
+  | Auth | Supabase Auth, JWT |
+  | Security | Helmet, CORS, Rate Limiting |
+  
+  <size:12>**Key Features**</size>
+  ✅ AI-Powered Course Generation
+  ✅ 30-Question Job Readiness Assessment
+  ✅ Real-time Code Execution
+  ✅ LaTeX Resume Generation
+  ✅ AI Mock Interviews
+  ✅ Portfolio Optimization
+  ✅ Competitive Leaderboards
+endlegend
+
+note top of Supabase
+  **Row Level Security (RLS)**
+  All tables protected with
+  user-based access policies
+end note
+
+note bottom of HuggingFace
+  **Qwen-2.5-72B-Instruct**
+  Primary model for content
+  generation and analysis
+end note
 
 @enduml

@@ -1,0 +1,68 @@
+@startuml
+title **High-Level System Architecture – KALKI AI**
+skinparam shadowing false
+skinparam rectangle {
+  BackgroundColor #E8F4F8
+  BorderColor #4A90E2
+  RoundCorner 15
+}
+
+skinparam database {
+  BackgroundColor #FFF3CD
+  BorderColor #FFA500
+  RoundCorner 15
+}
+
+skinparam cloud {
+  BackgroundColor #F3E5F5
+  BorderColor #9C27B0
+  RoundCorner 15
+}
+
+/' ================= USERS ================= '/
+actor "Student" as S
+actor "Placement Officer" as TPO
+actor "Admin" as A
+
+/' ================ PRESENTATION LAYER ============= '/
+rectangle "Next.js Frontend\n(React UI)" as FE {
+  rectangle "Student Dashboard" as SD
+  rectangle "TPO Dashboard" as TD
+  rectangle "Admin Console" as AD
+}
+
+/' ================ BACKEND LAYER ================= '/
+rectangle "Node.js Backend API\n(REST + Auth + Scoring)" as BE {
+  rectangle "Auth & Profiles" as Auth
+  rectangle "Learning & Practice" as Learn
+  rectangle "Coding & Quizzes" as Code
+  rectangle "Competitions & Leaderboards" as Comp
+  rectangle "AI Tools (Resume, JD, Ideas)" as AIT
+}
+
+/' ================ DATA LAYER ================= '/
+database "Supabase PostgreSQL\nPersistent Storage" as DB
+rectangle "Convex Realtime DB\nLeaderboards + Events" as CV
+cloud "Cloudinary\nProfile Images" as CL
+
+/' ================ AI LAYER ================= '/
+cloud "Hugging Face\n(NLP + Scoring)" as HF
+cloud "Gemini API\n(Generation + Ideas)" as GM
+
+/' ================ CONNECTIONS ================= '/
+S --> SD
+TPO --> TD
+A --> AD
+
+SD --> BE
+TD --> BE
+AD --> BE
+
+BE --> DB
+BE --> CV
+BE --> CL
+
+AIT --> HF
+AIT --> GM
+
+@enduml

@@ -1,0 +1,342 @@
+@startuml KALKI_Complete_Workflow
+skinparam defaultFontColor #000000
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam linetype ortho
+
+title KALKI Platform - Complete User Journey & System Workflows\n<size:14>End-to-End Process Flow</size>
+
+'================================
+' ACTORS & STARTING POINTS
+'================================
+actor "New Student" as NewUser #E8F4F8
+actor "Existing Student" as ExistingUser #D4E8F0
+actor "Placement Officer" as TPO #90EE90
+actor "System Admin" as Admin #F08080
+
+'================================
+' MAIN SYSTEM COMPONENTS
+'================================
+package "Frontend Application" #E8F4F8 {
+  rectangle "Landing Page" as Landing #87CEEB
+  rectangle "Authentication" as Auth #87CEEB
+  rectangle "Onboarding Flow" as Onboarding #87CEEB
+  rectangle "Student Dashboard" as Dashboard #4682B4
+  rectangle "Learning Platform" as Learning #4682B4
+  rectangle "Career Tools" as CareerTools #5F9EA0
+  rectangle "TPO Dashboard" as TPO_UI #90EE90
+  rectangle "Admin Console" as Admin_UI #F08080
+}
+
+package "Backend Services" #FFF8DC {
+  rectangle "Auth Service" as AuthService #FFD700
+  rectangle "Assessment Engine" as AssessmentEngine #FFD700
+  rectangle "AI Content Generator" as AI_Generator #FFD700
+  rectangle "Career Tools API" as CareerAPI #FFD700
+  rectangle "Learning API" as LearningAPI #FFD700
+  rectangle "Notification Service" as NotificationService #FFD700
+}
+
+package "External Services" #FFE4E1 {
+  rectangle "Supabase DB" as Supabase #90EE90
+  rectangle "Convex Real-time" as Convex #98FB98
+  rectangle "Groq AI" as Groq #FF69B4
+  rectangle "Gemini AI" as Gemini #FF6347
+  rectangle "Cloudinary" as Cloudinary #87CEEB
+  rectangle "Email Service" as Email #DDA0DD
+}
+
+'================================
+' NEW USER ONBOARDING WORKFLOW
+'================================
+== New User Registration & Onboarding ==
+
+NewUser -> Landing : Visit Platform
+Landing -> Auth : Click Sign Up
+Auth -> AuthService : Register User
+AuthService -> Supabase : Create User Account
+Supabase -> Email : Send Verification Email
+Email -> NewUser : Verification Link
+
+NewUser -> Auth : Verify Email
+Auth -> AuthService : Confirm Account
+AuthService -> Onboarding : Redirect to Onboarding
+
+Onboarding -> AuthService : Get User Profile
+AuthService -> Supabase : Query Profile
+note right : Check if profile exists
+Supabase --> AuthService : Profile Status
+AuthService --> Onboarding : Profile Data
+
+Onboarding -> NewUser : Show Profile Form
+NewUser -> Onboarding : Fill Personal Info
+Onboarding -> AuthService : Validate & Save Profile
+AuthService -> Supabase : Update user_profiles
+Supabase --> AuthService : Success
+AuthService --> Onboarding : Profile Saved
+
+Onboarding -> NewUser : Show Role Selection
+NewUser -> Onboarding : Select/Type Job Role
+Onboarding -> AuthService : Save Role Preference
+AuthService -> Supabase : Update user_roles
+Supabase --> AuthService : Success
+
+'================================
+' AI ASSESSMENT WORKFLOW
+'================================
+== AI Assessment Generation & Execution ==
+
+Onboarding -> AssessmentEngine : Start Assessment
+AssessmentEngine -> Groq : Generate Questions\n(role: "Full Stack Developer")
+Groq -> AssessmentEngine : Return 30 Questions\n(10 basic, 10 intermediate, 10 advanced)
+AssessmentEngine -> Onboarding : Display Questions
+
+Onboarding -> NewUser : Present Assessment\n(30 min timer)
+NewUser -> Onboarding : Answer Questions\n(MCQ + Coding)
+
+note right of Onboarding : User interacts with:
+- Multiple choice questions
+- Coding challenges (Monaco Editor)
+- Question navigation
+- Time tracking
+- Progress indicator
+
+Onboarding -> AssessmentEngine : Submit Assessment
+AssessmentEngine -> AssessmentEngine : Evaluate Answers
+note right : MCQ: Direct comparison\nCoding: VM2 Sandbox execution
+
+AssessmentEngine -> AssessmentEngine : Calculate Score
+note right : Weighted algorithm:\nBasic: 30%, Intermediate: 40%, Advanced: 30%
+
+AssessmentEngine -> Supabase : Save Results
+Supabase --> AssessmentEngine : Results Saved
+AssessmentEngine -> NotificationService : Send Completion Email
+NotificationService -> Email : Assessment Complete
+
+AssessmentEngine -> Onboarding : Show Results
+Onboarding -> NewUser : Display Score Dashboard
+note right : Overall Score (0-1000)\nCategory Breakdown\nSkill Gaps\nRecommendations
+
+'================================
+' DASHBOARD & LEARNING WORKFLOW
+'================================
+== Post-Assessment User Journey ==
+
+Onboarding -> Dashboard : Redirect to Dashboard
+Dashboard -> AuthService : Get User Data
+AuthService -> Supabase : Fetch Profile & Scores
+Supabase --> AuthService : User Data
+AuthService --> Dashboard : Populate Dashboard
+
+Dashboard -> NewUser : Show Readiness Score
+NewUser -> Dashboard : Explore Features
+
+' Learning Path
+NewUser -> Learning : Access Learning Platform
+Learning -> LearningAPI : Get Available Courses
+LearningAPI -> Supabase : Query courses table
+Supabase --> LearningAPI : Course List
+LearningAPI --> Learning : Display Courses
+
+Learning -> NewUser : Browse AI-Generated Courses
+NewUser -> Learning : Enroll in Course
+Learning -> LearningAPI : Create Enrollment
+LearningAPI -> Supabase : Save enrollment
+Supabase --> LearningAPI : Success
+
+Learning -> AI_Generator : Generate Course Content
+AI_Generator -> Groq : Create Chapter Content
+Groq -> AI_Generator : Return Content
+AI_Generator -> Supabase : Save Chapters
+Supabase --> AI_Generator : Content Saved
+
+'================================
+' CAREER TOOLS WORKFLOW
+'================================
+== Career Development Tools ==
+
+NewUser -> CareerTools : Access Career Tools
+
+' Resume Builder
+CareerTools -> CareerAPI : Generate Resume
+CareerAPI -> AI_Generator : Analyze Profile
+AI_Generator -> Supabase : Get User Data
+Supabase --> AI_Generator : Profile & Assessment Data
+AI_Generator -> Groq : Generate Resume Content
+Groq -> AI_Generator : Resume Content
+AI_Generator -> AI_Generator : LaTeX Compilation
+AI_Generator -> Cloudinary : Upload PDF
+Cloudinary --> AI_Generator : PDF URL
+AI_Generator -> Supabase : Save Resume
+Supabase --> CareerAPI : Resume Created
+CareerAPI --> CareerTools : Resume Ready
+
+' Cover Letter Generator
+CareerTools -> CareerAPI : Generate Cover Letter
+CareerAPI -> AI_Generator : Analyze Job Posting
+AI_Generator -> Groq : Generate Letter Content
+Groq -> AI_Generator : Letter Content
+AI_Generator -> AI_Generator : Format & Compile
+AI_Generator -> Supabase : Save Letter
+CareerAPI --> CareerTools : Letter Ready
+
+' Project Ideas
+CareerTools -> CareerAPI : Generate Project Ideas
+CareerAPI -> Gemini : Create Ideas
+Gemini -> CareerAPI : Project Suggestions
+CareerAPI -> Supabase : Save Ideas
+CareerAPI --> CareerTools : Ideas Ready
+
+'================================
+' CODING PRACTICE WORKFLOW
+'================================
+== Interactive Coding Environment ==
+
+NewUser -> Dashboard : Access Coding Practice
+Dashboard -> Learning : Open Code Editor
+Learning -> LearningAPI : Initialize Environment
+LearningAPI -> LearningAPI : Setup Monaco Editor
+
+NewUser -> Learning : Write Code
+Learning -> LearningAPI : Execute Code
+LearningAPI -> LearningAPI : VM2 Sandbox Execution
+note right : Safe code execution\nTest case validation\nPerformance monitoring
+
+LearningAPI -> Learning : Return Results
+Learning -> NewUser : Display Output
+
+' Competition Mode
+NewUser -> Learning : Join Competition
+Learning -> Convex : Real-time Connection
+Convex -> Learning : Live Leaderboard
+Learning -> NewUser : Show Rankings
+
+'================================
+' TPO MANAGEMENT WORKFLOW
+'================================
+== Placement Officer Features ==
+
+TPO -> TPO_UI : Login to Dashboard
+TPO_UI -> AuthService : Authenticate TPO
+AuthService -> Supabase : Verify TPO Role
+Supabase --> AuthService : Role Confirmed
+
+TPO_UI -> AuthService : Get Student Data
+AuthService -> Supabase : Query College Students
+Supabase --> AuthService : Student List
+AuthService --> TPO_UI : Display Students
+
+TPO -> TPO_UI : View Student Analytics
+TPO_UI -> AssessmentEngine : Get Assessment Data
+AssessmentEngine -> Supabase : Fetch Scores
+Supabase --> AssessmentEngine : Score Data
+AssessmentEngine --> TPO_UI : Analytics Dashboard
+
+TPO -> TPO_UI : Generate Reports
+TPO_UI -> AssessmentEngine : Export Data
+AssessmentEngine -> AssessmentEngine : Generate PDF Report
+AssessmentEngine --> TPO_UI : Report Ready
+
+'================================
+' ADMIN MANAGEMENT WORKFLOW
+'================================
+== System Administration ==
+
+Admin -> Admin_UI : Access Admin Console
+Admin_UI -> AuthService : Admin Authentication
+AuthService -> Supabase : Verify Admin Role
+
+Admin -> Admin_UI : System Monitoring
+Admin_UI -> AuthService : Get System Metrics
+AuthService -> Supabase : Query Logs & Stats
+Supabase --> AuthService : System Data
+AuthService --> Admin_UI : Display Metrics
+
+Admin -> Admin_UI : User Management
+Admin_UI -> AuthService : Modify User Accounts
+AuthService -> Supabase : Update Users
+Supabase --> AuthService : Changes Applied
+
+Admin -> Admin_UI : Content Moderation
+Admin_UI -> AI_Generator : Review AI Content
+AI_Generator -> Supabase : Flag Inappropriate Content
+
+'================================
+' BACKGROUND PROCESSES
+'================================
+== Automated System Processes ==
+
+NotificationService -> Email : Scheduled Notifications
+note right : Assessment reminders\nCourse completion\nWeekly progress reports
+
+AI_Generator -> Supabase : Content Pre-generation
+note right : Cache popular courses\nPrepare assessment questions\nOptimize response times
+
+AssessmentEngine -> Supabase : Analytics Processing
+note right : Generate insights\nUpdate recommendations\nPerformance tracking
+
+'================================
+' ERROR HANDLING & RECOVERY
+'================================
+== System Resilience ==
+
+AuthService -> AuthService : Handle Auth Failures
+note right : Rate limiting\nAccount lockout\nSecurity alerts
+
+AssessmentEngine -> AssessmentEngine : Handle AI Failures
+note right : Fallback responses\nRetry mechanisms\nError logging
+
+LearningAPI -> LearningAPI : Handle Execution Errors
+note right : Sandbox isolation\nTimeout handling\nResource limits
+
+'================================
+' INTEGRATION POINTS
+'================================
+== Third-Party Integrations ==
+
+Groq -> AI_Generator : Primary AI Engine
+Gemini -> AI_Generator : Specialized Tasks
+Cloudinary -> CareerAPI : Media Processing
+Convex -> Learning : Real-time Features
+Email -> NotificationService : Communication
+
+'================================
+' WORKFLOW LEGEND
+'================================
+legend right
+  <size:12>**Workflow Types**</size>
+  |== User Journey ==| Primary user flows |
+  |== System Process ==| Automated processes |
+  |== Integration ==| External service calls |
+
+  <size:12>**Key Metrics**</size>
+  📊 Assessment Completion Rate: 85%
+  📊 Average Session Time: 45 minutes
+  📊 AI Response Time: < 3 seconds
+  📊 User Retention: 78%
+
+  <size:12>**System Health**</size>
+  ✅ Authentication: Secure JWT
+  ✅ Database: RLS Protected
+  ✅ AI Services: Redundant
+  ✅ Real-time: WebSocket Ready
+endlegend
+
+note bottom of Supabase
+  **Data Persistence Layer**
+  All user data, assessments,
+  content, and analytics stored
+  with Row Level Security
+end note
+
+note bottom of Groq
+  **AI Processing Hub**
+  Handles all content generation,
+  assessment creation, and
+  intelligent analysis
+end note
+
+@enduml

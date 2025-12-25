@@ -1,0 +1,142 @@
+@startuml KALKI_Platform_Simple_Architecture
+skinparam defaultFontColor #000000
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam roundcorner 15
+skinparam linetype ortho
+
+title KALKI - AI-Powered Career Readiness Platform\n<size:16>Simple Architecture Overview</size>
+
+'================================
+' USER ROLES
+'================================
+actor "Student" as Student #E8F4F8
+actor "Placement Officer" as TPO #90EE90
+actor "Admin" as Admin #F08080
+
+'================================
+' MAIN SYSTEM COMPONENTS
+'================================
+package "Frontend\n(Next.js)" #87CEEB {
+  rectangle "Web Application" as WebApp
+}
+
+package "Backend\n(Node.js)" #FFD700 {
+  rectangle "API Services" as API
+  rectangle "AI Engine" as AI
+}
+
+package "Database\n(Supabase)" #90EE90 {
+  rectangle "PostgreSQL" as DB
+}
+
+package "Real-time\n(Convex)" #98FB98 {
+  rectangle "Live Features" as RT
+}
+
+package "AI Services" #FF69B4 {
+  rectangle "Groq AI" as Groq
+  rectangle "Gemini AI" as Gemini
+}
+
+package "Storage\n(Cloudinary)" #87CEEB {
+  rectangle "Media Files" as Storage
+}
+
+'================================
+' CONNECTIONS
+'================================
+Student --> WebApp : Uses Platform
+TPO --> WebApp : Manages Students
+Admin --> WebApp : System Admin
+
+WebApp --> API : API Calls
+API --> DB : Data Operations
+API --> RT : Real-time Updates
+API --> Storage : File Uploads
+
+API --> AI : Content Generation
+AI --> Groq : Assessment Questions
+AI --> Gemini : Project Ideas
+
+'================================
+' KEY FEATURES HIGHLIGHT
+'================================
+note right of WebApp
+  Core Features:
+  • AI Assessment
+  • Learning Platform
+  • Career Tools
+  • Coding Practice
+  • Competitions
+end note
+
+note right of API
+  Backend Services:
+  • Authentication
+  • Assessment Engine
+  • Course Management
+  • Career Tools API
+end note
+
+note right of DB
+  Data Storage:
+  • User Profiles
+  • Assessment Data
+  • Course Content
+  • Career Documents
+end note
+
+note right of RT
+  Real-time:
+  • Leaderboards
+  • Live Coding
+  • Notifications
+  • Chat
+end note
+
+note bottom of Groq
+  AI Capabilities:
+  • Question Generation
+  • Content Creation
+  • Resume Writing
+  • Course Generation
+end note
+
+'================================
+' SYSTEM FLOW
+'================================
+note as SystemFlow
+  **User Journey:**
+  1. Register & Onboard
+  2. Take AI Assessment
+  3. Access Learning Platform
+  4. Use Career Tools
+  5. Practice Coding
+  6. Get Placed
+end note
+
+'================================
+' TECH STACK SUMMARY
+'================================
+legend right
+  <size:14>**Technology Stack**</size>
+  |= Component |= Technology |
+  | Frontend | Next.js 15, React 19 |
+  | Backend | Node.js, Express.js |
+  | Database | Supabase PostgreSQL |
+  | Real-time | Convex |
+  | AI | Groq, Google Gemini |
+  | Storage | Cloudinary |
+  | Hosting | Vercel, Railway |
+
+  <size:14>**Key Metrics**</size>
+  • 10,000+ Users
+  • AI-Powered Assessment
+  • Real-time Competitions
+  • 99.9% Uptime
+endlegend
+
+@enduml

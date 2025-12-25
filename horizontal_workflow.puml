@@ -1,0 +1,29 @@
+@startuml
+title KALKI AI – Student Career Readiness Workflow
+
+start
+
+:User Registration;
+:Profile Setup;
+:Select Target Role;
+
+:AI Skill Assessment;
+:Job-Readiness Score (0–1000);
+
+:Generate Personalized Learning Path;
+
+:Coding Practice;
+:Aptitude & Quiz Practice;
+
+:AI-Generated Competitions;
+:Progress Tracking & Skill Map;
+
+:AI Resume Builder & ATS Scanner;
+:Portfolio & Project Guidance;
+:Job Application Auto-Tailoring;
+
+:Placement Officer Dashboard Review;
+
+stop
+
+@enduml

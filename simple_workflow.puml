@@ -1,0 +1,174 @@
+@startuml KALKI_Platform_Workflow_Columns
+skinparam defaultFontColor #000000
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam linetype ortho
+
+title KALKI Platform - User Journey Workflow\n<size:14>Three-Column Process Layout</size>
+
+'================================
+' SWIMLANES (COLUMNS)
+'================================
+|Onboarding & Assessment|
+start
+:User Visits Platform;
+:Sign Up / Sign In;
+:Email Verification;
+
+:Complete Profile Form;
+note right
+  • Full Name
+  • College Info
+  • Roll Number
+  • Profile Picture
+end note
+
+:Select Job Role;
+note right
+  Free-text input
+  (e.g., "Full Stack Developer")
+end note
+
+:AI Generates Questions;
+note right
+  Groq API creates:
+  • 10 Basic questions
+  • 10 Intermediate
+  • 10 Advanced
+end note
+
+:Take Assessment (30 min);
+note right
+  • MCQ Questions
+  • Coding Challenges
+  • Real-time timer
+end note
+
+:Submit Answers;
+:Evaluate Results;
+note right
+  • MCQ: Direct comparison
+  • Coding: VM2 sandbox
+end note
+
+:Calculate Readiness Score;
+note right
+  Weighted Algorithm:
+  • Basic: 30%, Intermediate: 40%, Advanced: 30%
+  • Range: 0-1000
+end note
+
+:Generate Skill Gaps;
+:Create Recommendations;
+:Display Dashboard;
+note right
+  Overall Score (0-1000)
+  Category Breakdown
+  Skill Gap Analysis
+end note
+
+if (Score >= 700?) then (High Readiness)
+  :Unlock Advanced Features;
+else (Needs Improvement)
+  :Access Learning Resources;
+endif
+
+|Learning & Development|
+:Browse AI-Generated Courses;
+:Enroll in Courses;
+:Complete Chapters;
+:Take Chapter Quizzes;
+:Track Progress;
+:Earn Certificates;
+
+:Access Code Editor;
+note right
+  Monaco Editor
+  Multi-language support
+end note
+
+:Write & Execute Code;
+note right
+  VM2 Sandbox
+  Real-time results
+end note
+
+:Join Competitions;
+note right
+  Live leaderboards
+  Real-time updates
+end note
+
+|Career Tools & Placement|
+note right
+  • LaTeX Compilation
+  • ATS Optimization
+  • PDF Export
+end note
+
+:Cover Letter Generator;
+note right
+  • AI Customization
+  • Job Matching
+  • Professional Templates
+end note
+
+:Portfolio Manager;
+note right
+  • Project Showcase
+  • AI Enhancement
+  • SEO Optimization
+end note
+
+:Project Ideas Generator;
+note right
+  • AI-Powered Ideas
+  • Tech Stack Matching
+  • Implementation Guides
+end note
+
+:TPO Dashboard Access;
+note right
+  • Student Analytics
+  • Progress Tracking
+  • College-wide Metrics
+end note
+
+:Generate Placement Reports;
+:Monitor Placement Readiness;
+:Conduct Placement Drives;
+
+:Career Ready!;
+note right
+  • Job placement ready
+  • Skill certification
+  • Professional growth
+end note
+stop
+
+'================================
+' CONNECTIONS BETWEEN COLUMNS
+'================================
+' Note: Connections show logical flow between workflow phases
+' Assessment → Learning → Career Tools → Placement Success
+
+'================================
+' WORKFLOW LEGEND
+'================================
+legend right
+  <size:12>**Workflow Columns**</size>
+  |Onboarding & Assessment| User registration, profile setup, AI assessment |
+  |Learning & Development| Course learning, coding practice, skill building |
+  |Career Tools & Placement| Resume building, job applications, placement |
+
+  <size:12>**Key Metrics**</size>
+  • Assessment Completion: 85%
+  • Average Session: 45 min
+  • User Retention: 78%
+  • Placement Success: 75%
+endlegend
+
+@enduml
