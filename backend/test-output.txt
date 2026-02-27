@@ -1,0 +1,24 @@
+[dotenv@17.2.3] injecting env (15) from .env -- tip: 👥 sync secrets across teammates & machines: https://dotenvx.com/ops
+Testing Gemini Service...
+GROQ_API_KEY is present (length: 56)
+[32minfo[39m: Generated course layout: Python Essentials: A Beginner's Launchpad with 2 chapters {"service":"kalki-backend","timestamp":"2026-01-22T04:14:36.469Z"}
+SUCCESS: Generated layout: {
+  "course_name": "Python Essentials: A Beginner's Launchpad",
+  "description": "This introductory course covers the fundamentals of Python programming, providing a solid foundation for beginners to build upon. Over the course of an hour, students will learn basic syntax, data types, and control structures. By the end of this course, learners will be able to write simple Python programs.",
+  "chapters": [
+    {
+      "chapter_name": "Introduction to Python Basics",
+      "about": "This chapter introduces the basic syntax and data types in Python, including variables, strings, and numbers. Students will learn how to write and run their first Python program.",
+      "duration": "30 minutes"
+    },
+    {
+      "chapter_name": "Control Structures and Program Flow",
+      "about": "This chapter builds on the basics, covering control structures such as conditional statements and loops. Students will learn how to use these structures to create more complex and interactive programs.",
+      "duration": "30 minutes"
+    }
+  ],
+  "topic": "Python Basics",
+  "level": "Beginner",
+  "duration": "1 hour",
+  "number_of_chapters": 2
+}

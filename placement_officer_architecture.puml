@@ -1,0 +1,159 @@
+@startuml Placement Officer System Architecture
+
+!define RECTANGLE class
+
+skinparam backgroundColor #1a1a2e
+skinparam componentStyle rectangle
+
+skinparam component {
+    BackgroundColor #16213e
+    BorderColor #0f3460
+    FontColor #e94560
+}
+
+skinparam package {
+    BackgroundColor #0f3460
+    BorderColor #e94560
+    FontColor white
+}
+
+' Title
+title Kyorime - Placement Officer Portal Architecture
+
+' Frontend Layer
+package "Frontend - Next.js App" as Frontend {
+    component [Login/Auth] as Auth
+    component [Dashboard] as Dashboard
+    component [Student Management] as Students
+    component [Competition Tracking] as Competitions
+    component [Placement Drives] as Drives
+    component [Analytics & Reports] as Analytics
+    component [Communications] as Comms
+    component [Settings] as Settings
+}
+
+' API Layer
+package "Backend API - Express.js" as Backend {
+    component [Auth Controller] as AuthAPI
+    component [Dashboard Controller] as DashboardAPI
+    component [Student Controller] as StudentAPI
+    component [Competition Controller] as CompAPI
+    component [Drive Controller] as DriveAPI
+    component [Analytics Controller] as AnalyticsAPI
+    component [Report Controller] as ReportAPI
+    component [Communication Controller] as CommAPI
+}
+
+' Middleware Layer
+package "Middleware & Services" as Middleware {
+    component [JWT Authentication] as JWT
+    component [Authorization Guard] as AuthGuard
+    component [College Filter] as CollegeFilter
+    component [Email Service] as Email
+    component [Report Generator] as ReportGen
+    component [Cron Jobs] as Cron
+}
+
+' Database Layer
+package "Database - PostgreSQL (Supabase)" as Database {
+    database "placement_officers" as TB1
+    database "user_profiles" as TB2
+    database "placement_drives" as TB3
+    database "student_performance_analytics" as TB4
+    database "competitions" as TB5
+    database "competition_registrations" as TB6
+    database "officer_activity_logs" as TB7
+}
+
+' External Services
+cloud "External Services" {
+    component [Supabase Auth] as SupaAuth
+    component [Email SMTP] as SMTP
+    component [File Storage] as Storage
+    component [PDF Generator] as PDF
+}
+
+' Connections - Frontend to Backend
+Auth --> AuthAPI
+Dashboard --> DashboardAPI
+Students --> StudentAPI
+Competitions --> CompAPI
+Drives --> DriveAPI
+Analytics --> AnalyticsAPI
+Comms --> CommAPI
+Settings --> AuthAPI
+
+' Connections - Backend to Middleware
+AuthAPI --> JWT
+DashboardAPI --> AuthGuard
+StudentAPI --> CollegeFilter
+CompAPI --> CollegeFilter
+DriveAPI --> CollegeFilter
+AnalyticsAPI --> CollegeFilter
+CommAPI --> Email
+ReportAPI --> ReportGen
+
+' Connections - Middleware to Database
+JWT --> TB1
+CollegeFilter --> TB1
+AuthGuard --> TB1
+StudentAPI --> TB2
+StudentAPI --> TB4
+DashboardAPI --> TB2
+DashboardAPI --> TB4
+CompAPI --> TB5
+CompAPI --> TB6
+DriveAPI --> TB3
+AnalyticsAPI --> TB4
+CommAPI --> TB7
+
+' Connections - External Services
+AuthAPI --> SupaAuth
+Email --> SMTP
+ReportGen --> PDF
+Students --> Storage
+
+' Cron Jobs
+Cron --> ReportGen
+Cron --> AnalyticsAPI
+Cron ..> TB4 : Update Analytics
+
+' Legend
+legend right
+    | Component | Description |
+    | <color:#e94560>Frontend</color> | Next.js 14+ App Router |
+    | <color:#0f3460>Backend</color> | Express.js REST API |
+    | <color:#16213e>Database</color> | PostgreSQL via Supabase |
+    
+    **Key Features:**
+    - One College = One Officer (1:1)
+    - College-specific data filtering
+    - Role-based access control
+    - Real-time analytics
+endlegend
+
+note right of CollegeFilter
+    **College Filter Middleware**
+    Ensures officers only access
+    their college's data
+    
+    Filters by:
+    - placement_officer_id
+    - college_name
+end note
+
+note right of TB1
+    **placement_officers**
+    - Unique college constraint
+    - Auth user mapping
+    - Permission management
+end note
+
+note right of TB4
+    **student_performance_analytics**
+    - Cached aggregated data
+    - Updated via cron jobs
+    - Fast dashboard queries
+end note
+
+@enduml

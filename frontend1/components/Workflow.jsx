@@ -50,14 +50,14 @@ function Workflow() {
         fill="blue"
         size={300}
       />
-      
+
       {/* Background Decorative Elements */}
       <div className="absolute top-1/3 right-1/4 w-96 h-96 bg-blue-500 rounded-full filter blur-3xl opacity-5"></div>
       <div className="absolute bottom-0 left-1/3 w-72 h-72 bg-purple-500 rounded-full filter blur-3xl opacity-5"></div>
-      
+
       <div className="max-w-7xl mx-auto relative z-10">
         {/* Enhanced Header */}
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7 }}
@@ -66,7 +66,7 @@ function Workflow() {
         >
           <span className="text-blue-400 text-lg block mb-2">Simple Process</span>
           <h2 className="text-3xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">
-            How KALKI Works
+            How Kyorime (きょりめ) Works
           </h2>
           <div className="w-24 h-1 bg-gradient-to-r from-blue-400 to-purple-400 mx-auto my-6"></div>
           <p className="text-gray-400 max-w-2xl mx-auto">
@@ -74,7 +74,7 @@ function Workflow() {
             learning experience from day one.
           </p>
         </motion.div>
-        
+
         {/* Steps Grid - UNCHANGED CORE DESIGN */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {steps.map((step, index) => (
@@ -93,28 +93,28 @@ function Workflow() {
                 </div>
                 <div className="absolute inset-0 bg-blue-500 opacity-0 group-hover:opacity-20 transition-opacity duration-300"></div>
               </div>
-              
+
               {/* Background Number - UNCHANGED */}
               <span className="text-5xl font-bold text-gray-600/30 absolute bottom-3 right-3">
                 {step.number}
               </span>
-              
+
               {/* Card Content - UNCHANGED */}
               <h3 className="text-xl font-semibold mb-2 text-white mt-6">
                 {step.title}
               </h3>
               <p className="text-gray-400">{step.description}</p>
-              
+
               {/* Subtle Hover Effect */}
               <div className="absolute inset-0 bg-gradient-to-b from-blue-500/0 to-blue-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-2xl pointer-events-none"></div>
             </motion.div>
           ))}
         </div>
-        
+
         {/* Additional Path Visual Element */}
         <div className="hidden lg:block absolute top-1/2 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-gray-800 to-transparent -translate-y-12 z-0"></div>
       </div>
-      
+
       {/* Subtle animated background */}
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,rgba(20,20,20,0.2)_0%,rgba(20,20,20,0)_70%)] pointer-events-none"></div>
     </section>

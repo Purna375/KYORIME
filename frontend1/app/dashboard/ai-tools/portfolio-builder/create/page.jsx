@@ -17,6 +17,7 @@ import {
   IconCheck,
   IconSparkles,
 } from "@tabler/icons-react";
+import { toast } from 'react-toastify';
 import Link from "next/link";
 
 export default function CreatePortfolio() {
@@ -50,9 +51,9 @@ export default function CreatePortfolio() {
     if (file && (file.type === "application/pdf" || file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document")) {
       setUploadedFile(file);
       setInputMethod("upload");
-      setStep(2);
+      // Don't change step, stay here but show generate button
     } else {
-      alert("Please upload a PDF or DOCX file");
+      toast.error("Please upload a PDF or DOCX file");
     }
   };
 
@@ -85,18 +86,32 @@ export default function CreatePortfolio() {
 
   const handleSubmit = async () => {
     setIsProcessing(true);
-    
+
     try {
+      let body;
+      const headers = {};
+
+      if (inputMethod === 'upload' && uploadedFile) {
+        const formDataObj = new FormData();
+        formDataObj.append('resume', uploadedFile);
+        formDataObj.append('theme', 'modern');
+        // We can append basic formData just in case, but it might be empty
+        formDataObj.append('formData', JSON.stringify(formData));
+        body = formDataObj;
+        // Don't set Content-Type header for FormData, browser does it with boundary
+      } else {
+        headers['Content-Type'] = 'application/json';
+        body = JSON.stringify({
+          formData,
+          theme: 'modern',
+        });
+      }
+
       // Call backend API to generate portfolio
       const response = await fetch('http://localhost:5000/api/portfolio/generate', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          formData,
-          theme: 'modern',
-        }),
+        headers,
+        body,
       });
 
       const data = await response.json();
@@ -104,16 +119,16 @@ export default function CreatePortfolio() {
       if (data.success) {
         // Store portfolio data in localStorage
         localStorage.setItem(`portfolio_${data.portfolio.id}`, JSON.stringify(data.portfolio));
-        
+
         // Navigate to editor
         router.push(`/dashboard/ai-tools/portfolio-builder/editor/${data.portfolio.id}`);
       } else {
-        alert(data.error || 'Failed to generate portfolio');
+        toast.error(data.error || 'Failed to generate portfolio');
         setIsProcessing(false);
       }
     } catch (error) {
       console.error('Error generating portfolio:', error);
-      alert('Failed to generate portfolio. Please try again.');
+      toast.error('Failed to generate portfolio. Please try again.');
       setIsProcessing(false);
     }
   };
@@ -149,11 +164,10 @@ export default function CreatePortfolio() {
           <div className="flex items-center justify-center gap-4 mt-6">
             <div className="flex items-center gap-2">
               <div
-                className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                  step >= 1
-                    ? "bg-purple-500 text-white"
-                    : "bg-neutral-700 text-gray-400"
-                }`}
+                className={`w-8 h-8 rounded-full flex items-center justify-center ${step >= 1
+                  ? "bg-purple-500 text-white"
+                  : "bg-neutral-700 text-gray-400"
+                  }`}
               >
                 {step > 1 ? <IconCheck size={16} /> : "1"}
               </div>
@@ -162,11 +176,10 @@ export default function CreatePortfolio() {
             <div className="w-12 h-0.5 bg-neutral-700" />
             <div className="flex items-center gap-2">
               <div
-                className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                  step >= 2
-                    ? "bg-purple-500 text-white"
-                    : "bg-neutral-700 text-gray-400"
-                }`}
+                className={`w-8 h-8 rounded-full flex items-center justify-center ${step >= 2
+                  ? "bg-purple-500 text-white"
+                  : "bg-neutral-700 text-gray-400"
+                  }`}
               >
                 2
               </div>
@@ -195,11 +208,10 @@ export default function CreatePortfolio() {
             >
               {/* Upload Document Option */}
               <motion.div
-                className={`bg-neutral-800 border-2 rounded-2xl p-8 cursor-pointer transition-all ${
-                  isDragging
-                    ? "border-purple-500 bg-purple-500/10"
-                    : "border-neutral-700 hover:border-purple-500/50"
-                }`}
+                className={`bg-neutral-800 border-2 rounded-2xl p-8 cursor-pointer transition-all ${isDragging
+                  ? "border-purple-500 bg-purple-500/10"
+                  : "border-neutral-700 hover:border-purple-500/50"
+                  }`}
                 onDrop={handleDrop}
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
@@ -238,6 +250,58 @@ export default function CreatePortfolio() {
                   <p className="text-sm text-gray-500 mt-4">
                     Or drag and drop your file here
                   </p>
+
+                  {uploadedFile && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="mt-6 p-4 bg-green-500/10 border border-green-500/30 rounded-lg"
+                    >
+                      <div className="flex items-center justify-between mb-4">
+                        <div className="flex items-center gap-3">
+                          <IconFileText className="text-green-400" size={24} />
+                          <div className="text-left">
+                            <p className="text-white font-medium">{uploadedFile.name}</p>
+                            <p className="text-sm text-gray-400">
+                              {(uploadedFile.size / 1024).toFixed(2)} KB
+                            </p>
+                          </div>
+                        </div>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setUploadedFile(null);
+                          }}
+                          className="text-gray-400 hover:text-white"
+                        >
+                          <IconX size={20} />
+                        </button>
+                      </div>
+
+                      <motion.button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleSubmit();
+                        }}
+                        disabled={isProcessing}
+                        className="w-full py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-lg font-bold shadow-lg hover:shadow-green-500/20 flex items-center justify-center gap-2"
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.98 }}
+                      >
+                        {isProcessing ? (
+                          <>
+                            <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                            Analyzing & Generating...
+                          </>
+                        ) : (
+                          <>
+                            <IconSparkles size={20} />
+                            Generate Portfolio Now
+                          </>
+                        )}
+                      </motion.button>
+                    </motion.div>
+                  )}
                 </div>
               </motion.div>
 

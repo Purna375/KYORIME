@@ -1,5 +1,6 @@
 const { supabaseAdmin } = require('../config/supabase');
 const { success: successResponse, error: errorResponse } = require('../utils/response');
+const { sendEmail } = require('../../services/emailService');
 
 /**
  * Get user profile
@@ -62,16 +63,16 @@ const upsertUserProfile = async (req, res) => {
       full_name,
       email,
       phone,
-      date_of_birth,
+      date_of_birth: date_of_birth || null,
       gender,
       address,
       city,
       state,
       country: country || 'India',
-      graduation_year,
+      graduation_year: graduation_year || null,
       degree,
       branch,
-      cgpa,
+      cgpa: cgpa || null,
       profile_completed: true,
       updated_at: new Date().toISOString()
     };
@@ -91,9 +92,31 @@ const upsertUserProfile = async (req, res) => {
 
     if (error) throw error;
 
-    return successResponse(res, { 
+    // Send profile updated email
+    try {
+      // Check if this was a significant update (not just first-time profile creation)
+      if (existingProfile && existingProfile.college_locked) {
+        const changes = [];
+        if (full_name) changes.push('Name');
+        if (phone) changes.push('Phone');
+        if (address || city || state) changes.push('Address');
+        if (cgpa) changes.push('Academic Information');
+        
+        if (changes.length > 0) {
+          await sendEmail(email, 'profileUpdated', {
+            userName: full_name,
+            changes: changes
+          });
+          console.log(`✓ Profile update email sent to ${email}`);
+        }
+      }
+    } catch (emailError) {
+      console.error('Failed to send profile update email:', emailError);
+    }
+
+    return successResponse(res, {
       profile,
-      message: 'Profile saved successfully' 
+      message: 'Profile saved successfully'
     });
   } catch (error) {
     console.error('Error upserting user profile:', error);
@@ -141,7 +164,7 @@ const completeOnboarding = async (req, res) => {
 
     const { data, error } = await supabaseAdmin
       .from('user_profiles')
-      .update({ 
+      .update({
         onboarding_completed: true,
         updated_at: new Date().toISOString()
       })
@@ -151,9 +174,9 @@ const completeOnboarding = async (req, res) => {
 
     if (error) throw error;
 
-    return successResponse(res, { 
+    return successResponse(res, {
       message: 'Onboarding completed successfully',
-      profile: data 
+      profile: data
     });
   } catch (error) {
     console.error('Error completing onboarding:', error);
@@ -253,13 +276,65 @@ const selectJobRole = async (req, res) => {
 
     if (error) throw error;
 
-    return successResponse(res, { 
+    return successResponse(res, {
       role: userRole,
-      message: 'Role selected successfully' 
+      message: 'Role selected successfully'
     });
   } catch (error) {
     console.error('Error selecting job role:', error);
     return errorResponse(res, 'Failed to select job role', 500);
+  }
+};
+
+/**
+ * Delete user account and all associated data
+ * Uses CASCADE to automatically delete from all related tables
+ */
+const deleteUserAccount = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    console.log('Attempting to delete account for user:', userId);
+
+    // Delete from Supabase Auth - CASCADE will handle everything else
+    // This will automatically delete from:
+    // - user_profiles (CASCADE)
+    // - user_roles (CASCADE)
+    // - job_readiness_scores (CASCADE)
+    // - user_assessments (CASCADE)
+    // - user_skills (CASCADE)
+    // - enrollments (CASCADE)
+    // - course_views (CASCADE)
+    // - courses (CASCADE)
+    // - portfolios (CASCADE)
+    // - presentations (CASCADE)
+    // - quiz_attempts (CASCADE)
+    // - quizzes (CASCADE via SET NULL or CASCADE)
+    // - resume_readiness_analyses (CASCADE)
+    // - resumes (CASCADE)
+    // - daily_tasks (CASCADE)
+    // - competition_submissions (CASCADE)
+    // - user_resumes (CASCADE)
+    // - interviews (CASCADE)
+    // - and ALL other tables with ON DELETE CASCADE
+    
+    const { error: authError } = await supabaseAdmin.auth.admin.deleteUser(userId);
+
+    if (authError) {
+      console.error('Auth deletion error:', authError);
+      if (authError.status === 404) {
+        return errorResponse(res, 'User not found', 404);
+      }
+      return errorResponse(res, `Failed to delete account: ${authError.message}`, 500);
+    }
+
+    console.log('✅ User account and all associated data deleted successfully via CASCADE');
+
+    return successResponse(res, {
+      message: 'Account deleted successfully'
+    });
+  } catch (error) {
+    console.error('Error deleting user account:', error);
+    return errorResponse(res, error.message || 'Failed to delete user account', 500);
   }
 };
 
@@ -270,5 +345,6 @@ module.exports = {
   completeOnboarding,
   getJobRoles,
   getUserRoles,
-  selectJobRole
+  selectJobRole,
+  deleteUserAccount
 };

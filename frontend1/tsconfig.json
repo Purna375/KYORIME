@@ -14,7 +14,6 @@
     "module": "esnext",
     "esModuleInterop": true,
     "moduleResolution": "node",
-    "ignoreDeprecations": "6.0",
     "resolveJsonModule": true,
     "isolatedModules": true,
     "jsx": "preserve",
@@ -28,8 +27,9 @@
     "next-env.d.ts",
     ".next/types/**/*.ts",
     "**/*.ts",
-    "**/*.tsx"
-, "components/ui/3d-marquee.jsx"  ],
+    "**/*.tsx",
+    "components/ui/3d-marquee.jsx"
+  ],
   "exclude": [
     "node_modules"
   ]

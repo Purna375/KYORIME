@@ -1,0 +1,86 @@
+@startuml KALKI_Class_Diagram
+skinparam defaultFontColor #000000
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 10
+skinparam shadowing false
+skinparam roundcorner 5
+
+title KALKI Platform Class Diagram
+
+class User {
+  - id: String
+  - email: String
+  - full_name: String
+  - role: String
+  + login()
+  + logout()
+  + updateProfile()
+}
+
+class Assessment {
+  - id: String
+  - user_id: String
+  - role_id: String
+  - status: String
+  - score: Number
+  + startAssessment()
+  + submitAnswer()
+  + calculateScore()
+}
+
+class Question {
+  - id: String
+  - role_id: String
+  - question_text: String
+  - options: Array
+  - correct_answer: String
+  - difficulty: String
+  + generateQuestion()
+}
+
+class Course {
+  - id: String
+  - title: String
+  - content: String
+  - difficulty: String
+  + generateContent()
+  + updateProgress()
+}
+
+class Resume {
+  - id: String
+  - user_id: String
+  - content: String
+  - template: String
+  + generatePDF()
+  + optimizeATS()
+}
+
+class Portfolio {
+  - id: String
+  - user_id: String
+  - projects: Array
+  - skills: Array
+  + addProject()
+  + updateSkills()
+}
+
+class TPO {
+  - id: String
+  - college_id: String
+  - permissions: Array
+  + viewAnalytics()
+  + generateReports()
+}
+
+' Relationships
+User ||--o{ Assessment : takes
+User ||--o{ Course : enrolls
+User ||--o{ Resume : creates
+User ||--o{ Portfolio : manages
+Assessment ||--o{ Question : contains
+Question ||--o{ Assessment : belongs_to
+TPO --|> User : inherits
+
+@enduml

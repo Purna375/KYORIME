@@ -7,7 +7,7 @@ const logger = winston.createLogger({
     winston.format.errors({ stack: true }),
     winston.format.json()
   ),
-  defaultMeta: { service: 'kalki-backend' },
+  defaultMeta: { service: 'kyorime-backend' },
   transports: [
     // Write all logs to console
     new winston.transports.Console({
@@ -17,13 +17,13 @@ const logger = winston.createLogger({
       )
     }),
     // Write all logs with level 'error' to error.log
-    new winston.transports.File({ 
-      filename: 'logs/error.log', 
-      level: 'error' 
+    new winston.transports.File({
+      filename: 'logs/error.log',
+      level: 'error'
     }),
     // Write all logs to combined.log
-    new winston.transports.File({ 
-      filename: 'logs/combined.log' 
+    new winston.transports.File({
+      filename: 'logs/combined.log'
     })
   ]
 });

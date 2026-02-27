@@ -25,11 +25,7 @@ export const SidebarProvider = ({
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    // Simulate loading
-    const timer = setTimeout(() => {
-      setLoaded(true);
-    }, 500);
-    return () => clearTimeout(timer);
+    setLoaded(true);
   }, []);
 
   const open = openProp !== undefined ? openProp : openState;
@@ -70,11 +66,11 @@ export const DesktopSidebar = ({
   ...props
 }) => {
   const { open, setOpen, animate, loaded } = useSidebar();
-  
+
   // Add loading animation
   if (!loaded) {
     return (
-      <div 
+      <div
         className={cn(
           "h-full px-4 py-4 hidden md:flex md:flex-col bg-white dark:bg-neutral-900 w-[70px] shrink-0 border-r border-neutral-200 dark:border-neutral-800",
           className
@@ -96,10 +92,10 @@ export const DesktopSidebar = ({
         animate={{
           width: animate ? (open ? "250px" : "70px") : "250px",
         }}
-        transition={{ 
-          type: "spring", 
-          stiffness: 300, 
-          damping: 30 
+        transition={{
+          type: "spring",
+          stiffness: 300,
+          damping: 30
         }}
         onMouseEnter={() => setOpen(true)}
         onMouseLeave={() => setOpen(false)}
@@ -117,7 +113,7 @@ export const MobileSidebar = ({
   ...props
 }) => {
   const { open, setOpen, loaded } = useSidebar();
-  
+
   if (!loaded) {
     return (
       <div
@@ -128,7 +124,7 @@ export const MobileSidebar = ({
         <div className="flex justify-end z-20 w-full">
           <IconMenu2
             className="text-neutral-600 dark:text-neutral-300 animate-pulse"
-            onClick={() => setOpen(!open)} 
+            onClick={() => setOpen(!open)}
           />
         </div>
       </div>
@@ -151,7 +147,7 @@ export const MobileSidebar = ({
           >
             <IconMenu2
               className="text-neutral-600 dark:text-neutral-300"
-              onClick={() => setOpen(!open)} 
+              onClick={() => setOpen(!open)}
             />
           </motion.div>
         </div>
@@ -196,7 +192,7 @@ export const SidebarLink = ({
   ...props
 }) => {
   const { open, animate } = useSidebar();
-  
+
   return (
     <Link href={link.href} passHref>
       <motion.div
@@ -212,13 +208,13 @@ export const SidebarLink = ({
         )}
         {...props}
       >
-        <motion.div 
+        <motion.div
           whileHover={{ rotate: 10 }}
           transition={{ type: "spring", stiffness: 400, damping: 10 }}
         >
           {link.icon}
         </motion.div>
-        
+
         <AnimatePresence mode="wait">
           {open && (
             <motion.span
@@ -229,7 +225,7 @@ export const SidebarLink = ({
               className="text-sm whitespace-pre overflow-hidden"
             >
               {link.label}
-              <motion.div 
+              <motion.div
                 className="h-0.5 w-0 bg-gradient-to-r from-indigo-400 to-blue-400 group-hover/sidebar:w-full transition-all duration-300"
                 initial={{ width: 0 }}
                 whileHover={{ width: "100%" }}
@@ -248,8 +244,8 @@ const SidebarLoader = () => {
       <div className="w-10 h-10 rounded-full bg-neutral-200 dark:bg-neutral-800 animate-pulse"></div>
       <div className="flex flex-col space-y-6 w-full items-center">
         {[1, 2, 3, 4, 5, 6].map((i) => (
-          <div key={i} className="w-10 h-10 rounded-md bg-neutral-200 dark:bg-neutral-800 animate-pulse" style={{ 
-            animationDelay: `${i * 0.1}s` 
+          <div key={i} className="w-10 h-10 rounded-md bg-neutral-200 dark:bg-neutral-800 animate-pulse" style={{
+            animationDelay: `${i * 0.1}s`
           }}></div>
         ))}
       </div>

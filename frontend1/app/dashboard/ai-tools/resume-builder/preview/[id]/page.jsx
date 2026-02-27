@@ -13,6 +13,7 @@ import {
   IconEye,
   IconCode,
 } from "@tabler/icons-react";
+import { toast } from 'react-toastify';
 
 const ResumePreview = () => {
   const params = useParams();
@@ -22,6 +23,7 @@ const ResumePreview = () => {
   const [showDownloadMenu, setShowDownloadMenu] = useState(false);
   const [viewMode, setViewMode] = useState("pdf"); // "pdf" or "code"
   const [pdfUrl, setPdfUrl] = useState(null);
+  const [pdfError, setPdfError] = useState(null);
 
   useEffect(() => {
     if (params.id) {
@@ -38,32 +40,62 @@ const ResumePreview = () => {
 
       if (data.success) {
         setResume(data.resume);
-        // Generate PDF URL
-        setPdfUrl(
-          `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"}/resume/${params.id}/pdf`
-        );
+        // Generate PDF URL by fetching blob
+        const pdfEndpoint = `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"}/resume/${params.id}/pdf`;
+        fetchPdfBlob(pdfEndpoint);
+
+        console.log('[Resume Preview] Resume data:', data.resume);
       } else {
-        alert("Failed to load resume");
+        toast.error("Failed to load resume");
       }
     } catch (error) {
       console.error("Error fetching resume:", error);
-      alert("Failed to load resume");
+      toast.error("Failed to load resume");
     } finally {
       setIsLoading(false);
     }
   };
 
+  const fetchPdfBlob = async (url) => {
+    try {
+      setPdfError(null);
+      const res = await fetch(url);
+      if (!res.ok) {
+        throw new Error(`Failed to fetch PDF: ${res.statusText}`);
+      }
+      const blob = await res.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      setPdfUrl(blobUrl);
+    } catch (err) {
+      console.error("PDF Blob fetch error:", err);
+      setPdfError("Failed to load PDF preview. Backend compiler may be unavailable.");
+    }
+  };
+
+  // Cleanup blob URL
+  useEffect(() => {
+    return () => {
+      if (pdfUrl && pdfUrl.startsWith('blob:')) {
+        URL.revokeObjectURL(pdfUrl);
+      }
+    };
+  }, [pdfUrl]);
+
+
   const handleDownload = async (format) => {
     if (format === "pdf") {
-      // Download PDF
-      const link = document.createElement("a");
-      link.href = pdfUrl;
-      link.download = `${resume.title || "resume"}.pdf`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      if (pdfUrl) {
+        const link = document.createElement("a");
+        link.href = pdfUrl;
+        link.download = `${resume.title || "resume"}.pdf`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } else {
+        toast.warning("PDF is not ready yet.");
+      }
     } else if (format === "docx") {
-      alert("DOCX conversion is not yet implemented. Download PDF and convert using an online tool.");
+      toast.info("DOCX conversion is not yet implemented. Download PDF and convert using an online tool.");
     }
     setShowDownloadMenu(false);
   };
@@ -125,22 +157,20 @@ const ResumePreview = () => {
             <div className="flex bg-neutral-800 rounded-lg p-1">
               <button
                 onClick={() => setViewMode("pdf")}
-                className={`px-4 py-2 rounded flex items-center transition-colors ${
-                  viewMode === "pdf"
-                    ? "bg-cyan-500 text-white"
-                    : "text-gray-400 hover:text-white"
-                }`}
+                className={`px-4 py-2 rounded flex items-center transition-colors ${viewMode === "pdf"
+                  ? "bg-cyan-500 text-white"
+                  : "text-gray-400 hover:text-white"
+                  }`}
               >
                 <IconEye size={18} className="mr-2" />
                 PDF
               </button>
               <button
                 onClick={() => setViewMode("code")}
-                className={`px-4 py-2 rounded flex items-center transition-colors ${
-                  viewMode === "code"
-                    ? "bg-cyan-500 text-white"
-                    : "text-gray-400 hover:text-white"
-                }`}
+                className={`px-4 py-2 rounded flex items-center transition-colors ${viewMode === "code"
+                  ? "bg-cyan-500 text-white"
+                  : "text-gray-400 hover:text-white"
+                  }`}
               >
                 <IconCode size={18} className="mr-2" />
                 Code
@@ -202,11 +232,29 @@ const ResumePreview = () => {
       <div className="h-[calc(100vh-80px)] bg-neutral-950">
         {viewMode === "pdf" ? (
           <div className="h-full w-full flex items-center justify-center bg-neutral-900">
-            <iframe
-              src={pdfUrl}
-              className="w-full h-full border-0"
-              title="Resume PDF Preview"
-            />
+            {pdfError ? (
+              <div className="text-center p-8">
+                <IconFileTypePdf className="text-red-400 mx-auto mb-4" size={64} />
+                <h3 className="text-xl font-semibold text-white mb-2">PDF Generation Failed</h3>
+                <p className="text-gray-400 mb-4">{pdfError}</p>
+                <button
+                  onClick={() => setViewMode("code")}
+                  className="px-6 py-3 bg-cyan-500 hover:bg-cyan-600 text-white rounded-lg font-medium"
+                >
+                  View LaTeX Code Instead
+                </button>
+              </div>
+            ) : (
+              <iframe
+                src={pdfUrl}
+                className="w-full h-full border-0"
+                title="Resume PDF Preview"
+                onError={() => {
+                  console.error('[Resume Preview] PDF iframe failed to load');
+                  setPdfError('Failed to load PDF. The LaTeX compiler may not be available.');
+                }}
+              />
+            )}
           </div>
         ) : (
           <div className="h-full p-6 overflow-auto">

@@ -1,0 +1,31 @@
+[dotenv@17.2.3] injecting env (15) from .env -- tip: 👥 sync secrets across teammates & machines: https://dotenvx.com/ops
+Testing Gemini Service...
+GROQ_API_KEY is present (length: 56)
+[32minfo[39m: Generated course layout: Python Essentials: A Beginner's Kickstart with 2 chapters {"service":"kalki-backend","timestamp":"2026-01-22T04:15:03.677Z"}
+SUCCESS: Generated layout: {
+  "course_name": "Python Essentials: A Beginner's Kickstart",
+  "description": "This introductory course covers the fundamentals of Python programming, ideal for beginners looking to start their coding journey. It provides a comprehensive overview of basic concepts and gets you started with hands-on experience. By the end of this course, you'll have a solid foundation in Python basics.",
+  "chapters": [
+    {
+      "chapter_name": "Introduction to Python and Basic Syntax",
+      "about": "This chapter introduces you to the world of Python, covering basic syntax, data types, and variables. It lays the groundwork for further learning by explaining how to write and execute your first Python program.",
+      "duration": "30 minutes"
+    },
+    {
+      "chapter_name": "Control Structures and Functions in Python",
+      "about": "Building on the basics, this chapter delves into control structures such as if-else statements and loops, and introduces functions. It helps learners understand how to make their programs more interactive and reusable.",
+      "duration": "30 minutes"
+    }
+  ],
+  "topic": "Python Basics",
+  "level": "Beginner",
+  "duration": "1 hour",
+  "number_of_chapters": 2
+}
+
+Testing Chapter Content Generation...
+[32minfo[39m: Starting AI generation for chapter: Introduction to Python {"service":"kalki-backend","timestamp":"2026-01-22T04:15:03.681Z"}
+[32minfo[39m: AI API call successful for chapter: Introduction to Python {"service":"kalki-backend","timestamp":"2026-01-22T04:15:05.587Z"}
+[32minfo[39m: AI response length: 2366 characters {"service":"kalki-backend","timestamp":"2026-01-22T04:15:05.587Z"}
+[31merror[39m: Grok AI Error (Chapter Content): Bad control character in string literal in JSON at position 16 (line 2 column 15) {"chapterName":"Introduction to Python","name":"SyntaxError","service":"kalki-backend","stack":"SyntaxError: Bad control character in string literal in JSON at position 16 (line 2 column 15)\n    at JSON.parse (<anonymous>)\n    at generateChapterContent (C:\\Users\\gidut\\OneDrive\\html files\\Projects\\KALKI\\backend\\src\\services\\geminiService.js:171:30)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async test (C:\\Users\\gidut\\OneDrive\\html files\\Projects\\KALKI\\backend\\test-gemini.js:25:25)","timestamp":"2026-01-22T04:15:05.588Z"}
+FAILURE: Failed to generate chapter content with AI: Bad control character in string literal in JSON at position 16 (line 2 column 15)

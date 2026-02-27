@@ -7,7 +7,7 @@ export default function TestimonialsSection() {
     {
       name: "Aarav Gupta",
       role: "Student, IIT Delhi",
-      quote: "KALKI's personalized AI curriculum helped me land an internship at my dream company."
+      quote: "Kyorime (きょりめ)'s personalized AI curriculum helped me land an internship at my dream company."
     },
     {
       name: "Sneha Reddy",
@@ -27,7 +27,7 @@ export default function TestimonialsSection() {
     {
       name: "Vikram Patel",
       role: "HR Manager",
-      quote: "We've hired three graduates from KALKI's program. Their practical skills are exactly what we need."
+      quote: "We've hired three graduates from Kyorime (きょりめ)'s program. Their practical skills are exactly what we need."
     }
   ];
 
@@ -76,7 +76,7 @@ export default function TestimonialsSection() {
   };
 
   return (
-    <motion.section 
+    <motion.section
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true }}
@@ -89,7 +89,7 @@ export default function TestimonialsSection() {
       <div className="absolute bottom-1/4 left-0 w-96 h-96 bg-blue-500 rounded-full filter blur-3xl opacity-5 -z-10"></div>
 
       <div className="max-w-6xl mx-auto px-4">
-        <motion.div 
+        <motion.div
           variants={fadeVariants}
           transition={{ duration: 0.6 }}
           className="text-center mb-16"
@@ -99,11 +99,11 @@ export default function TestimonialsSection() {
           </h2>
           <div className="w-24 h-1 bg-gradient-to-r from-blue-400 to-purple-400 mx-auto mb-8"></div>
           <p className="text-lg text-gray-400 max-w-2xl mx-auto">
-            Real feedback from learners and educators who transformed their journey with KALKI.
+            Real feedback from learners and educators who transformed their journey with Kyorime (きょりめ).
           </p>
         </motion.div>
 
-        <motion.div 
+        <motion.div
           variants={fadeVariants}
           transition={{ duration: 0.7, delay: 0.1 }}
           className="relative h-72 md:h-64 overflow-hidden rounded-xl shadow-xl bg-gray-900 bg-opacity-30 backdrop-blur-sm border border-gray-800 max-w-4xl mx-auto"
@@ -123,7 +123,7 @@ export default function TestimonialsSection() {
                 </p>
                 <span className="text-6xl absolute -bottom-16 right-0 text-purple-500 opacity-40">"</span>
               </div>
-              
+
               <div className="mt-4 flex items-center">
                 <div className="w-12 h-12 flex items-center justify-center rounded-full bg-gradient-to-br from-blue-500/30 to-purple-500/30 backdrop-blur-sm text-white font-bold mr-4">
                   {testimonial.name.charAt(0)}
@@ -135,13 +135,13 @@ export default function TestimonialsSection() {
               </div>
             </div>
           ))}
-          
+
           {/* Animated side indicators */}
           <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-16 bg-gradient-to-b from-blue-400 to-purple-400 rounded-r opacity-70"></div>
           <div className="absolute right-0 top-1/2 -translate-y-1/2 w-1 h-16 bg-gradient-to-b from-purple-400 to-blue-400 rounded-l opacity-70"></div>
         </motion.div>
 
-        <motion.div 
+        <motion.div
           variants={fadeVariants}
           transition={{ duration: 0.7, delay: 0.2 }}
           className="flex justify-center mt-8 space-x-2"
@@ -151,8 +151,8 @@ export default function TestimonialsSection() {
               key={index}
               onClick={() => goToSlide(index)}
               className={`w-3 h-3 rounded-full transition-all duration-300 
-                ${index === activeIndex 
-                  ? "bg-gradient-to-r from-blue-500 to-purple-500 w-8" 
+                ${index === activeIndex
+                  ? "bg-gradient-to-r from-blue-500 to-purple-500 w-8"
                   : "bg-gray-700 hover:bg-gray-600"}`}
               aria-label={`Go to testimonial ${index + 1}`}
             />

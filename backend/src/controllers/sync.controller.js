@@ -48,9 +48,9 @@ const syncUser = async (req, res) => {
 
     const user = data.user;
 
-    // Check if user exists in our users table
+    // Check if user exists in our user_profiles table
     const { data: existingUser, error: fetchError } = await supabaseAdmin
-      .from('users')
+      .from('user_profiles')
       .select('*')
       .eq('id', user.id)
       .single();
@@ -60,11 +60,13 @@ const syncUser = async (req, res) => {
     if (fetchError && fetchError.code === 'PGRST116') {
       // User doesn't exist, create them
       const { data: newUser, error: insertError } = await supabaseAdmin
-        .from('users')
+        .from('user_profiles')
         .insert({
           id: user.id,
+          email: user.email,
           full_name: fullName || user.user_metadata?.full_name,
-          avatar_url: user.user_metadata?.avatar_url,
+          college_name: 'Not Provided', // Default required fields
+          roll_number: `TEMP-${user.id.substring(0, 8)}`
         })
         .select()
         .single();

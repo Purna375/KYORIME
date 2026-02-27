@@ -2,6 +2,34 @@ const { supabaseAdmin } = require('../config/supabase');
 const { success: successResponse, error: errorResponse } = require('../utils/response');
 const { generateAssessmentQuestions } = require('../services/groqService');
 const { NodeVM } = require('vm2');
+const crypto = require('crypto');
+const { sendEmail } = require('../../services/emailService');
+
+// Encryption keys (should be in env vars in production)
+const ENCRYPTION_KEY = process.env.JWT_SECRET ?
+  crypto.createHash('sha256').update(String(process.env.JWT_SECRET)).digest('base64').substr(0, 32) :
+  '12345678901234567890123456789012'; // 32 chars
+const IV_LENGTH = 16;
+
+const encrypt = (text) => {
+  if (!text) return null;
+  const iv = crypto.randomBytes(IV_LENGTH);
+  const cipher = crypto.createCipheriv('aes-256-cbc', Buffer.from(ENCRYPTION_KEY), iv);
+  let encrypted = cipher.update(text);
+  encrypted = Buffer.concat([encrypted, cipher.final()]);
+  return iv.toString('hex') + ':' + encrypted.toString('hex');
+};
+
+const decrypt = (text) => {
+  if (!text) return null;
+  const textParts = text.split(':');
+  const iv = Buffer.from(textParts.shift(), 'hex');
+  const encryptedText = Buffer.from(textParts.join(':'), 'hex');
+  const decipher = crypto.createDecipheriv('aes-256-cbc', Buffer.from(ENCRYPTION_KEY), iv);
+  let decrypted = decipher.update(encryptedText);
+  decrypted = Buffer.concat([decrypted, decipher.final()]);
+  return decrypted.toString();
+};
 
 /**
  * Get assessment questions for a specific role
@@ -11,39 +39,41 @@ const getAssessmentQuestions = async (req, res) => {
     const { roleId } = req.params;
     const userId = req.user.id;
 
-      const roleName = req.query.role || req.params.roleId; // prefer role query; param kept for backward compat
+    const roleName = req.query.role || req.params.roleId; // prefer role query; param kept for backward compat
 
-      if (!roleName) {
-        return errorResponse(res, 'Role name is required', 400);
-      }
+    if (!roleName) {
+      return errorResponse(res, 'Role name is required', 400);
+    }
 
-      // If numeric id provided, discourage and require role name
-      if (!isNaN(Number(roleName))) {
-        return errorResponse(res, 'Please provide role name via ?role=Your Role', 400);
-      }
+    // If numeric id provided, discourage and require role name
+    if (!isNaN(Number(roleName))) {
+      return errorResponse(res, 'Please provide role name via ?role=Your Role', 400);
+    }
 
-      const { questions } = await generateAssessmentQuestions(String(roleName));
+    const { questions } = await generateAssessmentQuestions(String(roleName));
 
-      // Hide correct answers for MCQ in client response
-      const questionsForUser = questions.map(q => ({
-        id: q.id,
-        question_type: q.question_type,
-        difficulty_level: q.difficulty_level,
-        skill_tested: q.skill_tested,
-        time_limit: q.time_limit,
-        points: q.points,
-        question_text: q.question_text,
-        options: q.options,
-        // coding fields
-        problem_text: q.problem_text,
-        language: q.language,
-        starter_code: q.starter_code,
-        test_cases: q.test_cases,
-      }));
+    // Hide correct answers for MCQ in client response but include encrypted version for verification
+    const questionsForUser = questions.map(q => ({
+      id: q.id,
+      question_type: q.question_type,
+      difficulty_level: q.difficulty_level,
+      skill_tested: q.skill_tested,
+      time_limit: q.time_limit,
+      points: q.points,
+      question_text: q.question_text,
+      options: q.options,
+      // coding fields
+      problem_text: q.problem_text,
+      language: q.language,
+      starter_code: q.starter_code,
+      test_cases: q.test_cases,
+      // Securely pass correct answer
+      encrypted_answer: encrypt(q.correct_answer)
+    }));
 
-    return successResponse(res, { 
+    return successResponse(res, {
       questions: questionsForUser,
-      total: questionsForUser.length 
+      total: questionsForUser.length
     });
   } catch (error) {
     console.error('Error fetching assessment questions:', error);
@@ -111,9 +141,9 @@ const startAssessment = async (req, res) => {
 
     if (error) throw error;
 
-    return successResponse(res, { 
+    return successResponse(res, {
       assessment,
-      message: 'Assessment started successfully' 
+      message: 'Assessment started successfully'
     });
   } catch (error) {
     console.error('Error starting assessment:', error);
@@ -168,7 +198,13 @@ const submitAssessment = async (req, res) => {
       let qPoints = q.points || 1;
 
       if (q.question_type === 'mcq') {
-        isCorrect = (answer.user_answer === q.correct_answer);
+        const correct = decrypt(q.encrypted_answer);
+        if (correct) {
+          isCorrect = (answer.user_answer === correct);
+        } else {
+          // Fallback if no encrypted answer (shouldn't happen with new logic)
+          isCorrect = (answer.user_answer === q.correct_answer);
+        }
       } else if (q.question_type === 'coding' && q.language === 'javascript') {
         // Evaluate using VM2
         try {
@@ -199,7 +235,7 @@ const submitAssessment = async (req, res) => {
       if (isCorrect) {
         totalScore += qPoints;
         correctAnswers++;
-        
+
         if (q.difficulty_level === 'basic') basicCorrect++;
         else if (q.difficulty_level === 'intermediate') intermediateCorrect++;
         else if (q.difficulty_level === 'advanced') advancedCorrect++;
@@ -242,8 +278,8 @@ const submitAssessment = async (req, res) => {
 
     // Calculate job readiness score
     const jobReadinessScore = await calculateJobReadinessScore(
-      userId, 
-      assessment.role_id, 
+      userId,
+      assessment.role_id,
       assessment_id,
       {
         totalScore,
@@ -255,10 +291,37 @@ const submitAssessment = async (req, res) => {
       }
     );
 
-    return successResponse(res, { 
+    // Send assessment completion email
+    try {
+      const { data: user } = await supabaseAdmin
+        .from('users')
+        .select('email, full_name')
+        .eq('id', userId)
+        .single();
+
+      if (user && jobReadinessScore) {
+        const level = jobReadinessScore.overall_score >= 750 ? 'Excellent' : 
+                      jobReadinessScore.overall_score >= 500 ? 'Good' : 
+                      jobReadinessScore.overall_score >= 300 ? 'Fair' : 'Needs Improvement';
+        
+        await sendEmail(user.email, 'assessmentComplete', {
+          userName: user.full_name,
+          score: jobReadinessScore.overall_score,
+          maxScore: 1000,
+          level: level,
+          codingScore: jobReadinessScore.coding_score || 0,
+          aptitudeScore: jobReadinessScore.aptitude_score || 0
+        });
+        console.log(`✓ Assessment completion email sent to ${user.email}`);
+      }
+    } catch (emailError) {
+      console.error('Failed to send assessment email:', emailError);
+    }
+
+    return successResponse(res, {
       assessment: updatedAssessment,
       jobReadinessScore,
-      message: 'Assessment submitted successfully' 
+      message: 'Assessment submitted successfully'
     });
   } catch (error) {
     console.error('Error submitting assessment:', error);
@@ -404,9 +467,9 @@ const getJobReadinessScore = async (req, res) => {
 
     if (error) throw error;
 
-    return successResponse(res, { 
+    return successResponse(res, {
       scores: scores || [],
-      hasScore: scores && scores.length > 0 
+      hasScore: scores && scores.length > 0
     });
   } catch (error) {
     console.error('Error fetching job readiness score:', error);

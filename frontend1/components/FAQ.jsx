@@ -6,7 +6,7 @@ import { FaChevronDown } from "react-icons/fa";
 export default function FAQSection() {
   const faqs = [
     {
-      question: "Is KALKI suitable for absolute beginners?",
+      question: "Is Kyorime (きょりめ) suitable for absolute beginners?",
       answer: "Yes! Our AI adapts to all levels, from beginner to advanced learners. We provide personalized learning paths that grow with you as you develop your skills.",
     },
     {
@@ -15,10 +15,10 @@ export default function FAQSection() {
     },
     {
       question: "Do I need to install any software?",
-      answer: "No. KALKI is fully web-based and accessible on any modern browser. This means you can access your learning materials, projects, and tools from anywhere, on any device with internet access.",
+      answer: "No. Kyorime (きょりめ) is fully web-based and accessible on any modern browser. This means you can access your learning materials, projects, and tools from anywhere, on any device with internet access.",
     },
     {
-      question: "What makes KALKI different from other platforms?",
+      question: "What makes Kyorime (きょりめ) different from other platforms?",
       answer: "We combine AI-driven personalization with hands-on tools like resume and cover letter builders tailored to your career goals. Our unique approach integrates learning with practical career development to give you a complete ecosystem for professional growth.",
     },
   ];
@@ -41,21 +41,21 @@ export default function FAQSection() {
 
   const itemVariants = {
     hidden: { opacity: 0, y: 20 },
-    visible: { 
-      opacity: 1, 
+    visible: {
+      opacity: 1,
       y: 0,
       transition: { duration: 0.6 }
     }
   };
-  
+
   return (
     <section id="faq" className="py-24 bg-transparent text-white relative overflow-hidden">
       {/* Decorative elements */}
       <div className="absolute top-1/3 left-0 w-72 h-72 bg-blue-500 rounded-full filter blur-3xl opacity-5 -z-10"></div>
       <div className="absolute bottom-1/3 right-0 w-80 h-80 bg-purple-500 rounded-full filter blur-3xl opacity-5 -z-10"></div>
-      
+
       <div className="max-w-6xl mx-auto px-6">
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
@@ -67,11 +67,11 @@ export default function FAQSection() {
           </h2>
           <div className="w-24 h-1 bg-gradient-to-r from-blue-400 to-purple-400 mx-auto mb-8"></div>
           <p className="text-gray-400 max-w-2xl mx-auto">
-            Got questions? We've got answers to help you get started with KALKI.
+            Got questions? We've got answers to help you get started with Kyorime (きょりめ).
           </p>
         </motion.div>
-        
-        <motion.div 
+
+        <motion.div
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
@@ -114,9 +114,9 @@ export default function FAQSection() {
             </motion.div>
           ))}
         </motion.div>
-        
+
         {/* Additional question prompt */}
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.6 }}

@@ -1,7 +1,9 @@
-// app/layout.jsx or app/layout.tsx
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/contexts/AuthContext";
+import ConvexClientProvider from "./ConvexClientProvider";
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,21 +16,24 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "KALKI",
+  title: "Kyorime (きょりめ)",
   description: "Next Generation App for Students",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body
         className={`dark ${geistSans.variable} ${geistMono.variable} antialiased`}
+        suppressHydrationWarning
       >
-        <AuthProvider>
-          {children}
-        </AuthProvider>
+        <ConvexClientProvider>
+          <AuthProvider>
+            <ToastContainer position="top-right" theme="dark" />
+            {children}
+          </AuthProvider>
+        </ConvexClientProvider>
       </body>
     </html>
   );
 }
-

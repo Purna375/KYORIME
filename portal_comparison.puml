@@ -1,0 +1,172 @@
+@startuml Portal Comparison
+
+!theme plain
+
+title Kyorime Platform - Three Portal Comparison
+
+' Define colors
+!define ADMIN_COLOR #FF6B6B
+!define OFFICER_COLOR #4ECDC4
+!define STUDENT_COLOR #95E1D3
+
+' Admin Panel
+package "ADMIN PANEL" <<cloud>> #FF6B6B {
+    card "**Access Scope**" as admin_scope {
+        + Entire Platform
+        + All Colleges
+        + All Users
+    }
+    
+    card "**User Management**" as admin_users {
+        + Manage All Students
+        + Create Placement Officers
+        + Create Admin Accounts
+        + Block/Unblock Users
+    }
+    
+    card "**Competition Management**" as admin_comp {
+        + Create Competitions
+        + AI-Generate Questions
+        + Manage All Competitions
+        + Delete/End Competitions
+        + Global Analytics
+    }
+    
+    card "**System Controls**" as admin_system {
+        + Platform Settings
+        + Email Configuration
+        + System Analytics
+        + Global Reports
+    }
+}
+
+' Placement Officer Portal
+package "PLACEMENT OFFICER PORTAL" <<cloud>> #4ECDC4 {
+    card "**Access Scope**" as officer_scope {
+        + College-Specific Only
+        + Own College Students
+        + College Data
+    }
+    
+    card "**Student Management**" as officer_students {
+        + View College Students
+        + Track Performance
+        + View Student Profiles
+        + Export Student Data
+    }
+    
+    card "**Competition Tracking**" as officer_comp {
+        + View All Competitions
+        + Track College Participation
+        + View College Results
+        + College-specific Analytics
+    }
+    
+    card "**Placement Drives**" as officer_drives {
+        + Create Internal Drives
+        + Manage Registrations
+        + Upload Results
+        + Track Placement Stats
+    }
+    
+    card "**Analytics & Reports**" as officer_analytics {
+        + College Performance
+        + Placement Statistics
+        + Custom Reports
+        + Student Activity
+    }
+    
+    card "**Communications**" as officer_comms {
+        + Send Announcements
+        + Email Campaigns
+        + Notify Students
+    }
+}
+
+' Student Portal (Frontend1)
+package "STUDENT PORTAL" <<cloud>> #95E1D3 {
+    card "**Access Scope**" as student_scope {
+        + Personal Data Only
+        + Own Performance
+        + Enrolled Content
+    }
+    
+    card "**Learning**" as student_learning {
+        + Browse Courses
+        + Watch Videos
+        + Practice Coding
+        + Take Quizzes
+    }
+    
+    card "**Assessments**" as student_assess {
+        + Job Readiness Test
+        + AI Mock Interviews
+        + Aptitude Tests
+    }
+    
+    card "**Competitions**" as student_comp {
+        + Register for Competitions
+        + Participate in Tests
+        + View Own Results
+        + Competition Leaderboard
+    }
+    
+    card "**Career Tools**" as student_tools {
+        + Resume Builder
+        + Cover Letter Generator
+        + Portfolio Builder
+        + Job Application Tracker
+    }
+    
+    card "**Profile**" as student_profile {
+        + Update Profile
+        + Track Progress
+        + View Certificates
+        + Placement Drive Registration
+    }
+}
+
+' Relationships
+admin_comp -down-> officer_comp : "Creates competitions\nfor officers to track"
+officer_drives -down-> student_profile : "Opens drives for\nstudent registration"
+admin_users -down-> officer_scope : "Creates officer\naccounts"
+officer_students -down-> student_scope : "Monitors student\nperformance"
+
+' Legend
+legend right
+    |= Portal |= Primary Users |= Port |
+    | <back:#FF6B6B>Admin Panel</back> | Super Admins | 3001 |
+    | <back:#4ECDC4>Officer Portal</back> | TPOs/Placement Officers | 3002 |
+    | <back:#95E1D3>Student Portal</back> | College Students | 3000 |
+    
+    **Key Differences:**
+    • **Admin**: Platform-wide control
+    • **Officer**: College-specific management
+    • **Student**: Personal learning & career tools
+endlegend
+
+note right of admin_scope
+    **SuperAdmin Access**
+    - Full database access
+    - All CRUD operations
+    - System configuration
+    - Multi-college view
+end note
+
+note right of officer_scope
+    **College-Restricted Access**
+    - One college = One officer
+    - Filtered by college_name
+    - Read-mostly access
+    - College analytics only
+end note
+
+note right of student_scope
+    **Personal Access**
+    - Own data only
+    - Learning materials
+    - Performance tracking
+    - Career development
+end note
+
+@enduml

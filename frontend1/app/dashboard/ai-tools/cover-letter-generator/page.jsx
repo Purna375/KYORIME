@@ -18,7 +18,7 @@ import {
   IconLayoutGrid,
   IconLayoutList,
 } from "@tabler/icons-react";
-import { SiRoboflow } from "react-icons/si";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
@@ -169,7 +169,7 @@ function CoverLetterBuilder() {
     const now = new Date();
     const diffTime = Math.abs(now - date);
     const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-    
+
     if (diffDays === 0) {
       return "Today";
     } else if (diffDays === 1) {
@@ -192,7 +192,7 @@ function CoverLetterBuilder() {
   };
 
   // Handle search
-  const filteredLetters = letters.filter(letter => 
+  const filteredLetters = letters.filter(letter =>
     letter.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
     (letter.company && letter.company.toLowerCase().includes(searchTerm.toLowerCase())) ||
     (letter.job_title && letter.job_title.toLowerCase().includes(searchTerm.toLowerCase()))
@@ -201,7 +201,7 @@ function CoverLetterBuilder() {
   // Handle sorting
   const sortedLetters = [...filteredLetters].sort((a, b) => {
     if (sortBy === "title") {
-      return sortOrder === "asc" 
+      return sortOrder === "asc"
         ? a.title.localeCompare(b.title)
         : b.title.localeCompare(a.title);
     } else {
@@ -225,14 +225,14 @@ function CoverLetterBuilder() {
   // Animation variants
   const containerVariants = {
     hidden: { opacity: 0 },
-    visible: { 
+    visible: {
       opacity: 1,
-      transition: { 
+      transition: {
         staggerChildren: 0.1,
         delayChildren: 0.3
       }
     },
-    exit: { 
+    exit: {
       opacity: 0,
       transition: { staggerChildren: 0.05, staggerDirection: -1 }
     }
@@ -240,11 +240,11 @@ function CoverLetterBuilder() {
 
   const headerVariants = {
     hidden: { opacity: 0, y: -50 },
-    visible: { 
-      opacity: 1, 
+    visible: {
+      opacity: 1,
       y: 0,
-      transition: { 
-        type: "spring", 
+      transition: {
+        type: "spring",
         stiffness: 100,
         damping: 15
       }
@@ -253,11 +253,11 @@ function CoverLetterBuilder() {
 
   const featureCardVariants = {
     hidden: { opacity: 0, scale: 0.8 },
-    visible: { 
-      opacity: 1, 
+    visible: {
+      opacity: 1,
       scale: 1,
-      transition: { 
-        type: "spring", 
+      transition: {
+        type: "spring",
         stiffness: 200,
         damping: 20
       }
@@ -275,9 +275,9 @@ function CoverLetterBuilder() {
       opacity: 1,
       scale: 1,
       y: 0,
-      transition: { 
+      transition: {
         delay: i * 0.05,
-        type: "spring", 
+        type: "spring",
         stiffness: 150,
         damping: 20
       }
@@ -287,15 +287,15 @@ function CoverLetterBuilder() {
       boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.35)",
       backgroundColor: "rgb(38, 38, 38)",
       borderColor: "rgb(0, 220, 255)",
-      transition: { 
+      transition: {
         y: { type: "spring", stiffness: 300 },
         boxShadow: { duration: 0.2 }
       }
     },
     tap: { scale: 0.98 },
-    exit: { 
-      opacity: 0, 
-      scale: 0.8, 
+    exit: {
+      opacity: 0,
+      scale: 0.8,
       transition: { duration: 0.2 }
     }
   };
@@ -305,7 +305,7 @@ function CoverLetterBuilder() {
     visible: (i) => ({
       opacity: 1,
       x: 0,
-      transition: { 
+      transition: {
         delay: i * 0.03,
         duration: 0.3
       }
@@ -314,15 +314,15 @@ function CoverLetterBuilder() {
       backgroundColor: "rgb(38, 38, 38)",
       transition: { duration: 0.1 }
     },
-    exit: { 
-      opacity: 0, 
-      x: -10, 
+    exit: {
+      opacity: 0,
+      x: -10,
       transition: { duration: 0.2 }
     }
   };
 
   const buttonVariants = {
-    hover: { 
+    hover: {
       scale: 1.05,
       transition: { duration: 0.2 }
     },
@@ -335,10 +335,10 @@ function CoverLetterBuilder() {
 
   const loaderCircleVariants = {
     hidden: { opacity: 0, rotate: 0 },
-    visible: { 
+    visible: {
       opacity: 1,
       rotate: 360,
-      transition: { 
+      transition: {
         duration: 1.5,
         ease: "linear",
         repeat: Infinity
@@ -360,7 +360,7 @@ function CoverLetterBuilder() {
     visible: {
       opacity: 1,
       y: 0,
-      transition: { 
+      transition: {
         type: "spring",
         stiffness: 50,
         damping: 20
@@ -373,32 +373,26 @@ function CoverLetterBuilder() {
     return (
       <div className="flex flex-col items-center justify-center h-screen w-full bg-neutral-900">
         <div className="relative">
-          <motion.div 
+          <motion.div
             className="w-24 h-24 border-4 border-gray-700 rounded-full"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.2, duration: 0.5 }}
           />
-          <motion.div 
+          <motion.div
             className="w-24 h-24 border-4 border-transparent border-t-cyan-500 rounded-full absolute top-0 left-0"
             variants={loaderCircleVariants}
             initial="hidden"
             animate="visible"
           />
-          <motion.div
-            className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-cyan-400"
-            initial={{ scale: 0 }}
-            animate={{ 
-              scale: [0, 1.2, 1],
-              rotate: [0, 20, 0]
-            }}
-            transition={{ 
-              scale: { duration: 0.6, ease: "easeOut" },
-              rotate: { duration: 0.6, ease: "easeOut" }
-            }}
-          >
-            <SiRoboflow className="text-5xl" />
-          </motion.div>
+          <motion.img
+            src="/logo.png"
+            alt="Kyorime Logo"
+            className="w-16 h-16 object-contain absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2"
+            initial={{ scale: 0.8, opacity: 0.5 }}
+            animate={{ scale: [0.8, 1.1, 0.8], opacity: [0.5, 1, 0.5] }}
+            transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
+          />
         </div>
         <motion.p
           className="mt-6 text-lg text-gray-300"
@@ -406,7 +400,7 @@ function CoverLetterBuilder() {
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5, duration: 0.5 }}
         >
-          <span className="text-cyan-400">Kalki</span> Cover Letter Generator
+          <span className="text-cyan-400">Kyorime</span> Cover Letter Generator
         </motion.p>
       </div>
     );
@@ -415,7 +409,7 @@ function CoverLetterBuilder() {
   // If not signed in, show sign in message
   if (!user) {
     return (
-      <motion.div 
+      <motion.div
         className="flex flex-col items-center justify-center h-screen p-8 bg-neutral-900"
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -425,22 +419,22 @@ function CoverLetterBuilder() {
           className="bg-gradient-to-br from-neutral-800 to-neutral-900 p-10 rounded-2xl shadow-2xl text-center max-w-md border border-neutral-700"
           initial={{ y: 50 }}
           animate={{ y: 0 }}
-          transition={{ 
+          transition={{
             type: "spring",
             stiffness: 100,
             damping: 15
           }}
         >
-          <motion.div
-            className="mb-6 text-cyan-400 mx-auto"
-            animate={{ 
-              rotate: [0, 10, -10, 10, 0],
-              scale: [1, 1.2, 1]
+          <motion.img
+            src="/logo.png"
+            alt="Kyorime Logo"
+            className="w-20 h-20 object-contain mx-auto"
+            animate={{
+              scale: [1, 1.1, 1],
+              opacity: [0.7, 1, 0.7]
             }}
-            transition={{ duration: 3, repeat: Infinity, repeatDelay: 2 }}
-          >
-            <SiRoboflow className="text-6xl mx-auto" />
-          </motion.div>
+            transition={{ duration: 3, repeat: Infinity }}
+          />
           <motion.h2
             className="text-2xl font-bold mb-4 text-white"
             initial={{ opacity: 0 }}
@@ -502,7 +496,7 @@ function CoverLetterBuilder() {
       </div>
 
       {/* Header Section */}
-      <motion.div 
+      <motion.div
         className="bg-gradient-to-r from-neutral-800/90 to-neutral-900/90 backdrop-blur-sm text-white p-10 shadow-2xl rounded-b-3xl lg:rounded-b-[50px] border-b border-cyan-500/30"
         variants={headerVariants}
         initial="hidden"
@@ -513,24 +507,24 @@ function CoverLetterBuilder() {
             <div className="flex items-center">
               <motion.div
                 className="mr-4 p-3 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-2xl shadow-lg"
-                animate={{ 
+                animate={{
                   rotate: [0, 10, -10, 10, 0],
                 }}
-                transition={{ 
-                  duration: 5, 
+                transition={{
+                  duration: 5,
                   repeat: Infinity,
                   repeatType: "loop",
                   ease: "easeInOut"
                 }}
               >
-                <SiRoboflow className="text-4xl text-white" />
+                <img src="/logo.png" alt="Kyorime Logo" className="w-12 h-12 object-contain" />
               </motion.div>
               <div>
                 <div className="flex items-baseline">
                   <h1 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-white to-cyan-300 bg-clip-text text-transparent">
                     {headerText}
                   </h1>
-                  <motion.span 
+                  <motion.span
                     className="ml-3 text-xs uppercase tracking-wider font-bold bg-cyan-500/20 text-cyan-300 px-2 py-1 rounded"
                     animate={{
                       backgroundColor: ["rgba(6, 182, 212, 0.2)", "rgba(6, 182, 212, 0.4)", "rgba(6, 182, 212, 0.2)"]
@@ -560,7 +554,7 @@ function CoverLetterBuilder() {
                 />
                 <motion.span
                   className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400"
-                  animate={{ 
+                  animate={{
                     scale: isSearchFocused ? 1.2 : 1,
                     color: isSearchFocused ? "rgba(6, 182, 212, 1)" : "rgba(156, 163, 175, 1)"
                   }}
@@ -594,7 +588,7 @@ function CoverLetterBuilder() {
           </div>
 
           {/* Feature Cards */}
-          <motion.div 
+          <motion.div
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-10"
             variants={containerVariants}
             initial="hidden"
@@ -605,7 +599,7 @@ function CoverLetterBuilder() {
               variants={featureCardVariants}
               whileHover="hover"
             >
-              <motion.div 
+              <motion.div
                 className="w-10 h-10 bg-cyan-500/20 rounded-lg flex items-center justify-center mb-3 text-cyan-400 group-hover:bg-cyan-500 group-hover:text-white transition-all"
                 whileHover={{ rotate: 10 }}
               >
@@ -620,7 +614,7 @@ function CoverLetterBuilder() {
               variants={featureCardVariants}
               whileHover="hover"
             >
-              <motion.div 
+              <motion.div
                 className="w-10 h-10 bg-blue-500/20 rounded-lg flex items-center justify-center mb-3 text-blue-400 group-hover:bg-blue-500 group-hover:text-white transition-all"
                 whileHover={{ rotate: 10 }}
               >
@@ -635,7 +629,7 @@ function CoverLetterBuilder() {
               variants={featureCardVariants}
               whileHover="hover"
             >
-              <motion.div 
+              <motion.div
                 className="w-10 h-10 bg-purple-500/20 rounded-lg flex items-center justify-center mb-3 text-purple-400 group-hover:bg-purple-500 group-hover:text-white transition-all"
                 whileHover={{ rotate: 10 }}
               >
@@ -650,7 +644,7 @@ function CoverLetterBuilder() {
               variants={featureCardVariants}
               whileHover="hover"
             >
-              <motion.div 
+              <motion.div
                 className="w-10 h-10 bg-green-500/20 rounded-lg flex items-center justify-center mb-3 text-green-400 group-hover:bg-green-500 group-hover:text-white transition-all"
                 whileHover={{ rotate: 10 }}
               >
@@ -668,7 +662,7 @@ function CoverLetterBuilder() {
         {/* Error message if any */}
         <AnimatePresence>
           {error && (
-            <motion.div 
+            <motion.div
               className="bg-gradient-to-r from-red-500/90 to-red-600/90 backdrop-blur-sm text-white p-4 rounded-xl mb-6 flex items-center justify-between"
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -681,7 +675,7 @@ function CoverLetterBuilder() {
                 </svg>
                 {error}
               </div>
-              <motion.button 
+              <motion.button
                 className="text-white hover:text-red-200"
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
@@ -698,7 +692,7 @@ function CoverLetterBuilder() {
         {/* Cover Letter content area */}
         <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <motion.h2 
+            <motion.h2
               className="text-2xl font-bold text-white"
               variants={textReveal}
               initial="hidden"
@@ -712,7 +706,7 @@ function CoverLetterBuilder() {
               )}
             </motion.h2>
             {sortedLetters.length > 0 && (
-              <motion.p 
+              <motion.p
                 className="text-gray-400 text-sm"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -742,305 +736,307 @@ function CoverLetterBuilder() {
                   className="ml-1"
                   animate={{ x: [0, 4, 0] }}
                   transition={{ repeat: Infinity, duration: 1.5 }}
-                  >
-                    <IconArrowRight size={14} />
-                  </motion.div>
-                </motion.button>
-              </Link>
-            </motion.div>
-          </div>
-
-          {/* Empty state if no cover letters */}
-          {sortedLetters.length === 0 ? (
-            <motion.div 
-              className="flex flex-col items-center justify-center h-96 bg-neutral-800/50 backdrop-blur-sm border border-neutral-700 rounded-2xl p-6 text-center"
-              variants={fadeIn}
-              initial="hidden"
-              animate="visible"
-              transition={{ delay: 0.5 }}
-            >
-              <motion.div
-                className="w-20 h-20 mb-6 bg-neutral-700/50 rounded-full flex items-center justify-center text-gray-400"
-                animate={{ 
-                  scale: [1, 1.05, 1],
-                  opacity: [0.7, 1, 0.7]
-                }}
-                transition={{ 
-                  duration: 3,
-                  repeat: Infinity,
-                  repeatType: "reverse"
-                }}
-              >
-                <IconFileText size={32} />
-              </motion.div>
-              <h3 className="text-xl font-semibold text-white mb-2">No Cover Letters Yet</h3>
-              <p className="text-gray-400 mb-8 max-w-md">
-                Create your first AI-powered cover letter to stand out from the competition and land your dream job.
-              </p>
-              <Link href="/dashboard/ai-tools/cover-letter-generator/create">
-                <motion.button
-                  className="flex items-center gap-2 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white px-6 py-3 rounded-xl font-medium shadow-xl"
-                  whileHover={{ 
-                    scale: 1.05, 
-                    boxShadow: "0 0 25px rgba(0, 200, 255, 0.5)"
-                  }}
-                  whileTap={{ scale: 0.98 }}
                 >
-                  <IconPlus size={20} />
-                  Create Your First Cover Letter
-                  <motion.div
-                    className="ml-1"
-                    animate={{ x: [0, 5, 0] }}
-                    transition={{ repeat: Infinity, duration: 1.5 }}
-                  >
-                    <IconArrowRight size={16} />
-                  </motion.div>
-                </motion.button>
-              </Link>
-            </motion.div>
-          ) : (
-            <>
-              {/* Grid View */}
-              {viewMode === "grid" && (
-                <motion.div 
-                  className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-6"
-                  variants={containerVariants}
-                  initial="hidden"
-                  animate="visible"
-                  exit="exit"
-                >
-                  {sortedLetters.map((letter, index) => (
-                    <motion.div
-                      key={letter.id}
-                      className="bg-neutral-800/70 backdrop-blur-sm border border-neutral-700 rounded-xl overflow-hidden shadow-lg cursor-pointer relative group"
-                      onClick={() => handleCardClick(letter.id)}
-                      variants={letterCardVariants}
-                      custom={index}
-                      whileHover="hover"
-                      whileTap="tap"
-                      layout
-                      onMouseEnter={() => setHoveredCard(letter.id)}
-                      onMouseLeave={() => setHoveredCard(null)}
-                    >
-                      <div className="p-5">
-                        <div className="flex items-start justify-between mb-3">
-                          <div className="flex items-center">
-                            <div className="w-10 h-10 bg-gradient-to-br from-cyan-500/20 to-blue-500/20 rounded-lg flex items-center justify-center text-cyan-400">
-                              <IconFileText size={20} />
-                            </div>
-                            <div className="ml-3">
-                              <h3 className="font-semibold text-white line-clamp-1">
-                                {letter.title}
-                              </h3>
-                              <div className="text-xs text-gray-400 flex items-center">
-                                <IconCalendar size={12} className="mr-1" /> 
-                                {formatDate(letter.updatedAt || letter.createdAt)}
-                              </div>
-                            </div>
-                          </div>
-                          
-                          <motion.button
-                            className="text-gray-400 hover:text-red-400 focus:outline-none"
-                            whileHover={{ scale: 1.1 }}
-                            whileTap={{ scale: 0.9 }}
-                           
-                            onClick={(e) => {e.stopPropagation(); 
-                              showDeleteConfirmation(e, letter.id)}}
-                          >
-                            <IconTrash size={18} />
-                            <span className="sr-only">Delete</span>
-                          </motion.button>
-                        </div>
-                        
-                        {letter.company && (
-                          <div className="flex items-center text-sm text-gray-300 mb-1">
-                            <IconBuilding size={16} className="mr-2 text-gray-400" />
-                            <span className="line-clamp-1">{letter.company}</span>
-                          </div>
-                        )}
-                        
-                        {letter.job_title && (
-                          <div className="flex items-center text-sm text-gray-300 mb-2">
-                            <IconBriefcase size={16} className="mr-2 text-gray-400" />
-                            <span className="line-clamp-1">{letter.job_title}</span>
-                          </div>
-                        )}
-                        
-                        <div className="mt-3 border-t border-neutral-700 pt-3">
-                          <p className="text-gray-400 text-sm line-clamp-3">
-                            {truncateText(letter.content, 120)}
-                          </p>
-                        </div>
-                      </div>
-                      
-                      <AnimatePresence>
-                        {deleteConfirm === letter.id && (
-                          <motion.div 
-                            ref={deleteModalRef}
-                            className="absolute inset-0 bg-neutral-900/95 backdrop-blur-sm flex flex-col items-center justify-center p-5 z-20"
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            onClick={(e) => e.stopPropagation()} // Prevent clicks from reaching the card
-                          >
-                            <p className="text-white text-center mb-4">Are you sure you want to delete this cover letter?</p>
-                            <div className="flex gap-3">
-                              <motion.button
-                                className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg"
-                                whileHover={{ scale: 1.05 }}
-                                whileTap={{ scale: 0.95 }}
-                                onClick={(e) => handleDelete(e, letter.id)}
-                              >
-                                Delete
-                              </motion.button>
-                              <motion.button
-                                className="bg-neutral-700 hover:bg-neutral-600 text-white px-4 py-2 rounded-lg"
-                                whileHover={{ scale: 1.05 }}
-                                whileTap={{ scale: 0.95 }}
-                                onClick={(e) => cancelDelete(e)}
-                              >
-                                Cancel
-                              </motion.button>
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                      
-                      <motion.div 
-                        className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-cyan-500/20 to-transparent h-1"
-                        initial={{ scaleX: 0 }}
-                        animate={{ 
-                          scaleX: hoveredCard === letter.id ? 1 : 0,
-                          transition: { duration: 0.3 }
-                        }}
-                      />
-                    
-                    </motion.div>
-                  ))}
+                  <IconArrowRight size={14} />
                 </motion.div>
-              )}
-              
-              {/* List View */}
-              {viewMode === "list" && (
-                <div className="mt-6">
-                  <div className="bg-neutral-800/70 backdrop-blur-sm border border-neutral-700 rounded-xl overflow-hidden">
-                    <div className="grid grid-cols-12 gap-2 px-4 py-3 bg-neutral-800 text-sm font-medium text-gray-400 border-b border-neutral-700">
-                      <div className="col-span-5 md:col-span-4 flex items-center gap-1 cursor-pointer" onClick={() => handleSortToggle("title")}>
-                        <span>Title</span>
-                        {sortBy === "title" && (
-                          <span className="text-cyan-400">
-                            {sortOrder === "asc" ? " ↑" : " ↓"}
-                          </span>
-                        )}
-                      </div>
-                      <div className="hidden md:flex md:col-span-3 items-center">Company</div>
-                      <div className="col-span-4 md:col-span-3 flex items-center">Job Title</div>
-                      <div className="col-span-2 md:col-span-1 flex items-center gap-1 cursor-pointer" onClick={() => handleSortToggle("updatedAt")}>
-                        <span>Updated</span>
-                        {sortBy === "updatedAt" && (
-                          <span className="text-cyan-400">
-                            {sortOrder === "asc" ? " ↑" : " ↓"}
-                          </span>
-                        )}
-                      </div>
-                      <div className="col-span-1 flex items-center justify-end">Actions</div>
-                    </div>
-                    
-                    <motion.div
-                      variants={containerVariants}
-                      initial="hidden"
-                      animate="visible"
-                      exit="exit"
-                    >
-                      {sortedLetters.map((letter, index) => (
-                        <motion.div 
-                          key={letter.id}
-                          className="grid grid-cols-12 gap-2 px-4 py-3 border-b border-neutral-700 hover:bg-neutral-700/30 cursor-pointer"
-                          onClick={() => handleCardClick(letter.id)}
-                          variants={listItemVariants}
-                          custom={index}
-                          whileHover="hover"
-                        >
-                          <div className="col-span-5 md:col-span-4 flex items-center">
-                            <div className="w-8 h-8 bg-gradient-to-br from-cyan-500/20 to-blue-500/20 rounded flex items-center justify-center text-cyan-400 mr-3">
-                              <IconFileText size={16} />
+              </motion.button>
+            </Link>
+          </motion.div>
+        </div>
+
+        {/* Empty state if no cover letters */}
+        {sortedLetters.length === 0 ? (
+          <motion.div
+            className="flex flex-col items-center justify-center h-96 bg-neutral-800/50 backdrop-blur-sm border border-neutral-700 rounded-2xl p-6 text-center"
+            variants={fadeIn}
+            initial="hidden"
+            animate="visible"
+            transition={{ delay: 0.5 }}
+          >
+            <motion.div
+              className="w-20 h-20 mb-6 bg-neutral-700/50 rounded-full flex items-center justify-center text-gray-400"
+              animate={{
+                scale: [1, 1.05, 1],
+                opacity: [0.7, 1, 0.7]
+              }}
+              transition={{
+                duration: 3,
+                repeat: Infinity,
+                repeatType: "reverse"
+              }}
+            >
+              <IconFileText size={32} />
+            </motion.div>
+            <h3 className="text-xl font-semibold text-white mb-2">No Cover Letters Yet</h3>
+            <p className="text-gray-400 mb-8 max-w-md">
+              Create your first AI-powered cover letter to stand out from the competition and land your dream job.
+            </p>
+            <Link href="/dashboard/ai-tools/cover-letter-generator/create">
+              <motion.button
+                className="flex items-center gap-2 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white px-6 py-3 rounded-xl font-medium shadow-xl"
+                whileHover={{
+                  scale: 1.05,
+                  boxShadow: "0 0 25px rgba(0, 200, 255, 0.5)"
+                }}
+                whileTap={{ scale: 0.98 }}
+              >
+                <IconPlus size={20} />
+                Create Your First Cover Letter
+                <motion.div
+                  className="ml-1"
+                  animate={{ x: [0, 5, 0] }}
+                  transition={{ repeat: Infinity, duration: 1.5 }}
+                >
+                  <IconArrowRight size={16} />
+                </motion.div>
+              </motion.button>
+            </Link>
+          </motion.div>
+        ) : (
+          <>
+            {/* Grid View */}
+            {viewMode === "grid" && (
+              <motion.div
+                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-6"
+                variants={containerVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+              >
+                {sortedLetters.map((letter, index) => (
+                  <motion.div
+                    key={letter.id}
+                    className="bg-neutral-800/70 backdrop-blur-sm border border-neutral-700 rounded-xl overflow-hidden shadow-lg cursor-pointer relative group"
+                    onClick={() => handleCardClick(letter.id)}
+                    variants={letterCardVariants}
+                    custom={index}
+                    whileHover="hover"
+                    whileTap="tap"
+                    layout
+                    onMouseEnter={() => setHoveredCard(letter.id)}
+                    onMouseLeave={() => setHoveredCard(null)}
+                  >
+                    <div className="p-5">
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex items-center">
+                          <div className="w-10 h-10 bg-gradient-to-br from-cyan-500/20 to-blue-500/20 rounded-lg flex items-center justify-center text-cyan-400">
+                            <IconFileText size={20} />
+                          </div>
+                          <div className="ml-3">
+                            <h3 className="font-semibold text-white line-clamp-1">
+                              {letter.title}
+                            </h3>
+                            <div className="text-xs text-gray-400 flex items-center">
+                              <IconCalendar size={12} className="mr-1" />
+                              {formatDate(letter.updatedAt || letter.createdAt)}
                             </div>
-                            <span className="text-white line-clamp-1 font-medium">{letter.title}</span>
                           </div>
-                          <div className="hidden md:flex md:col-span-3 items-center text-gray-300">
-                            {letter.company ? (
-                              <span className="line-clamp-1">{letter.company}</span>
-                            ) : (
-                              <span className="text-gray-500 italic">Not specified</span>
-                            )}
-                          </div>
-                          <div className="col-span-4 md:col-span-3 flex items-center text-gray-300">
-                            {letter.job_title ? (
-                              <span className="line-clamp-1">{letter.job_title}</span>
-                            ) : (
-                              <span className="text-gray-500 italic">Not specified</span>
-                            )}
-                          </div>
-                          <div className="col-span-2 md:col-span-1 flex items-center text-gray-400 text-sm">
-                            {formatDate(letter.updatedAt || letter.createdAt)}
-                          </div>
-                          <div className="col-span-1 flex items-center justify-end gap-1">
-                           
+                        </div>
+
+                        <motion.button
+                          className="text-gray-400 hover:text-red-400 focus:outline-none"
+                          whileHover={{ scale: 1.1 }}
+                          whileTap={{ scale: 0.9 }}
+
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            showDeleteConfirmation(e, letter.id)
+                          }}
+                        >
+                          <IconTrash size={18} />
+                          <span className="sr-only">Delete</span>
+                        </motion.button>
+                      </div>
+
+                      {letter.company && (
+                        <div className="flex items-center text-sm text-gray-300 mb-1">
+                          <IconBuilding size={16} className="mr-2 text-gray-400" />
+                          <span className="line-clamp-1">{letter.company}</span>
+                        </div>
+                      )}
+
+                      {letter.job_title && (
+                        <div className="flex items-center text-sm text-gray-300 mb-2">
+                          <IconBriefcase size={16} className="mr-2 text-gray-400" />
+                          <span className="line-clamp-1">{letter.job_title}</span>
+                        </div>
+                      )}
+
+                      <div className="mt-3 border-t border-neutral-700 pt-3">
+                        <p className="text-gray-400 text-sm line-clamp-3">
+                          {truncateText(letter.content, 120)}
+                        </p>
+                      </div>
+                    </div>
+
+                    <AnimatePresence>
+                      {deleteConfirm === letter.id && (
+                        <motion.div
+                          ref={deleteModalRef}
+                          className="absolute inset-0 bg-neutral-900/95 backdrop-blur-sm flex flex-col items-center justify-center p-5 z-20"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          onClick={(e) => e.stopPropagation()} // Prevent clicks from reaching the card
+                        >
+                          <p className="text-white text-center mb-4">Are you sure you want to delete this cover letter?</p>
+                          <div className="flex gap-3">
                             <motion.button
-                              className="text-gray-400 hover:text-red-400 p-1"
-                              whileHover={{ scale: 1.1 }}
-                              whileTap={{ scale: 0.9 }}
-                              onClick={(e) => {
-                                e.stopPropagation(); // Prevent card click event
-                                showDeleteConfirmation(e, letter.id);
-                              }}
+                              className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg"
+                              whileHover={{ scale: 1.05 }}
+                              whileTap={{ scale: 0.95 }}
+                              onClick={(e) => handleDelete(e, letter.id)}
                             >
-                              <IconTrash size={16} />
+                              Delete
                             </motion.button>
-                            
-                            <AnimatePresence>
-                              {deleteConfirm === letter.id && (
-                                <motion.div 
-                                  ref={deleteModalRef}
-                                  className="absolute right-8 bg-neutral-900 border border-neutral-700 rounded-lg shadow-xl p-4 z-20"
-                                  initial={{ opacity: 0, scale: 0.9 }}
-                                  animate={{ opacity: 1, scale: 1 }}
-                                  exit={{ opacity: 0, scale: 0.9 }}
-                                  onClick={(e) => e.stopPropagation()} // Prevent clicks from reaching the row
-                                >
-                                  <p className="text-white text-sm mb-3">Delete this cover letter?</p>
-                                  <div className="flex gap-2">
-                                    <motion.button
-                                      className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 text-sm rounded"
-                                      whileHover={{ scale: 1.05 }}
-                                      whileTap={{ scale: 0.95 }}
-                                      onClick={(e) => handleDelete(e, letter.id)}
-                                    >
-                                      Delete
-                                    </motion.button>
-                                    <motion.button
-                                      className="bg-neutral-700 hover:bg-neutral-600 text-white px-3 py-1 text-sm rounded"
-                                      whileHover={{ scale: 1.05 }}
-                                      whileTap={{ scale: 0.95 }}
-                                      onClick={(e) => cancelDelete(e)}
-                                    >
-                                      Cancel
-                                    </motion.button>
-                                  </div>
-                                </motion.div>
-                              )}
-                            </AnimatePresence>
+                            <motion.button
+                              className="bg-neutral-700 hover:bg-neutral-600 text-white px-4 py-2 rounded-lg"
+                              whileHover={{ scale: 1.05 }}
+                              whileTap={{ scale: 0.95 }}
+                              onClick={(e) => cancelDelete(e)}
+                            >
+                              Cancel
+                            </motion.button>
                           </div>
                         </motion.div>
-                      ))}
-                    </motion.div>
+                      )}
+                    </AnimatePresence>
+
+                    <motion.div
+                      className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-cyan-500/20 to-transparent h-1"
+                      initial={{ scaleX: 0 }}
+                      animate={{
+                        scaleX: hoveredCard === letter.id ? 1 : 0,
+                        transition: { duration: 0.3 }
+                      }}
+                    />
+
+                  </motion.div>
+                ))}
+              </motion.div>
+            )}
+
+            {/* List View */}
+            {viewMode === "list" && (
+              <div className="mt-6">
+                <div className="bg-neutral-800/70 backdrop-blur-sm border border-neutral-700 rounded-xl overflow-hidden">
+                  <div className="grid grid-cols-12 gap-2 px-4 py-3 bg-neutral-800 text-sm font-medium text-gray-400 border-b border-neutral-700">
+                    <div className="col-span-5 md:col-span-4 flex items-center gap-1 cursor-pointer" onClick={() => handleSortToggle("title")}>
+                      <span>Title</span>
+                      {sortBy === "title" && (
+                        <span className="text-cyan-400">
+                          {sortOrder === "asc" ? " ↑" : " ↓"}
+                        </span>
+                      )}
+                    </div>
+                    <div className="hidden md:flex md:col-span-3 items-center">Company</div>
+                    <div className="col-span-4 md:col-span-3 flex items-center">Job Title</div>
+                    <div className="col-span-2 md:col-span-1 flex items-center gap-1 cursor-pointer" onClick={() => handleSortToggle("updatedAt")}>
+                      <span>Updated</span>
+                      {sortBy === "updatedAt" && (
+                        <span className="text-cyan-400">
+                          {sortOrder === "asc" ? " ↑" : " ↓"}
+                        </span>
+                      )}
+                    </div>
+                    <div className="col-span-1 flex items-center justify-end">Actions</div>
                   </div>
+
+                  <motion.div
+                    variants={containerVariants}
+                    initial="hidden"
+                    animate="visible"
+                    exit="exit"
+                  >
+                    {sortedLetters.map((letter, index) => (
+                      <motion.div
+                        key={letter.id}
+                        className="grid grid-cols-12 gap-2 px-4 py-3 border-b border-neutral-700 hover:bg-neutral-700/30 cursor-pointer"
+                        onClick={() => handleCardClick(letter.id)}
+                        variants={listItemVariants}
+                        custom={index}
+                        whileHover="hover"
+                      >
+                        <div className="col-span-5 md:col-span-4 flex items-center">
+                          <div className="w-8 h-8 bg-gradient-to-br from-cyan-500/20 to-blue-500/20 rounded flex items-center justify-center text-cyan-400 mr-3">
+                            <IconFileText size={16} />
+                          </div>
+                          <span className="text-white line-clamp-1 font-medium">{letter.title}</span>
+                        </div>
+                        <div className="hidden md:flex md:col-span-3 items-center text-gray-300">
+                          {letter.company ? (
+                            <span className="line-clamp-1">{letter.company}</span>
+                          ) : (
+                            <span className="text-gray-500 italic">Not specified</span>
+                          )}
+                        </div>
+                        <div className="col-span-4 md:col-span-3 flex items-center text-gray-300">
+                          {letter.job_title ? (
+                            <span className="line-clamp-1">{letter.job_title}</span>
+                          ) : (
+                            <span className="text-gray-500 italic">Not specified</span>
+                          )}
+                        </div>
+                        <div className="col-span-2 md:col-span-1 flex items-center text-gray-400 text-sm">
+                          {formatDate(letter.updatedAt || letter.createdAt)}
+                        </div>
+                        <div className="col-span-1 flex items-center justify-end gap-1">
+
+                          <motion.button
+                            className="text-gray-400 hover:text-red-400 p-1"
+                            whileHover={{ scale: 1.1 }}
+                            whileTap={{ scale: 0.9 }}
+                            onClick={(e) => {
+                              e.stopPropagation(); // Prevent card click event
+                              showDeleteConfirmation(e, letter.id);
+                            }}
+                          >
+                            <IconTrash size={16} />
+                          </motion.button>
+
+                          <AnimatePresence>
+                            {deleteConfirm === letter.id && (
+                              <motion.div
+                                ref={deleteModalRef}
+                                className="absolute right-8 bg-neutral-900 border border-neutral-700 rounded-lg shadow-xl p-4 z-20"
+                                initial={{ opacity: 0, scale: 0.9 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                exit={{ opacity: 0, scale: 0.9 }}
+                                onClick={(e) => e.stopPropagation()} // Prevent clicks from reaching the row
+                              >
+                                <p className="text-white text-sm mb-3">Delete this cover letter?</p>
+                                <div className="flex gap-2">
+                                  <motion.button
+                                    className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 text-sm rounded"
+                                    whileHover={{ scale: 1.05 }}
+                                    whileTap={{ scale: 0.95 }}
+                                    onClick={(e) => handleDelete(e, letter.id)}
+                                  >
+                                    Delete
+                                  </motion.button>
+                                  <motion.button
+                                    className="bg-neutral-700 hover:bg-neutral-600 text-white px-3 py-1 text-sm rounded"
+                                    whileHover={{ scale: 1.05 }}
+                                    whileTap={{ scale: 0.95 }}
+                                    onClick={(e) => cancelDelete(e)}
+                                  >
+                                    Cancel
+                                  </motion.button>
+                                </div>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                        </div>
+                      </motion.div>
+                    ))}
+                  </motion.div>
                 </div>
-              )}
-            </>
-          )}
-        </div>
+              </div>
+            )}
+          </>
+        )}
       </div>
+    </div>
   );
 }
 

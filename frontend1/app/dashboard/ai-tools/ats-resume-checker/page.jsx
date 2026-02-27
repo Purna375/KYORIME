@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { SiRoboflow } from "react-icons/si";
+
 import { Upload, FileText, Briefcase, CheckCircle, AlertCircle } from "lucide-react";
 import { apiClient } from "@/lib/apiClient";
 
@@ -37,7 +37,7 @@ function App() {
 
     setError(null);
     setIsAnalyzing(true);
-    
+
     try {
       // Create FormData for file upload
       const formData = new FormData();
@@ -89,17 +89,28 @@ function App() {
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Header */}
         <div className="bg-neutral-800 flex items-center text-white p-6 rounded-xl shadow-lg">
-          <span className="text-4xl text-cyan-400">
-            <SiRoboflow />
-          </span>
+          <motion.div
+            className="mr-4 p-2 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-2xl shadow-lg"
+            animate={{
+              rotate: [0, 10, -10, 0],
+            }}
+            transition={{
+              duration: 5,
+              repeat: Infinity,
+              repeatType: "loop",
+              ease: "easeInOut",
+            }}
+          >
+            <img src="/logo.png" alt="Kyorime Logo" className="w-10 h-10 object-contain" />
+          </motion.div>
           <div className="flex flex-col ml-4">
-            <h1 className="text-3xl font-bold mb-2">Kalki AI Resume Screener</h1>
+            <h1 className="text-3xl font-bold mb-2">Kyorime AI Resume Screener</h1>
             <p className="text-gray-300">
               Analyze and improve your resume with Gemini AI-powered insights tailored to job descriptions.
             </p>
           </div>
         </div>
-        
+
         {/* Error Message */}
         {error && (
           <div className="bg-red-900/30 border border-red-500 text-white p-4 rounded-lg flex items-start">
@@ -110,13 +121,13 @@ function App() {
 
         {/* Navigation Tabs */}
         <div className="flex border-b border-neutral-700">
-          <button 
+          <button
             className={`py-3 px-6 font-medium ${activeTab === "upload" ? "text-cyan-400 border-b-2 border-cyan-400" : "text-gray-400"}`}
             onClick={() => setActiveTab("upload")}
           >
             Upload Resume
           </button>
-          <button 
+          <button
             className={`py-3 px-6 font-medium ${activeTab === "results" ? "text-cyan-400 border-b-2 border-cyan-400" : "text-gray-400"}`}
             onClick={() => results && setActiveTab("results")}
             disabled={!results}
@@ -192,17 +203,18 @@ function App() {
             </div>
 
             <button
-              className={`w-full py-3 rounded-md font-medium flex items-center justify-center ${
-                isAnalyzing 
-                  ? "bg-neutral-700 text-gray-300 cursor-not-allowed" 
-                  : "bg-cyan-400 text-black hover:bg-cyan-300 transition-colors"
-              }`}
+              className={`w-full py-3 rounded-md font-medium flex items-center justify-center ${isAnalyzing
+                ? "bg-neutral-700 text-gray-300 cursor-not-allowed"
+                : "bg-cyan-400 text-black hover:bg-cyan-300 transition-colors"
+                }`}
               onClick={analyzeResume}
               disabled={isAnalyzing}
             >
               {isAnalyzing ? (
                 <>
-                  <div className="animate-spin h-5 w-5 mr-3 border-t-2 border-b-2 border-white rounded-full"></div>
+                  <div className="animate-pulse h-5 w-5 mr-3 overflow-hidden">
+                    <img src="/logo.png" alt="." className="w-full h-full object-contain" />
+                  </div>
                   Analyzing Resume...
                 </>
               ) : (
@@ -217,7 +229,7 @@ function App() {
           <div className="bg-neutral-800 p-6 rounded-lg shadow-lg space-y-6">
             <div className="flex justify-between items-center">
               <h2 className="text-2xl font-semibold text-white">Analysis Results</h2>
-              <button 
+              <button
                 className="text-cyan-400 hover:text-cyan-300 transition-colors"
                 onClick={resetAnalysis}
               >
@@ -234,9 +246,9 @@ function App() {
                 </div>
               </div>
               <div className="w-full bg-neutral-600 rounded-full h-4">
-                <div 
-                  className="h-4 rounded-full" 
-                  style={{ 
+                <div
+                  className="h-4 rounded-full"
+                  style={{
                     width: `${results.score}%`,
                     backgroundColor: getScoreColor(results.score)
                   }}
@@ -308,7 +320,7 @@ function App() {
 
         {/* Footer */}
         <div className="text-center text-gray-500 text-sm p-4">
-          © 2025 Kalki AI. All rights reserved. This tool is designed to help you improve your resume.
+          © 2025 Kyorime AI. All rights reserved. This tool is designed to help you improve your resume.
         </div>
         {/* How it Works Section */}
         <div className="bg-neutral-800 p-6 rounded-lg mt-8">

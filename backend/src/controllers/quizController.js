@@ -1,6 +1,7 @@
 const { supabaseAdmin } = require('../config/supabase');
 const logger = require('../utils/logger');
 const { OpenAI } = require('openai');
+const { sendEmail } = require('../../services/emailService');
 
 // Initialize Qwen via Hugging Face Router for quiz generation
 const quizClient = new OpenAI({
@@ -437,6 +438,39 @@ Be specific, actionable, and encouraging. Focus on concrete topics from the quiz
         logger.error('Error saving attempt:', attemptError);
       } else {
         logger.info(`✓ Attempt saved: ${attemptId}`);
+        
+        // Send quiz completion email
+        if (userId) {
+          try {
+            const { data: user } = await supabaseAdmin
+              .from('users')
+              .select('email, full_name')
+              .eq('id', userId)
+              .single();
+            
+            if (user) {
+              const { data: quizData } = await supabaseAdmin
+                .from('quizzes')
+                .select('title, difficulty')
+                .eq('id', quizId)
+                .single();
+              
+              await sendEmail(user.email, 'quizComplete', {
+                userName: user.full_name,
+                quizTitle: quizData?.title || 'Quiz',
+                score: correctCount,
+                totalQuestions: questions.length,
+                percentage: parseFloat(percentage),
+                difficulty: quizData?.difficulty || 'standard',
+                timeTaken: timeTaken ? Math.floor(timeTaken / 60) : 0,
+                isPassed: parseFloat(percentage) >= 60
+              });
+              logger.info(`✓ Quiz completion email sent to ${user.email}`);
+            }
+          } catch (emailError) {
+            logger.error('Failed to send quiz completion email:', emailError);
+          }
+        }
       }
     } catch (dbError) {
       logger.error('Database error:', dbError);

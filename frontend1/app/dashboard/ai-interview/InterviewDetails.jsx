@@ -13,7 +13,7 @@ function InterviewDetails({ onStart }) {
         Start a New Mock Interview
       </h1>
       <p className="text-neutral-400 text-center mb-6">
-        Choose a topic and customize your interview with Kalki AI.
+        Choose a topic and customize your interview with Kyorime AI.
       </p>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-6">

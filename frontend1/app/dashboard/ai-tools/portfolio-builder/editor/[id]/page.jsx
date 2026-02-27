@@ -17,6 +17,7 @@ import {
   IconCopy,
   IconCheck,
 } from "@tabler/icons-react";
+import { toast } from 'react-toastify';
 import Editor from "@monaco-editor/react";
 
 export default function PortfolioEditor() {
@@ -157,7 +158,7 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     if (iframeRef.current && iframeRef.current.contentWindow) {
       const iframe = iframeRef.current;
       const doc = iframe.contentDocument || iframe.contentWindow.document;
-      
+
       if (doc) {
         const fullCode = `
 <!DOCTYPE html>
@@ -207,7 +208,7 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
 
   const generateAIResponse = (message) => {
     const lower = message.toLowerCase();
-    
+
     if (lower.includes("color") || lower.includes("theme")) {
       return "I can help you change the color scheme! Try updating the CSS gradient in the body selector. For example, you could use: `background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);` for a pink gradient.";
     } else if (lower.includes("section") || lower.includes("add")) {
@@ -243,7 +244,7 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
 
   const handlePublish = () => {
     // In a real app, this would deploy to a hosting service
-    alert("Publishing feature coming soon! Your portfolio will be deployed to a custom URL.");
+    toast.info("Publishing feature coming soon! Your portfolio will be deployed to a custom URL.");
   };
 
   const handleCopyCode = () => {
@@ -312,9 +313,8 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
       <div className="flex-1 flex overflow-hidden">
         {/* Left: AI Chat Panel */}
         <motion.div
-          className={`bg-neutral-800 border-r border-neutral-700 flex flex-col transition-all duration-300 ${
-            isChatCollapsed ? "w-0" : "w-80"
-          }`}
+          className={`bg-neutral-800 border-r border-neutral-700 flex flex-col transition-all duration-300 ${isChatCollapsed ? "w-0" : "w-80"
+            }`}
           animate={{ width: isChatCollapsed ? 0 : 320 }}
         >
           {!isChatCollapsed && (
@@ -337,16 +337,14 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
                 {chatMessages.map((message, index) => (
                   <div
                     key={index}
-                    className={`flex ${
-                      message.role === "user" ? "justify-end" : "justify-start"
-                    }`}
+                    className={`flex ${message.role === "user" ? "justify-end" : "justify-start"
+                      }`}
                   >
                     <div
-                      className={`max-w-[85%] rounded-lg p-3 ${
-                        message.role === "user"
+                      className={`max-w-[85%] rounded-lg p-3 ${message.role === "user"
                           ? "bg-purple-600 text-white"
                           : "bg-neutral-700 text-gray-200"
-                      }`}
+                        }`}
                     >
                       <p className="text-sm whitespace-pre-wrap">{message.content}</p>
                     </div>
@@ -411,11 +409,10 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`px-4 py-2 font-medium transition-colors ${
-                  activeTab === tab
+                className={`px-4 py-2 font-medium transition-colors ${activeTab === tab
                     ? "text-purple-400 border-b-2 border-purple-400"
                     : "text-gray-400 hover:text-white"
-                }`}
+                  }`}
               >
                 {tab.toUpperCase()}
               </button>
@@ -443,9 +440,8 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
 
         {/* Right: Live Preview */}
         <motion.div
-          className={`bg-neutral-800 border-l border-neutral-700 flex flex-col transition-all duration-300 ${
-            isPreviewCollapsed ? "w-0" : "w-1/2"
-          }`}
+          className={`bg-neutral-800 border-l border-neutral-700 flex flex-col transition-all duration-300 ${isPreviewCollapsed ? "w-0" : "w-1/2"
+            }`}
           animate={{ width: isPreviewCollapsed ? 0 : "50%" }}
         >
           {!isPreviewCollapsed && (

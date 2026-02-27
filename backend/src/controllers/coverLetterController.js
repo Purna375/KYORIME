@@ -2,6 +2,7 @@ const logger = require('../utils/logger');
 const { supabaseAdmin } = require('../config/supabase');
 const { OpenAI } = require('openai');
 const latexCompiler = require('../../services/latexCompiler');
+const { sendEmail } = require('../../services/emailService');
 
 // Initialize OpenAI client with Hugging Face endpoint
 const llmClient = new OpenAI({
@@ -111,6 +112,29 @@ Return ONLY the cover letter plain text (no markdown, no commentary).`;
     if (error) {
       logger.error('Error storing cover letter:', error);
       return res.status(500).json({ success: false, error: 'Failed to store cover letter' });
+    }
+
+    // Send cover letter generation email
+    if (userId && userId !== 'guest') {
+      try {
+        const { data: user } = await supabaseAdmin
+          .from('users')
+          .select('email, full_name')
+          .eq('id', userId)
+          .single();
+        
+        if (user) {
+          await sendEmail(user.email, 'coverLetterGenerated', {
+            userName: user.full_name,
+            companyName: companyName,
+            position: jobDescription.substring(0, 50) + '...',
+            format: 'LaTeX PDF'
+          });
+          logger.info(`✓ Cover letter email sent to ${user.email}`);
+        }
+      } catch (emailError) {
+        logger.error('Failed to send cover letter email:', emailError);
+      }
     }
 
     return res.status(200).json({ success: true, cover });

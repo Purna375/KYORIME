@@ -1,0 +1,65 @@
+@startuml KALKI_Use_Case_Diagram
+skinparam defaultFontColor #000000
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 10
+
+title KALKI Platform Use Cases
+
+actor "Student" as Student
+actor "TPO" as TPO
+actor "AI System" as AI
+
+rectangle "Authentication" {
+  usecase "Login" as UC1
+  usecase "Register" as UC2
+  usecase "Reset Password" as UC3
+}
+
+rectangle "Assessment" {
+  usecase "Take Assessment" as UC4
+  usecase "View Results" as UC5
+  usecase "Generate Questions" as UC6
+}
+
+rectangle "Learning" {
+  usecase "Browse Courses" as UC7
+  usecase "Take Course" as UC8
+  usecase "Practice Coding" as UC9
+}
+
+rectangle "Career Tools" {
+  usecase "Build Resume" as UC10
+  usecase "Generate Cover Letter" as UC11
+  usecase "Create Portfolio" as UC12
+}
+
+rectangle "TPO Features" {
+  usecase "View Analytics" as UC13
+  usecase "Manage Students" as UC14
+  usecase "Generate Reports" as UC15
+}
+
+' Relationships
+Student --> UC1
+Student --> UC2
+Student --> UC3
+Student --> UC4
+Student --> UC5
+Student --> UC7
+Student --> UC8
+Student --> UC9
+Student --> UC10
+Student --> UC11
+Student --> UC12
+
+TPO --> UC1
+TPO --> UC13
+TPO --> UC14
+TPO --> UC15
+
+AI --> UC6
+
+@enduml

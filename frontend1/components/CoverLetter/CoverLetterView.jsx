@@ -14,6 +14,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { useApi } from "@/utils/api";
 import Link from "next/link";
+import { toast } from 'react-toastify';
 
 function CoverLetterView() {
   const [letter, setLetter] = useState(null);
@@ -41,7 +42,7 @@ function CoverLetterView() {
     try {
       const response = await coverLetterApi.getCoverLetter(id);
       setLetter(response.data);
-      
+
       // Split content into pages if needed
       if (response.data?.content) {
         splitContentIntoPages(response.data.content);
@@ -57,34 +58,34 @@ function CoverLetterView() {
   const splitContentIntoPages = (content) => {
     // Approximate characters per page (A4 size with standard margins and font)
     const charsPerPage = 3000;
-    
+
     // Simple text splitting based on character count
     // A more sophisticated approach would consider actual lines, paragraphs, etc.
     const totalPages = Math.ceil(content.length / charsPerPage);
     const pagesArray = [];
-    
+
     for (let i = 0; i < totalPages; i++) {
       const start = i * charsPerPage;
       const end = Math.min((i + 1) * charsPerPage, content.length);
-      
+
       // Try to find paragraph or sentence boundaries for better splits
       let adjustedEnd = end;
-      
+
       if (end < content.length) {
         // Look for paragraph break first
         const nextParagraph = content.indexOf("\n\n", end - 100);
         const nextSentence = content.indexOf(". ", end - 50);
-        
+
         if (nextParagraph !== -1 && nextParagraph < end + 200) {
           adjustedEnd = nextParagraph;
         } else if (nextSentence !== -1 && nextSentence < end + 100) {
           adjustedEnd = nextSentence + 1; // Include the period
         }
       }
-      
+
       pagesArray.push(content.substring(start, adjustedEnd));
     }
-    
+
     setPages(pagesArray);
   };
 
@@ -99,13 +100,13 @@ function CoverLetterView() {
 
   const downloadAsPDF = () => {
     // Placeholder for PDF download functionality
-    alert("Download as PDF functionality would be implemented here");
+    toast.info("Download as PDF functionality would be implemented here");
     // In actual implementation, use a library like jsPDF or html2pdf
   };
 
   const shareCoverLetter = () => {
     // Placeholder for share functionality
-    alert("Share functionality would be implemented here");
+    toast.info("Share functionality would be implemented here");
     // In actual implementation, this could create a shareable link or email
   };
 
@@ -162,7 +163,7 @@ function CoverLetterView() {
           )}
         </div>
         <div className="flex gap-2 flex-shrink-0">
-          <button 
+          <button
             onClick={downloadAsPDF}
             className="flex items-center gap-1 px-3 py-2 bg-cyan-700 hover:bg-cyan-600 rounded-md transition"
             title="Download as PDF"
@@ -170,7 +171,7 @@ function CoverLetterView() {
             <IconDownload className="w-4 h-4" />
             <span className="hidden sm:inline">Download</span>
           </button>
-          <button 
+          <button
             onClick={shareCoverLetter}
             className="flex items-center gap-1 px-3 py-2 bg-neutral-700 hover:bg-neutral-600 rounded-md transition"
             title="Share cover letter"
@@ -196,8 +197,8 @@ function CoverLetterView() {
         <div className="flex justify-center">
           <div className="w-full max-w-4xl space-y-4">
             {pages.map((pageContent, index) => (
-              <div 
-                key={index} 
+              <div
+                key={index}
                 className="bg-white text-black rounded-md shadow-lg p-8 mx-auto"
                 style={{
                   width: "210mm",  // A4 width
@@ -211,7 +212,7 @@ function CoverLetterView() {
                 <div className="absolute bottom-4 right-4 text-gray-400 text-sm">
                   Page {index + 1} of {pages.length}
                 </div>
-                
+
                 {/* First page header information - only on first page */}
                 {index === 0 && (
                   <div className="mb-8">
@@ -221,7 +222,7 @@ function CoverLetterView() {
                     <div className="text-gray-500 text-sm mt-2">{formatDate(letter.updatedAt || letter.createdAt)}</div>
                   </div>
                 )}
-                
+
                 {/* Page content */}
                 <div className="whitespace-pre-line text-base leading-relaxed font-serif">
                   {pageContent}

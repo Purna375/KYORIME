@@ -1,0 +1,53 @@
+@startuml KALKI_Assessment_Sequence_Diagram
+skinparam defaultFontColor #000000
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam roundcorner 5
+
+title Assessment Process Sequence
+
+actor "Student" as Student
+participant "Frontend" as FE
+participant "Backend" as BE
+participant "AI Service" as AI
+participant "Database" as DB
+
+== Onboarding ==
+Student -> FE: Access Platform
+FE -> BE: Check Auth Status
+BE -> DB: Verify User
+DB --> BE: User Data
+BE --> FE: Auth Response
+
+== Assessment Start ==
+Student -> FE: Start Assessment
+FE -> BE: Request Questions
+BE -> AI: Generate 30 Questions
+AI --> BE: Questions Data
+BE -> DB: Save Assessment Record
+DB --> BE: Record ID
+BE --> FE: Questions + Timer
+
+== During Assessment ==
+loop 30 times
+    Student -> FE: Submit Answer
+    FE -> BE: Save Answer
+    BE -> DB: Store Answer
+    DB --> BE: Success
+    BE --> FE: Next Question
+end
+
+== Assessment Complete ==
+Student -> FE: Finish Assessment
+FE -> BE: Calculate Score
+BE -> DB: Get All Answers
+DB --> BE: Answer Data
+BE -> BE: Score Calculation
+BE -> DB: Save Final Score
+DB --> BE: Success
+BE --> FE: Results Data
+FE -> Student: Show Results
+
+@enduml

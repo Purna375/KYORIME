@@ -2,6 +2,8 @@ const express = require('express');
 const router = express.Router();
 const {
   generateCourse,
+  generateCourseOutline,
+  createCourseFromOutline,
   getCourses,
   getCourse,
   updateCourse,
@@ -11,8 +13,17 @@ const {
   updateEnrollmentProgress,
 } = require('../controllers/courseController');
 
-// Generate course with AI
+// Generate course with AI (Direct)
 router.post('/generate', generateCourse);
+
+// Generate course outline (Step 1)
+router.post('/outline', generateCourseOutline);
+
+// Create course from approved outline (Step 2)
+router.post('/create-from-outline', createCourseFromOutline);
+
+// Get enrolled courses for a user
+router.get('/enrolled/user', getEnrolledCourses);
 
 // Get all courses (with optional filters)
 router.get('/', getCourses);
@@ -25,9 +36,6 @@ router.put('/:id', updateCourse);
 
 // Delete course
 router.delete('/:id', deleteCourse);
-
-// Get enrolled courses for a user
-router.get('/enrolled/user', getEnrolledCourses);
 
 // Enroll in a course
 router.post('/enroll', enrollInCourse);

@@ -66,14 +66,14 @@ export function FeaturesSection() {
   ];
 
   return (
-    <div id="features" className="bg-transparent py-24 px-6 md:px-12 text-white relative overflow-hidden">
+    <div id="features" className="bg-slate-950 py-24 px-6 md:px-12 text-white relative overflow-hidden">
       {/* Spotlight effects */}
       <div className="absolute top-0 right-1/4 w-96 h-96 bg-blue-500 rounded-full filter blur-3xl opacity-5"></div>
       <div className="absolute bottom-1/4 left-1/4 w-72 h-72 bg-purple-500 rounded-full filter blur-3xl opacity-5"></div>
       <div className="absolute top-1/2 left-0 w-64 h-64 bg-green-500 rounded-full filter blur-3xl opacity-5"></div>
-      
+
       {/* Title with enhanced styling */}
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.7 }}
@@ -89,14 +89,14 @@ export function FeaturesSection() {
           Cutting-edge tools and capabilities designed to accelerate your career journey and transform your learning experience
         </p>
       </motion.div>
-      
+
       {/* Features Grid - UNCHANGED LAYOUT */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 relative z-10 py-10 max-w-7xl mx-auto">
         {features.map((feature, index) => (
           <Feature key={feature.title} {...feature} index={index} />
         ))}
       </div>
-      
+
       {/* Subtle animated background */}
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,rgba(20,20,20,0.2)_0%,rgba(20,20,20,0)_70%)] pointer-events-none"></div>
     </div>
@@ -123,7 +123,7 @@ const Feature = ({ title, description, icon, index }) => {
       {index >= 4 && (
         <div className="opacity-0 group-hover/feature:opacity-100 transition duration-200 absolute inset-0 h-full w-full bg-gradient-to-b from-neutral-800 to-transparent pointer-events-none" />
       )}
-      
+
       {/* Enhanced icon area with spotlight effect */}
       <div className="mb-4 relative z-10 px-10 text-neutral-400">
         <div className="relative">
@@ -131,7 +131,7 @@ const Feature = ({ title, description, icon, index }) => {
           <div className="absolute -inset-1  opacity-0 group-hover/feature:opacity-20 rounded-full blur-md transition-opacity duration-300"></div>
         </div>
       </div>
-      
+
       {/* Original title styling - UNCHANGED */}
       <div className="text-lg font-bold mb-2 relative z-10 px-10">
         <div className="absolute left-0 inset-y-0 h-6 group-hover/feature:h-8 w-1 rounded-tr-full rounded-br-full bg-neutral-700  transition-all duration-200 origin-center" />
@@ -139,7 +139,7 @@ const Feature = ({ title, description, icon, index }) => {
           {title}
         </span>
       </div>
-      
+
       {/* Original description styling - UNCHANGED */}
       <p className="text-sm text-neutral-300 max-w-xs relative z-10 px-10">
         {description}

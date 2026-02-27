@@ -1,6 +1,8 @@
 const logger = require('../utils/logger');
 const { supabaseAdmin } = require('../config/supabase');
 const { OpenAI } = require('openai');
+const { searchVideos } = require('../services/youtubeService');
+const { sendEmail } = require('../../services/emailService');
 
 // Initialize OpenAI client with Hugging Face endpoint
 const courseClient = new OpenAI({
@@ -9,7 +11,190 @@ const courseClient = new OpenAI({
 });
 
 /**
- * Generate course with chapters using AI
+ * Generate course outline only (no DB save)
+ */
+const generateCourseOutline = async (req, res) => {
+  try {
+    const { name, description, numberOfChapters, difficultyLevel, category, includeVideo } = req.body;
+
+    const prompt = `
+      Act as an expert curriculum designer.
+      Goal: Create a course outline for "${name}".
+      Context: ${description || "General topic"}
+      Target Audience: ${difficultyLevel}
+      
+      Generate a JSON structure for ${numberOfChapters} chapters.
+      Each chapter should have a 'title' and 'subModules' array (titles only).
+      
+      Return JSON format: 
+      {
+        "name": "${name}",
+        "description": "Refined description...",
+        "modules": [
+          { "id": "mod-1", "title": "...", "subModules": [ { "id": "sub-1-1", "title": "..." } ] }
+        ]
+      }
+      
+      Return ONLY valid JSON.
+    `;
+
+    const completion = await courseClient.chat.completions.create({
+      model: 'Qwen/Qwen2.5-72B-Instruct',
+      messages: [{ role: 'user', content: prompt }],
+      temperature: 0.7,
+      max_tokens: 2048,
+    });
+
+    const aiResponse = completion.choices[0].message.content.trim();
+    const jsonStr = aiResponse.replace(/```json\n?|\n?```/g, '').trim();
+    const data = JSON.parse(jsonStr);
+
+    // Merge original metadata to ensure it's available for step 2
+    const completeData = {
+      ...data,
+      difficultyLevel,
+      category,
+      includeVideo
+    };
+
+    res.json({ success: true, data: completeData });
+  } catch (error) {
+    logger.error('Outline Generation Error:', error);
+    res.status(500).json({ success: false, error: 'Failed to generate outline' });
+  }
+};
+
+/**
+ * Create full course from approved outline
+ */
+const createCourseFromOutline = async (req, res) => {
+  try {
+    const { userId, courseData } = req.body;
+
+    // Validate difficulty level (must match DB constraint)
+    const validDifficulties = ['beginner', 'intermediate', 'advanced', 'expert'];
+    let difficulty = (courseData.difficultyLevel || 'beginner').toLowerCase();
+
+    // Fallback if not valid
+    if (!validDifficulties.includes(difficulty)) {
+      difficulty = 'beginner';
+    }
+
+    // 1. Create Course Record
+    const { data: course, error: courseError } = await supabaseAdmin
+      .from('courses')
+      .insert({
+        user_id: userId || 'guest',
+        name: courseData.name,
+        description: courseData.description,
+        number_of_chapters: courseData.modules.length,
+        difficulty_level: difficulty,
+        category: courseData.category || 'General',
+        status: 'published',
+        thumbnail_url: courseData.thumbnail || null,
+        include_video: courseData.includeVideo || false,
+        is_content_generated: true,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      })
+      .select()
+      .single();
+
+    if (courseError) throw courseError;
+
+    // 2. Generate content for each chapter in parallel
+    // We will iterate and generate proper content for each module
+
+    const chapterPromises = courseData.modules.map(async (module, i) => {
+      // Generate content for this module
+      const contentPrompt = `
+        Write comprehensive educational content for a course chapter titled: "${module.title}".
+        Sub-topics: ${module.subModules.map(s => s.title).join(', ')}.
+        Course: ${courseData.name}.
+        
+        Provide:
+        1. A detailed explanation (markdown supported).
+        2. A code snippet if applicable (javascript/python).
+        3. A specific YouTube search query to find a relevant video.
+        
+        Return JSON: { "content": "...", "videoSearchQuery": "..." }
+      `;
+
+      try {
+        const completion = await courseClient.chat.completions.create({
+          model: 'Qwen/Qwen2.5-72B-Instruct',
+          messages: [{ role: 'user', content: contentPrompt }],
+          max_tokens: 2048,
+        });
+
+        const responseText = completion.choices[0].message.content.trim();
+        let generated = {};
+        try {
+          generated = JSON.parse(responseText.replace(/```json\n?|\n?```/g, '').trim());
+        } catch (e) {
+          generated = { content: responseText, videoSearchQuery: module.title };
+        }
+
+        // Search for YouTube videos if we have a search query
+        let videoUrl = null;
+        if (generated.videoSearchQuery && courseData.includeVideo) {
+          try {
+            const videos = await searchVideos(generated.videoSearchQuery, 1);
+            if (videos.length > 0) {
+              videoUrl = `https://www.youtube.com/watch?v=${videos[0].videoId}`;
+            }
+          } catch (videoError) {
+            logger.warn(`Failed to search YouTube for chapter ${i + 1}:`, videoError.message);
+          }
+        }
+
+        return {
+          course_id: course.id,
+          chapter_number: i + 1,
+          chapter_name: module.title,
+          duration: "10 mins", // estimated
+          topics: module.subModules.map(s => s.title),
+          content: generated.content,
+          video_url: videoUrl,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString()
+        };
+      } catch (err) {
+        logger.error(`Error generating chapter ${i + 1}:`, err);
+        // Return a fallback chapter if AI fails
+        return {
+          course_id: course.id,
+          chapter_number: i + 1,
+          chapter_name: module.title,
+          duration: "10 mins",
+          topics: module.subModules.map(s => s.title),
+          content: "Content generation failed. Please check back later.",
+          video_url: null,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString()
+        };
+      }
+    });
+
+    const chaptersToInsert = await Promise.all(chapterPromises);
+
+    const { data: chapters, error: chaptersError } = await supabaseAdmin
+      .from('chapters')
+      .insert(chaptersToInsert)
+      .select();
+
+    if (chaptersError) throw chaptersError;
+
+    res.json({ success: true, data: { ...course, chapters } });
+
+  } catch (error) {
+    logger.error('Course Creation Error:', error);
+    res.status(500).json({ success: false, error: error.message || 'Failed to create course from outline' });
+  }
+};
+
+/**
+ * Generate course with chapters using AI (Legacy/Direct)
  */
 const generateCourse = async (req, res) => {
   try {
@@ -433,6 +618,35 @@ const enrollInCourse = async (req, res) => {
       });
     }
 
+    // Send course enrollment email
+    try {
+      const { data: user } = await supabaseAdmin
+        .from('users')
+        .select('email, full_name')
+        .eq('id', userId)
+        .single();
+
+      const { data: course } = await supabaseAdmin
+        .from('courses')
+        .select('title, topic, difficulty, lessons')
+        .eq('id', courseId)
+        .single();
+
+      if (user && course) {
+        const lessonCount = Array.isArray(course.lessons) ? course.lessons.length : 0;
+        await sendEmail(user.email, 'courseEnrollment', {
+          userName: user.full_name,
+          courseTitle: course.title,
+          lessonCount: lessonCount,
+          duration: `${lessonCount * 30} minutes`,
+          level: course.difficulty || 'Intermediate'
+        });
+        logger.info(`✓ Course enrollment email sent to ${user.email}`);
+      }
+    } catch (emailError) {
+      logger.error('Failed to send course enrollment email:', emailError);
+    }
+
     res.status(201).json({
       success: true,
       message: 'Enrolled in course successfully',
@@ -487,6 +701,34 @@ const updateEnrollmentProgress = async (req, res) => {
       });
     }
 
+    // Send course completion email if completed
+    if (progress === 100) {
+      try {
+        const { data: user } = await supabaseAdmin
+          .from('users')
+          .select('email, full_name')
+          .eq('id', enrollment.user_id)
+          .single();
+
+        const { data: course } = await supabaseAdmin
+          .from('courses')
+          .select('title')
+          .eq('id', enrollment.course_id)
+          .single();
+
+        if (user && course) {
+          await sendEmail(user.email, 'courseCompletion', {
+            userName: user.full_name,
+            courseTitle: course.title,
+            completedDate: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+          });
+          logger.info(`✓ Course completion email sent to ${user.email}`);
+        }
+      } catch (emailError) {
+        logger.error('Failed to send course completion email:', emailError);
+      }
+    }
+
     res.json({
       success: true,
       message: 'Enrollment progress updated successfully',
@@ -503,6 +745,8 @@ const updateEnrollmentProgress = async (req, res) => {
 
 module.exports = {
   generateCourse,
+  generateCourseOutline,
+  createCourseFromOutline,
   getCourses,
   getCourse,
   updateCourse,

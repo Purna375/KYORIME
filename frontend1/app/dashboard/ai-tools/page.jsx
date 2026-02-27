@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, Suspense } from "react";
-import { SiRoboflow } from "react-icons/si";
+
 import { motion, useMotionValue, useTransform } from "framer-motion";
 import {
   IconArrowRight,
@@ -9,14 +9,21 @@ import {
   IconSearch,
   IconLayoutGrid,
   IconLayoutList,
+  IconSparkles,
 } from "@tabler/icons-react";
 import dynamic from "next/dynamic";
 
 // Dynamically import the Tools component
 const Tools = dynamic(() => import("./tools.jsx"), {
   loading: () => (
-    <div className="flex items-center justify-center py-20">
-      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+    <div className="flex flex-col items-center justify-center py-20">
+      <motion.div
+        initial={{ scale: 0.8, opacity: 0.5 }}
+        animate={{ scale: [0.8, 1.1, 0.8], opacity: [0.5, 1, 0.5] }}
+        transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
+      >
+        <img src="/logo.png" alt="Loading..." className="w-12 h-12 object-contain" />
+      </motion.div>
     </div>
   )
 });
@@ -133,7 +140,7 @@ function Aitools() {
     },
   };
 
-  const text = "Kalki AI Tools";
+  const text = "Kyorime AI Tools";
 
   // Handle tool filtering based on search term
   const filterTools = (tools) => {
@@ -207,7 +214,7 @@ function Aitools() {
                   ease: "easeInOut",
                 }}
               >
-                <SiRoboflow className="text-4xl text-white" />
+                <IconSparkles size={48} className="text-white" />
               </motion.div>
               <div>
                 <motion.div className="flex items-baseline">
@@ -239,7 +246,7 @@ function Aitools() {
                   </motion.span>
                 </motion.div>
                 <p className="text-gray-300 mt-2 text-lg">
-                  Kalki offers a suite of AI-driven tools designed to streamline
+                  Kyorime offers a suite of AI-driven tools designed to streamline
                   your academic and professional journey. Whether you're
                   building your career or prepping for interviews, our smart
                   assistants help you save time, improve quality, and stand out
@@ -276,11 +283,10 @@ function Aitools() {
 
               <div className="flex bg-neutral-800 rounded-lg border border-neutral-700 overflow-hidden">
                 <motion.button
-                  className={`p-2 ${
-                    viewMode === "grid"
-                      ? "bg-neutral-700 text-cyan-400"
-                      : "text-gray-400"
-                  }`}
+                  className={`p-2 ${viewMode === "grid"
+                    ? "bg-neutral-700 text-cyan-400"
+                    : "text-gray-400"
+                    }`}
                   onClick={() => setViewMode("grid")}
                   whileHover={{ scale: 1.1 }}
                   whileTap={{ scale: 0.95 }}
@@ -288,11 +294,10 @@ function Aitools() {
                   <IconLayoutGrid size={18} />
                 </motion.button>
                 <motion.button
-                  className={`p-2 ${
-                    viewMode === "list"
-                      ? "bg-neutral-700 text-cyan-400"
-                      : "text-gray-400"
-                  }`}
+                  className={`p-2 ${viewMode === "list"
+                    ? "bg-neutral-700 text-cyan-400"
+                    : "text-gray-400"
+                    }`}
                   onClick={() => setViewMode("list")}
                   whileHover={{ scale: 1.1 }}
                   whileTap={{ scale: 0.95 }}
@@ -455,8 +460,14 @@ function Aitools() {
 
         {/* Integrate Tools component here */}
         <Suspense fallback={
-          <div className="flex items-center justify-center py-20">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+          <div className="flex flex-col items-center justify-center py-20">
+            <motion.div
+              initial={{ scale: 0.8, opacity: 0.5 }}
+              animate={{ scale: [0.8, 1.1, 0.8], opacity: [0.5, 1, 0.5] }}
+              transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
+            >
+              <img src="/logo.png" alt="Loading..." className="w-12 h-12 object-contain" />
+            </motion.div>
           </div>
         }>
           <Tools viewMode={viewMode} searchTerm={searchTerm} />

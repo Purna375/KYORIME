@@ -12,6 +12,8 @@ import {
   IconRefresh,
 } from "@tabler/icons-react";
 import dynamic from "next/dynamic";
+import { toast } from 'react-toastify';
+import ConfirmationModal from "@/components/ui/ConfirmationModal";
 
 // Dynamically import Monaco Editor to avoid SSR issues
 const MonacoEditor = dynamic(() => import("@monaco-editor/react"), {
@@ -35,6 +37,7 @@ const ResumeEdit = () => {
   const [pdfUrl, setPdfUrl] = useState(null);
   const [isCompilingPreview, setIsCompilingPreview] = useState(false);
   const [previewKey, setPreviewKey] = useState(0); // Force iframe reload
+  const [showExitConfirmation, setShowExitConfirmation] = useState(false);
 
   useEffect(() => {
     if (params.id) {
@@ -68,11 +71,11 @@ const ResumeEdit = () => {
           `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"}/resume/${params.id}/pdf`
         );
       } else {
-        alert("Failed to load resume");
+        toast.error("Failed to load resume");
       }
     } catch (error) {
       console.error("Error fetching resume:", error);
-      alert("Failed to load resume");
+      toast.error("Failed to load resume");
     } finally {
       setIsLoading(false);
     }
@@ -103,11 +106,11 @@ const ResumeEdit = () => {
         setPreviewKey((prev) => prev + 1); // Force iframe reload
       } else {
         const errorData = await response.json();
-        alert(`Failed to compile preview: ${errorData.details || "Unknown error"}`);
+        toast.error(`Failed to compile preview: ${errorData.details || "Unknown error"}`);
       }
     } catch (error) {
       console.error("Error compiling preview:", error);
-      alert("Failed to compile preview");
+      toast.error("Failed to compile preview");
     } finally {
       setIsCompilingPreview(false);
     }
@@ -136,17 +139,17 @@ const ResumeEdit = () => {
         setHasUnsavedChanges(false);
         setLastSaved(new Date());
         if (!silent) {
-          alert("Resume saved successfully!");
+          toast.success("Resume saved successfully!");
         }
       } else {
         if (!silent) {
-          alert("Failed to save resume");
+          toast.error("Failed to save resume");
         }
       }
     } catch (error) {
       console.error("Error saving resume:", error);
       if (!silent) {
-        alert("Failed to save resume");
+        toast.error("Failed to save resume");
       }
     } finally {
       setIsSaving(false);
@@ -194,9 +197,7 @@ const ResumeEdit = () => {
             <button
               onClick={() => {
                 if (hasUnsavedChanges) {
-                  if (confirm("You have unsaved changes. Do you want to leave?")) {
-                    router.push(`/dashboard/ai-tools/resume-builder/preview/${params.id}`);
-                  }
+                  setShowExitConfirmation(true);
                 } else {
                   router.push(`/dashboard/ai-tools/resume-builder/preview/${params.id}`);
                 }
@@ -348,7 +349,22 @@ const ResumeEdit = () => {
           Auto-saves every 30 seconds
         </div>
       </div>
-    </div>
+
+
+      <ConfirmationModal
+        isOpen={showExitConfirmation}
+        title="Unsaved Changes"
+        message="You have unsaved changes. Are you sure you want to leave? Your changes will be lost."
+        confirmText="Yes, Leave"
+        cancelText="Stay"
+        onConfirm={() => {
+          setShowExitConfirmation(false);
+          router.push(`/dashboard/ai-tools/resume-builder/preview/${params.id}`);
+        }}
+        onCancel={() => setShowExitConfirmation(false)}
+        isDangerous={true}
+      />
+    </div >
   );
 };
 

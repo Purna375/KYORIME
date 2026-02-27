@@ -10,9 +10,10 @@ import {
   IconQuestionMark,
   IconAlertTriangle,
 } from "@tabler/icons-react";
-import QuizResults from "./QuizResults";
+import QuizPreview from "./QuizPreview";
 import useApi from "@/utils/api";
 import { useAuth } from "@/contexts/AuthContext";
+import { toast } from 'react-toastify';
 
 // QuizInterface Component
 const QuizInterface = ({ quizInfo, questions, onComplete, onClose }) => {
@@ -24,25 +25,25 @@ const QuizInterface = ({ quizInfo, questions, onComplete, onClose }) => {
   const [showConfirmSubmit, setShowConfirmSubmit] = useState(false);
   const [quizStarted, setQuizStarted] = useState(false);
   const [timeSpent, setTimeSpent] = useState(0);
-  const [quizResult, setQuizResult] = useState(null);
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [questionDirection, setQuestionDirection] = useState(1);
-  
+
   // Get API functions
   const { quizApi, realQuizApi } = useApi();
   const { user } = useAuth();
-  
+
   // Track fullscreen exits
   const [exitCount, setExitCount] = useState(0);
 
   // Monitor fullscreen changes
   useEffect(() => {
     const handleFullscreenChange = () => {
-      if (!document.fullscreenElement && quizStarted && !quizResult) {
+      if (!document.fullscreenElement && quizStarted && !isSubmitting) {
         // User exited fullscreen during quiz
         setExitCount(prev => prev + 1);
         // Auto-submit if they exit fullscreen
-        alert('You exited fullscreen mode. The quiz will be submitted automatically.');
+        toast.warning('You exited fullscreen mode. The quiz will be submitted automatically.');
         handleSubmitQuiz();
       }
     };
@@ -51,14 +52,14 @@ const QuizInterface = ({ quizInfo, questions, onComplete, onClose }) => {
     return () => {
       document.removeEventListener('fullscreenchange', handleFullscreenChange);
     };
-  }, [quizStarted, quizResult]);
+  }, [quizStarted, isSubmitting]);
 
   // Lock body scroll and enable fullscreen when quiz is active
   useEffect(() => {
     // Prevent scrolling on body when quiz is open
     document.body.style.overflow = 'hidden';
     document.body.style.height = '100vh';
-    
+
     // Request fullscreen mode for true immersive experience
     const enterFullscreen = async () => {
       try {
@@ -69,13 +70,13 @@ const QuizInterface = ({ quizInfo, questions, onComplete, onClose }) => {
         console.log('Fullscreen request failed:', err);
       }
     };
-    
+
     enterFullscreen();
-    
+
     return () => {
       document.body.style.overflow = '';
       document.body.style.height = '';
-      
+
       // Exit fullscreen when quiz closes
       if (document.fullscreenElement) {
         document.exitFullscreen().catch(err => console.log('Exit fullscreen failed:', err));
@@ -145,65 +146,70 @@ const QuizInterface = ({ quizInfo, questions, onComplete, onClose }) => {
     }
   };
 
-// In QuizInterface.jsx:
-// In QuizInterface.jsx:
-const handleSubmitQuiz = async () => {
-  console.log("handleSubmitQuiz called");
-  setIsSubmitting(true);
-  setShowConfirmSubmit(false); // Close confirmation modal immediately
-  
-  try {
-    // Prepare answers array for backend
-    const answersArray = questions.map((q, index) => ({
-      questionId: q.id,
-      selectedAnswer: selectedAnswers[index] !== undefined 
-        ? q.options[selectedAnswers[index]] 
-        : null,
-    }));
+  // In QuizInterface.jsx:
+  // In QuizInterface.jsx:
+  const handleSubmitQuiz = async () => {
+    console.log("handleSubmitQuiz called");
+    setIsSubmitting(true);
+    setShowConfirmSubmit(false); // Close confirmation modal immediately
 
-    // Call backend API to submit quiz
-    const response = await realQuizApi.submit({
-      quizId: quizInfo.quizId,
-      answers: answersArray,
-      timeTaken: timeSpent,
-      exitCount: exitCount,
-      userId: user?.id || 'guest',
-    });
+    try {
+      // Prepare answers array for backend
+      const answersArray = questions.map((q, index) => ({
+        questionId: q.id,
+        selectedAnswer: selectedAnswers[index] !== undefined
+          ? q.options[selectedAnswers[index]]
+          : null,
+      }));
 
-    console.log("Backend response:", response);
+      // Call backend API to submit quiz
+      const response = await realQuizApi.submit({
+        quizId: quizInfo.quizId,
+        answers: answersArray,
+        timeTaken: timeSpent,
+        exitCount: exitCount,
+        userId: user?.id || 'guest',
+      });
 
-    if (!response.success) {
-      throw new Error('Failed to submit quiz');
+      console.log("Backend response:", response);
+
+      if (!response.success) {
+        throw new Error('Failed to submit quiz');
+      }
+
+      // Create the complete result object with backend data
+      const completeResultData = {
+        quizInfo: {
+          ...quizInfo,
+          questions: questions,
+        },
+        results: {
+          score: response.result.score,
+          total: response.result.totalQuestions,
+          timeSpent: response.result.timeTaken,
+          answers: selectedAnswers,
+          percentage: response.result.percentage,
+          feedback: response.result.feedback,
+          detailedAnswers: response.result.detailedAnswers,
+        },
+      };
+
+      // Store result for the results page
+      localStorage.setItem("lastQuizResult", JSON.stringify(completeResultData));
+
+      // Trigger completion handler
+      if (onComplete) {
+        onComplete(completeResultData);
+      }
+
+      setIsSubmitting(false);
+      console.log("Quiz completed successfully");
+    } catch (error) {
+      console.error("Error submitting quiz:", error);
+      toast.error("Failed to submit quiz. Please try again.");
+      setIsSubmitting(false);
     }
-
-    // Create the complete result object with backend data
-    const completeResultData = {
-      quizInfo: {
-        ...quizInfo,
-        questions: questions,
-      },
-      results: {
-        score: response.result.score,
-        total: response.result.totalQuestions,
-        timeSpent: response.result.timeTaken,
-        answers: selectedAnswers,
-        percentage: response.result.percentage,
-        feedback: response.result.feedback,
-        detailedAnswers: response.result.detailedAnswers,
-      },
-    };
-
-    // Set the result state - this will trigger QuizResults to show
-    console.log("Setting quiz result state:", completeResultData);
-    setQuizResult(completeResultData);
-    setIsSubmitting(false);
-    console.log("Quiz result state set successfully");
-  } catch (error) {
-    console.error("Error submitting quiz:", error);
-    alert("Failed to submit quiz. Please try again.");
-    setIsSubmitting(false);
-  }
-};
+  };
   // Navigation within the quiz
   const goToQuestion = (index) => {
     setQuestionDirection(index > currentQuestion ? 1 : -1);
@@ -233,74 +239,18 @@ const handleSubmitQuiz = async () => {
 
   if (!quizStarted) {
     return (
-      <div className="fixed inset-0 flex items-center justify-center bg-black/60 backdrop-blur-sm z-[60]">
-        <motion.div
-          className="bg-gradient-to-br from-neutral-800 to-neutral-900 rounded-xl border border-neutral-700 shadow-lg p-8 max-w-md w-full text-center"
-          initial={{ scale: 0.9, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ type: "spring", damping: 25, stiffness: 300 }}
-        >
-          <h2 className="text-2xl font-bold text-white mb-4">
-            Ready to Begin?
-          </h2>
-          <p className="text-gray-300 mb-6">
-            You are about to start a {quizInfo.difficulty} level quiz on{" "}
-            {quizInfo.topic}. You will have {Math.ceil(questions.length * 2)}{" "}
-            minutes to answer all questions.
-          </p>
 
-          <div className="flex justify-center space-x-4">
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={onClose}
-              className="px-6 py-2 bg-neutral-700 hover:bg-neutral-600 text-white rounded-lg"
-            >
-              Cancel
-            </motion.button>
-
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => setQuizStarted(true)}
-              className="px-6 py-2 bg-cyan-500 hover:bg-cyan-600 text-white rounded-lg"
-            >
-              Begin Quiz
-            </motion.button>
-          </div>
-        </motion.div>
-      </div>
+      <QuizPreview
+        quizInfo={quizInfo}
+        questions={questions}
+        onBack={onClose}
+        onStartQuiz={() => setQuizStarted(true)}
+      />
     );
   }
 
   // Define onRetry before using it
-  const onRetry = () => {
-    setQuizResult(null);
-    setCurrentQuestion(0);
-    setSelectedAnswers({});
-    setFlaggedQuestions([]);
-    setQuizStarted(true);
-    setTimeRemaining(questions.length * 120);
-    setTimeSpent(0);
-  };
 
-  // This should be placed early in your component return logic
-  if (quizResult) {
-    console.log("Showing quiz results:", quizResult); // For debugging
-    return (
-      <QuizResults
-        quizInfo={quizResult.quizInfo}
-        results={quizResult.results}
-        onClose={() => {
-          // Clean up and close everything
-          localStorage.removeItem("currentQuiz");
-          localStorage.removeItem("quizProgress");
-          onClose();
-        }}
-        onRetry={onRetry}
-      />
-    );
-  }
 
 
 
@@ -333,45 +283,42 @@ const handleSubmitQuiz = async () => {
         <div className="flex items-center gap-4">
           {/* Enhanced Timer with warning animation */}
           <motion.div
-            className={`flex items-center px-4 py-2 rounded-lg ${
-              timeRemaining < 60
-                ? "bg-red-500/20 border border-red-500/50"
-                : timeRemaining < 300
+            className={`flex items-center px-4 py-2 rounded-lg ${timeRemaining < 60
+              ? "bg-red-500/20 border border-red-500/50"
+              : timeRemaining < 300
                 ? "bg-yellow-500/20 border border-yellow-500/50"
                 : "bg-cyan-500/20 border border-cyan-500/50"
-            }`}
+              }`}
             animate={
               timeRemaining < 60
                 ? {
-                    scale: [1, 1.05, 1],
-                    boxShadow: [
-                      "0 0 0 0 rgba(239, 68, 68, 0.4)",
-                      "0 0 0 10px rgba(239, 68, 68, 0)",
-                      "0 0 0 0 rgba(239, 68, 68, 0)",
-                    ],
-                  }
+                  scale: [1, 1.05, 1],
+                  boxShadow: [
+                    "0 0 0 0 rgba(239, 68, 68, 0.4)",
+                    "0 0 0 10px rgba(239, 68, 68, 0)",
+                    "0 0 0 0 rgba(239, 68, 68, 0)",
+                  ],
+                }
                 : {}
             }
             transition={{ duration: 1, repeat: timeRemaining < 60 ? Infinity : 0 }}
           >
             <IconClock
               size={20}
-              className={`mr-2 ${
-                timeRemaining < 60
-                  ? "text-red-400"
-                  : timeRemaining < 300
+              className={`mr-2 ${timeRemaining < 60
+                ? "text-red-400"
+                : timeRemaining < 300
                   ? "text-yellow-400"
                   : "text-cyan-400"
-              }`}
+                }`}
             />
             <span
-              className={`font-mono font-bold ${
-                timeRemaining < 60
-                  ? "text-red-400"
-                  : timeRemaining < 300
+              className={`font-mono font-bold ${timeRemaining < 60
+                ? "text-red-400"
+                : timeRemaining < 300
                   ? "text-yellow-400"
                   : "text-cyan-400"
-              }`}
+                }`}
             >
               {formatTime(timeRemaining)}
             </span>
@@ -395,7 +342,7 @@ const handleSubmitQuiz = async () => {
             <h3 className="text-white font-semibold text-lg mb-2 flex items-center">
               <span className="mr-2">📍</span> Question Navigator
             </h3>
-            
+
             {/* Progress Bar */}
             <div className="mb-4">
               <div className="flex justify-between text-xs text-gray-400 mb-1">
@@ -418,15 +365,14 @@ const handleSubmitQuiz = async () => {
             {questions.map((_, index) => (
               <motion.button
                 key={index}
-                className={`w-full h-12 rounded-lg flex items-center justify-center font-medium transition-all ${
-                  currentQuestion === index
-                    ? "bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow-lg shadow-cyan-500/50 ring-2 ring-cyan-400"
-                    : selectedAnswers[index] !== undefined
+                className={`w-full h-12 rounded-lg flex items-center justify-center font-medium transition-all ${currentQuestion === index
+                  ? "bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow-lg shadow-cyan-500/50 ring-2 ring-cyan-400"
+                  : selectedAnswers[index] !== undefined
                     ? "bg-gradient-to-br from-green-500/20 to-green-600/20 text-green-400 border border-green-500/30"
                     : flaggedQuestions.includes(index)
-                    ? "bg-gradient-to-br from-amber-500/20 to-amber-600/20 text-amber-400 border border-amber-500/30"
-                    : "bg-neutral-800 text-gray-400 hover:bg-neutral-700"
-                }`}
+                      ? "bg-gradient-to-br from-amber-500/20 to-amber-600/20 text-amber-400 border border-amber-500/30"
+                      : "bg-neutral-800 text-gray-400 hover:bg-neutral-700"
+                  }`}
                 whileHover={{ scale: currentQuestion === index ? 1 : 1.05, y: -2 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => goToQuestion(index)}
@@ -555,11 +501,10 @@ const handleSubmitQuiz = async () => {
                       whileHover={{ scale: 1.1, rotate: 5 }}
                       whileTap={{ scale: 0.9 }}
                       onClick={() => toggleFlagQuestion(currentQuestion)}
-                      className={`p-3 rounded-full transition-all ${
-                        flaggedQuestions.includes(currentQuestion)
-                          ? "bg-gradient-to-br from-amber-500/30 to-amber-600/30 border border-amber-500/50 text-amber-400 shadow-lg shadow-amber-500/30"
-                          : "bg-neutral-700/50 border border-neutral-600 text-gray-400 hover:bg-neutral-700"
-                      }`}
+                      className={`p-3 rounded-full transition-all ${flaggedQuestions.includes(currentQuestion)
+                        ? "bg-gradient-to-br from-amber-500/30 to-amber-600/30 border border-amber-500/50 text-amber-400 shadow-lg shadow-amber-500/30"
+                        : "bg-neutral-700/50 border border-neutral-600 text-gray-400 hover:bg-neutral-700"
+                        }`}
                     >
                       <IconFlag size={20} />
                     </motion.button>
@@ -578,19 +523,17 @@ const handleSubmitQuiz = async () => {
                           whileHover={{ scale: 1.01, x: 4 }}
                           whileTap={{ scale: 0.99 }}
                           onClick={() => handleSelectAnswer(currentQuestion, index)}
-                          className={`p-5 rounded-xl cursor-pointer border transition-all ${
-                            selectedAnswers[currentQuestion] === index
-                              ? "bg-gradient-to-r from-cyan-500/30 to-blue-500/30 border-cyan-500 shadow-lg shadow-cyan-500/30"
-                              : "bg-neutral-800/50 border-neutral-700 hover:bg-neutral-800 hover:border-neutral-600"
-                          }`}
+                          className={`p-5 rounded-xl cursor-pointer border transition-all ${selectedAnswers[currentQuestion] === index
+                            ? "bg-gradient-to-r from-cyan-500/30 to-blue-500/30 border-cyan-500 shadow-lg shadow-cyan-500/30"
+                            : "bg-neutral-800/50 border-neutral-700 hover:bg-neutral-800 hover:border-neutral-600"
+                            }`}
                         >
                           <div className="flex items-center">
                             <motion.div
-                              className={`w-10 h-10 rounded-full flex items-center justify-center mr-4 font-bold ${
-                                selectedAnswers[currentQuestion] === index
-                                  ? "bg-gradient-to-br from-cyan-500 to-blue-500 text-white shadow-lg"
-                                  : "bg-neutral-700 text-gray-400"
-                              }`}
+                              className={`w-10 h-10 rounded-full flex items-center justify-center mr-4 font-bold ${selectedAnswers[currentQuestion] === index
+                                ? "bg-gradient-to-br from-cyan-500 to-blue-500 text-white shadow-lg"
+                                : "bg-neutral-700 text-gray-400"
+                                }`}
                               whileHover={{ rotate: 360 }}
                               transition={{ duration: 0.5 }}
                             >
@@ -600,11 +543,10 @@ const handleSubmitQuiz = async () => {
                                 <span className="text-base">{String.fromCharCode(65 + index)}</span>
                               )}
                             </motion.div>
-                            <span className={`text-base ${
-                              selectedAnswers[currentQuestion] === index
-                                ? "text-white font-medium"
-                                : "text-gray-300"
-                            }`}>
+                            <span className={`text-base ${selectedAnswers[currentQuestion] === index
+                              ? "text-white font-medium"
+                              : "text-gray-300"
+                              }`}>
                               {option}
                             </span>
                           </div>
@@ -644,11 +586,10 @@ const handleSubmitQuiz = async () => {
                   whileTap={{ scale: 0.95 }}
                   onClick={prevQuestion}
                   disabled={currentQuestion === 0}
-                  className={`px-6 py-3 rounded-lg flex items-center font-medium ${
-                    currentQuestion === 0
-                      ? "bg-neutral-800/50 text-gray-600 cursor-not-allowed"
-                      : "bg-gradient-to-r from-neutral-700 to-neutral-800 hover:from-neutral-600 hover:to-neutral-700 text-white shadow-lg"
-                  }`}
+                  className={`px-6 py-3 rounded-lg flex items-center font-medium ${currentQuestion === 0
+                    ? "bg-neutral-800/50 text-gray-600 cursor-not-allowed"
+                    : "bg-gradient-to-r from-neutral-700 to-neutral-800 hover:from-neutral-600 hover:to-neutral-700 text-white shadow-lg"
+                    }`}
                 >
                   <IconArrowLeft size={20} className="mr-2" />
                   Previous
@@ -671,11 +612,10 @@ const handleSubmitQuiz = async () => {
                   whileTap={{ scale: 0.95 }}
                   onClick={nextQuestion}
                   disabled={currentQuestion === questions.length - 1}
-                  className={`px-6 py-3 rounded-lg flex items-center font-medium ${
-                    currentQuestion === questions.length - 1
-                      ? "bg-neutral-800/50 text-gray-600 cursor-not-allowed"
-                      : "bg-gradient-to-r from-neutral-700 to-neutral-800 hover:from-neutral-600 hover:to-neutral-700 text-white shadow-lg"
-                  }`}
+                  className={`px-6 py-3 rounded-lg flex items-center font-medium ${currentQuestion === questions.length - 1
+                    ? "bg-neutral-800/50 text-gray-600 cursor-not-allowed"
+                    : "bg-gradient-to-r from-neutral-700 to-neutral-800 hover:from-neutral-600 hover:to-neutral-700 text-white shadow-lg"
+                    }`}
                 >
                   Next
                   <IconArrowRight size={20} className="ml-2" />

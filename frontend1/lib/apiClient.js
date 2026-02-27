@@ -1,8 +1,23 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
+let isRefreshing = false;
+let failedQueue = [];
+
+const processQueue = (error, token = null) => {
+  failedQueue.forEach(prom => {
+    if (error) {
+      prom.reject(error);
+    } else {
+      prom.resolve(token);
+    }
+  });
+  failedQueue = [];
+};
+
 /**
  * Make authenticated API request to backend
  * Automatically includes backend JWT token
+ * Auto-refreshes token on expiration
  */
 export const apiClient = {
   async get(endpoint, options = {}) {
@@ -11,7 +26,7 @@ export const apiClient = {
 
   async post(endpoint, data, options = {}) {
     const isFormData = data instanceof FormData;
-    
+
     return this.request(endpoint, {
       ...options,
       method: 'POST',
@@ -34,7 +49,7 @@ export const apiClient = {
 
   async request(endpoint, options = {}) {
     const token = localStorage.getItem('backend_token');
-    
+
     const headers = {};
 
     // Only add Content-Type for non-FormData requests
@@ -51,8 +66,18 @@ export const apiClient = {
       headers['Authorization'] = `Bearer ${token}`;
     }
 
+    // Handle query parameters
+    let url = `${API_URL}${endpoint}`;
+    if (options.params) {
+      const queryString = new URLSearchParams(options.params).toString();
+      if (queryString) {
+        url += `?${queryString}`;
+      }
+    }
+
     try {
-      const response = await fetch(`${API_URL}${endpoint}`, {
+      const response = await fetch(url, {
+        cache: 'no-store',
         ...options,
         headers,
       });
@@ -64,12 +89,87 @@ export const apiClient = {
         // If response isn't JSON, create error object
         data = { error: `Server error: ${response.statusText}` };
       }
+      
       if (!response.ok) {
-        console.error('API Error Response:', {
-          status: response.status,
-          statusText: response.statusText,
-          data
-        });
+        // Handle token expiration - auto refresh and retry
+        if (response.status === 401 && 
+            (data.error === 'Token expired' || data.message === 'Token expired') &&
+            endpoint !== '/auth/refresh') {
+          
+          if (isRefreshing) {
+            // Wait for the refresh to complete
+            return new Promise((resolve, reject) => {
+              failedQueue.push({ resolve, reject });
+            }).then(newToken => {
+              options._retry = true;
+              return this.request(endpoint, options);
+            }).catch(err => {
+              throw err;
+            });
+          }
+          
+          isRefreshing = true;
+          
+          try {
+            const refreshToken = localStorage.getItem('refresh_token');
+            if (!refreshToken) {
+              throw new Error('No refresh token available');
+            }
+            
+            // Call refresh endpoint
+            const refreshResponse = await fetch(`${API_URL}/auth/refresh`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({ refreshToken }),
+            });
+            
+            if (!refreshResponse.ok) {
+              throw new Error('Token refresh failed');
+            }
+            
+            const refreshData = await refreshResponse.json();
+            
+            // Update tokens
+            localStorage.setItem('backend_token', refreshData.data.accessToken);
+            localStorage.setItem('refresh_token', refreshData.data.refreshToken);
+            
+            processQueue(null, refreshData.data.accessToken);
+            isRefreshing = false;
+            
+            // Retry original request with new token
+            options._retry = true;
+            return this.request(endpoint, options);
+            
+          } catch (refreshError) {
+            processQueue(refreshError, null);
+            isRefreshing = false;
+            
+            // Clear tokens and redirect to login
+            localStorage.removeItem('backend_token');
+            localStorage.removeItem('refresh_token');
+            
+            if (typeof window !== 'undefined') {
+              window.location.href = '/login';
+            }
+            
+            throw new Error('Session expired. Please login again.');
+          }
+        }
+        
+        if (!options.suppressErrorLog) {
+          console.error('API Error Response:', {
+            status: response.status,
+            statusText: response.statusText,
+            data
+          });
+        }
+
+        if (options.throwOnError === false) {
+          return data;
+        }
+
         throw new Error(data.error || data.message || 'API request failed');
       }
 

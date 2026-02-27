@@ -2,16 +2,22 @@ const { supabaseAdmin } = require('../config/supabase');
 const logger = require('../utils/logger');
 const zlib = require('zlib');
 const { promisify } = require('util');
-const { OpenAI } = require('openai');
+const { OpenAI } = require('openai'); // Keep for compatibility if needed, but we use Groq SDK primarily
+const Groq = require('groq-sdk');
+const pdfParse = require('pdf-parse');
+const mammoth = require('mammoth');
+const { getModernPortfolioTemplate } = require('../utils/portfolioTemplates');
+const { sendEmail } = require('../../services/emailService');
 
 const gzip = promisify(zlib.gzip);
 const gunzip = promisify(zlib.gunzip);
 
-// Initialize Qwen via Hugging Face Router
-const client = new OpenAI({
-  baseURL: 'https://router.huggingface.co/v1',
-  apiKey: process.env.HUGGINGFACE_API_KEY,
+// Initialize Groq
+const groq = new Groq({
+  apiKey: process.env.GROQ_API_KEY,
 });
+
+logger.info('✓ Groq model initialized');
 
 logger.info('✓ Qwen model initialized via Hugging Face Router');
 
@@ -47,122 +53,144 @@ const decompressData = async (compressedData) => {
  */
 const generatePortfolio = async (req, res) => {
   try {
-    const { formData, theme = 'modern', userId } = req.body;
+    let { formData, theme = 'modern', userId } = req.body;
 
-    // Validate required fields
-    if (!formData || !formData.fullName) {
+    // Parse formData if it came as a string (multipart/form-data)
+    if (typeof formData === 'string') {
+      try {
+        formData = JSON.parse(formData);
+      } catch (e) {
+        formData = {};
+      }
+    }
+
+    // Handle File Upload (Resume)
+    if (req.file) {
+      logger.info(`Processing resume: ${req.file.originalname}`);
+      let resumeText = '';
+
+      try {
+        if (req.file.mimetype === 'application/pdf') {
+          const data = await pdfParse(req.file.buffer);
+          resumeText = data.text;
+        } else if (req.file.mimetype.includes('wordprocessingml')) {
+          const result = await mammoth.extractRawText({ buffer: req.file.buffer });
+          resumeText = result.value;
+        }
+
+        // Extract basic info using AI if formData is empty
+        if (resumeText && (!formData || !formData.fullName)) {
+          // We will let the main generation prompt handle extraction implicitly 
+          // by feeding it the resume text as context.
+          formData = { ...formData, resumeContext: resumeText };
+        }
+      } catch (err) {
+        logger.error('Resmue parse error:', err);
+      }
+    }
+
+    // Validate required fields (unless we have a resume context)
+    if ((!formData || !formData.fullName) && !formData?.resumeContext) {
       return res.status(400).json({
         success: false,
-        error: 'Please provide at least your full name',
+        error: 'Please provide either a resume or your full name',
       });
     }
 
-    // Create optimized prompt (shorter, more focused)
-    const prompt = `You are a serior UI Designer. Generate a modern, responsive portfolio website.
+    // Create optimized prompt
+    const context = formData?.resumeContext
+      ? `This is the user's resume content. Extract relevant details (Name, Skills, Experience, Projects) and use them to build the portfolio:
+         ${formData.resumeContext.substring(0, 10000)}`
+      : `Personal Information:
+         - Name: ${formData.fullName}
+         - Title: ${formData.title || 'Developer'}
+         - Bio: ${formData.bio || 'Passionate developer'}
+         - Skills: ${formData.skills || ''}
+         - Projects: ${formData.projects || ''}
+         - Experience: ${formData.experience || ''}
+         - Education: ${formData.education || ''}
+         - Socials: ${JSON.stringify(formData.socialLinks || {})}`;
 
-CRITICAL: Return ONLY valid JSON with no markdown, no explanations, no extra text.
-Format: {"html":"...","css":"...","js":"..."}
-
-Personal Information:
-- Name: ${formData.fullName}
-- Title: ${formData.title || 'Developer'}
-- Email: ${formData.email || 'contact@example.com'}
-- Bio: ${formData.bio || 'Passionate developer building amazing projects'}
-- Skills: ${formData.skills || 'JavaScript, React, Node.js'}
-- GitHub: ${formData.socialLinks?.github || ''}
-- LinkedIn: ${formData.socialLinks?.linkedin || ''}
-
-Requirements:
-1. Fully responsive (mobile, tablet, desktop)
-2. Modern CSS animations (fade-in, slide-in on scroll)
-3. Dark theme with gradients
-4. Sections: Hero, About, Skills, Projects, Contact
-5. Smooth scroll navigation
-6. Mobile hamburger menu
-7. Contact form with validation
-8. Theme toggle button (dark/light)
-
-CSS Requirements:
-- Use CSS Grid and Flexbox
-- Glassmorphism effects
-- Smooth transitions
-- Gradient backgrounds
-- Mobile-first approach
-
-JavaScript Requirements:
-- Smooth scroll
-- Intersection Observer for animations
-- Theme toggle
-- Mobile menu toggle
-- Form validation
-
-Return ONLY this JSON structure with complete code:
-{"html":"<!DOCTYPE html><html>...</html>","css":"/* Complete CSS */","js":"// Complete JS"}`;
-
-    logger.info('Generating portfolio with Qwen Coder...');
+    const prompt = `You are a Data Extraction Specialist.
+    TASK: Extract structured JSON data from the resume context below for a personal portfolio website.
     
+    CONTEXT:
+    ${context}
+
+    CRITICAL INSTRUCTIONS:
+    1.  **Strict JSON Only**: No markdown, no preamble.
+    2.  **Professional Tone**: Rewrite descriptions to be punchy, high-impact, and professional.
+    3.  **Missing Data**: If specific details (like specific project links) are missing, infer plausible placeholders or leave empty strings, but do NOT omit the keys.
+    
+    OUTPUT FORMAT (JSON):
+    {
+      "personal": {
+        "name": "Extracted Name",
+        "role": "Professional Title (e.g. Senior Full Stack Engineer)",
+        "email": "extracted@email.com",
+        "socials": { "github": "url", "linkedin": "url" }
+      },
+      "hero": {
+        "headline": "A punchy, creative 5-7 word headline describing the person (e.g. 'Crafting Digital Experiences with Code').",
+        "subheadline": "A 1-sentence bio intro."
+      },
+      "about": {
+        "text": "2-3 paragraphs describing their background, passion, and expertise. Split with \\n for newlines."
+      },
+      "projects": [
+        {
+          "title": "Project Name",
+          "description": "2 sentence description.",
+          "technologies": ["React", "Node", "etc"],
+          "year": "202x"
+        }
+        // Extract top 3-4 projects
+      ],
+      "skills": ["JavaScript", "React", "etc"],
+      "contact": {
+        "message": "A welcoming closing statement inviting collaboration."
+      }
+    }`;
+
+    logger.info('Extracting portfolio data with Groq Llama3-70b...');
+
     const startTime = Date.now();
 
-    // Generate with Qwen model for better code quality
-    let aiResponse;
+    // Generate JSON Data
+    let portfolioData;
     try {
-      const completion = await client.chat.completions.create({
-        model: 'Qwen/Qwen2.5-Coder-32B-Instruct',
-        messages: [{ role: 'user', content: prompt }],
-        temperature: 0.7,
-        max_tokens: 8192,
-        response_format: { type: 'json_object' }, // Force JSON response
+      const completion = await groq.chat.completions.create({
+        model: 'llama-3.3-70b-versatile',
+        messages: [
+          { role: 'system', content: 'You are a precise data extraction API.' },
+          { role: 'user', content: prompt }
+        ],
+        temperature: 0.3, // Lower temperature for extraction accuracy
+        max_tokens: 4000,
+        response_format: { type: 'json_object' },
       });
-      
-      aiResponse = completion.choices[0].message.content;
-    } catch (aiError) {
-      logger.error('Qwen API error details:', {
-        message: aiError.message,
-        status: aiError.status,
-        statusText: aiError.statusText,
-      });
-      
-      return res.status(500).json({
-        success: false,
-        error: 'AI generation failed. Please try again.',
-        details: aiError.message,
-      });
-    }
-    
-    const generationTime = Date.now() - startTime;
-    logger.info(`✓ Generation completed in ${generationTime}ms`);
 
-    // Parse response (Gemini returns pure JSON with responseMimeType setting)
-    let portfolioCode;
-    try {
-      // Since we set responseMimeType to "application/json", response should be valid JSON
-      portfolioCode = JSON.parse(aiResponse.trim());
-      
-      // Validate required fields
-      if (!portfolioCode.html || !portfolioCode.css || !portfolioCode.js) {
-        throw new Error('Missing code components: ' + 
-          `html=${!!portfolioCode.html}, css=${!!portfolioCode.css}, js=${!!portfolioCode.js}`);
-      }
-      
-      logger.info('✓ Code parsed and validated successfully');
-      
-    } catch (parseError) {
-      logger.error('Parse error:', parseError.message);
-      logger.error('Response length:', aiResponse.length);
-      logger.error('First 500 chars:', aiResponse.substring(0, 500));
-      logger.error('Last 500 chars:', aiResponse.substring(Math.max(0, aiResponse.length - 500)));
-      
-      return res.status(500).json({
-        success: false,
-        error: 'Failed to parse generated code. Please try again.',
-        details: parseError.message,
-      });
+      const jsonStr = completion.choices[0].message.content;
+      portfolioData = JSON.parse(jsonStr);
+      logger.info('✓ Data extracted successfully');
+
+    } catch (aiError) {
+      logger.error('Groq extraction error:', aiError);
+      return res.status(500).json({ success: false, error: 'Failed to analyze resume data.' });
     }
+
+    // Generate HTML using the robust template
+    logger.info('Generating HTML from template...');
+    const portfolioCode = {
+      html: getModernPortfolioTemplate(portfolioData, theme),
+      css: "/* Tailwind handles styling */",
+      js: "// Interactive elements handled by inline scripts"
+    };
 
     // Compress the code
     logger.info('Compressing code...');
     const compressStart = Date.now();
-    
+
     const [compressedHtml, compressedCss, compressedJs] = await Promise.all([
       compressData(portfolioCode.html),
       compressData(portfolioCode.css),
@@ -176,12 +204,12 @@ Return ONLY this JSON structure with complete code:
     const originalSize = portfolioCode.html.length + portfolioCode.css.length + portfolioCode.js.length;
     const compressedSize = compressedHtml.length + compressedCss.length + compressedJs.length;
     const compressionRatio = ((1 - compressedSize / originalSize) * 100).toFixed(2);
-    
+
     logger.info(`Compression ratio: ${compressionRatio}% (${originalSize} -> ${compressedSize} bytes)`);
 
     // Save to database
     const portfolioId = `${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-    
+
     let dbSaved = false;
     if (supabaseAdmin) {
       try {
@@ -216,6 +244,28 @@ Return ONLY this JSON structure with complete code:
 
     const totalTime = Date.now() - startTime;
     logger.info(`✓ Total generation time: ${totalTime}ms`);
+
+    // Send portfolio created email
+    if (userId && dbSaved) {
+      try {
+        const { data: user } = await supabaseAdmin
+          .from('users')
+          .select('email, full_name')
+          .eq('id', userId)
+          .single();
+        
+        if (user) {
+          await sendEmail(user.email, 'portfolioCreated', {
+            userName: user.full_name,
+            portfolioUrl: `${process.env.FRONTEND_URL}/portfolio/${portfolioId}`,
+            theme: theme
+          });
+          logger.info(`✓ Portfolio created email sent to ${user.email}`);
+        }
+      } catch (emailError) {
+        logger.error('Failed to send portfolio email:', emailError);
+      }
+    }
 
     return res.status(200).json({
       success: true,

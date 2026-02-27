@@ -12,8 +12,10 @@ import {
   IconDownload,
   IconLayoutGrid,
   IconLayoutList,
+  IconFileText,
 } from "@tabler/icons-react";
-import { SiRoboflow } from "react-icons/si";
+import { toast } from 'react-toastify';
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
@@ -117,7 +119,7 @@ function ResumeBuilder() {
         );
         setDeleteConfirm(null);
       } else {
-        alert("Failed to delete resume");
+        toast.error("Failed to delete resume");
       }
     } catch (err) {
       console.error("Error deleting resume:", err);
@@ -169,7 +171,7 @@ function ResumeBuilder() {
     const now = new Date();
     const diffTime = Math.abs(now - date);
     const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-    
+
     if (diffDays === 0) {
       return "Today";
     } else if (diffDays === 1) {
@@ -186,14 +188,14 @@ function ResumeBuilder() {
   };
 
   // Handle search
-  const filteredResumes = resumes.filter(resume => 
+  const filteredResumes = resumes.filter(resume =>
     resume.title.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   // Handle sorting
   const sortedResumes = [...filteredResumes].sort((a, b) => {
     if (sortBy === "title") {
-      return sortOrder === "asc" 
+      return sortOrder === "asc"
         ? a.title.localeCompare(b.title)
         : b.title.localeCompare(a.title);
     } else {
@@ -217,14 +219,14 @@ function ResumeBuilder() {
   // Animation variants
   const containerVariants = {
     hidden: { opacity: 0 },
-    visible: { 
+    visible: {
       opacity: 1,
-      transition: { 
+      transition: {
         staggerChildren: 0.1,
         delayChildren: 0.3
       }
     },
-    exit: { 
+    exit: {
       opacity: 0,
       transition: { staggerChildren: 0.05, staggerDirection: -1 }
     }
@@ -232,11 +234,11 @@ function ResumeBuilder() {
 
   const headerVariants = {
     hidden: { opacity: 0, y: -50 },
-    visible: { 
-      opacity: 1, 
+    visible: {
+      opacity: 1,
       y: 0,
-      transition: { 
-        type: "spring", 
+      transition: {
+        type: "spring",
         stiffness: 100,
         damping: 15
       }
@@ -245,11 +247,11 @@ function ResumeBuilder() {
 
   const featureCardVariants = {
     hidden: { opacity: 0, scale: 0.8 },
-    visible: { 
-      opacity: 1, 
+    visible: {
+      opacity: 1,
       scale: 1,
-      transition: { 
-        type: "spring", 
+      transition: {
+        type: "spring",
         stiffness: 200,
         damping: 20
       }
@@ -267,9 +269,9 @@ function ResumeBuilder() {
       opacity: 1,
       scale: 1,
       y: 0,
-      transition: { 
+      transition: {
         delay: i * 0.05,
-        type: "spring", 
+        type: "spring",
         stiffness: 150,
         damping: 20
       }
@@ -279,15 +281,15 @@ function ResumeBuilder() {
       boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.35)",
       backgroundColor: "rgb(38, 38, 38)",
       borderColor: "rgb(0, 220, 255)",
-      transition: { 
+      transition: {
         y: { type: "spring", stiffness: 300 },
         boxShadow: { duration: 0.2 }
       }
     },
     tap: { scale: 0.98 },
-    exit: { 
-      opacity: 0, 
-      scale: 0.8, 
+    exit: {
+      opacity: 0,
+      scale: 0.8,
       transition: { duration: 0.2 }
     }
   };
@@ -297,7 +299,7 @@ function ResumeBuilder() {
     visible: (i) => ({
       opacity: 1,
       x: 0,
-      transition: { 
+      transition: {
         delay: i * 0.03,
         duration: 0.3
       }
@@ -306,15 +308,15 @@ function ResumeBuilder() {
       backgroundColor: "rgb(38, 38, 38)",
       transition: { duration: 0.1 }
     },
-    exit: { 
-      opacity: 0, 
-      x: -10, 
+    exit: {
+      opacity: 0,
+      x: -10,
       transition: { duration: 0.2 }
     }
   };
 
   const buttonVariants = {
-    hover: { 
+    hover: {
       scale: 1.05,
       transition: { duration: 0.2 }
     },
@@ -327,10 +329,10 @@ function ResumeBuilder() {
 
   const loaderCircleVariants = {
     hidden: { opacity: 0, rotate: 0 },
-    visible: { 
+    visible: {
       opacity: 1,
       rotate: 360,
-      transition: { 
+      transition: {
         duration: 1.5,
         ease: "linear",
         repeat: Infinity
@@ -352,7 +354,7 @@ function ResumeBuilder() {
     visible: {
       opacity: 1,
       y: 0,
-      transition: { 
+      transition: {
         type: "spring",
         stiffness: 50,
         damping: 20
@@ -366,7 +368,7 @@ function ResumeBuilder() {
     visible: (i) => ({
       opacity: 1,
       y: 0,
-      transition: { 
+      transition: {
         delay: i * 0.04,
         type: "spring",
         stiffness: 200,
@@ -380,32 +382,26 @@ function ResumeBuilder() {
     return (
       <div className="flex flex-col items-center justify-center h-screen w-full bg-neutral-900">
         <div className="relative">
-          <motion.div 
+          <motion.div
             className="w-24 h-24 border-4 border-gray-700 rounded-full"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.2, duration: 0.5 }}
           />
-          <motion.div 
+          <motion.div
             className="w-24 h-24 border-4 border-transparent border-t-cyan-500 rounded-full absolute top-0 left-0"
             variants={loaderCircleVariants}
             initial="hidden"
             animate="visible"
           />
-          <motion.div
-            className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-cyan-400"
-            initial={{ scale: 0 }}
-            animate={{ 
-              scale: [0, 1.2, 1],
-              rotate: [0, 20, 0]
-            }}
-            transition={{ 
-              scale: { duration: 0.6, ease: "easeOut" },
-              rotate: { duration: 0.6, ease: "easeOut" }
-            }}
-          >
-            <SiRoboflow className="text-5xl" />
-          </motion.div>
+          <motion.img
+            src="/logo.png"
+            alt="Kyorime Logo"
+            className="w-16 h-16 object-contain absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2"
+            initial={{ scale: 0.8, opacity: 0.5 }}
+            animate={{ scale: [0.8, 1.1, 0.8], opacity: [0.5, 1, 0.5] }}
+            transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
+          />
         </div>
         <motion.p
           className="mt-6 text-lg text-gray-300"
@@ -413,14 +409,13 @@ function ResumeBuilder() {
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5, duration: 0.5 }}
         >
-          <span className="text-cyan-400">Kalki</span> Resume Builder
+          <span className="text-cyan-400">Kyorime</span> Resume Builder
         </motion.p>
       </div>
     );
   }
 
   // If not signed in, show sign in message (allow guest users to proceed)
-  // Commenting out sign-in check to allow guest users
   /*
   if (!user) {
     return (
@@ -448,7 +443,16 @@ function ResumeBuilder() {
             }}
             transition={{ duration: 3, repeat: Infinity, repeatDelay: 2 }}
           >
-            <SiRoboflow className="text-6xl mx-auto" />
+            <motion.img 
+              src="/logo.png" 
+              alt="Kyorime Logo" 
+              className="w-20 h-20 object-contain mx-auto"
+              animate={{ 
+                scale: [1, 1.1, 1],
+                opacity: [0.7, 1, 0.7]
+              }}
+              transition={{ duration: 3, repeat: Infinity }}
+            />
           </motion.div>
           <motion.h2
             className="text-2xl font-bold mb-4 text-white"
@@ -512,7 +516,7 @@ function ResumeBuilder() {
       </div>
 
       {/* Header Section */}
-      <motion.div 
+      <motion.div
         className="bg-gradient-to-r from-neutral-800/90 to-neutral-900/90 backdrop-blur-sm text-white p-10 shadow-2xl rounded-b-3xl lg:rounded-b-[50px] border-b border-cyan-500/30"
         variants={headerVariants}
         initial="hidden"
@@ -523,24 +527,24 @@ function ResumeBuilder() {
             <div className="flex items-center">
               <motion.div
                 className="mr-4 p-3 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-2xl shadow-lg"
-                animate={{ 
+                animate={{
                   rotate: [0, 10, -10, 10, 0],
                 }}
-                transition={{ 
-                  duration: 5, 
+                transition={{
+                  duration: 5,
                   repeat: Infinity,
                   repeatType: "loop",
                   ease: "easeInOut"
                 }}
               >
-                <SiRoboflow className="text-4xl text-white" />
+                <img src="/logo.png" alt="Kyorime Logo" className="w-12 h-12 object-contain" />
               </motion.div>
               <div>
                 <div className="flex items-baseline">
                   <h1 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-white to-cyan-300 bg-clip-text text-transparent">
                     {headerText}
                   </h1>
-                  <motion.span 
+                  <motion.span
                     className="ml-3 text-xs uppercase tracking-wider font-bold bg-cyan-500/20 text-cyan-300 px-2 py-1 rounded"
                     animate={{
                       backgroundColor: ["rgba(6, 182, 212, 0.2)", "rgba(6, 182, 212, 0.4)", "rgba(6, 182, 212, 0.2)"]
@@ -570,7 +574,7 @@ function ResumeBuilder() {
                 />
                 <motion.span
                   className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400"
-                  animate={{ 
+                  animate={{
                     scale: isSearchFocused ? 1.2 : 1,
                     color: isSearchFocused ? "rgba(6, 182, 212, 1)" : "rgba(156, 163, 175, 1)"
                   }}
@@ -604,7 +608,7 @@ function ResumeBuilder() {
           </div>
 
           {/* Feature Cards */}
-          <motion.div 
+          <motion.div
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-10"
             variants={containerVariants}
             initial="hidden"
@@ -615,7 +619,7 @@ function ResumeBuilder() {
               variants={featureCardVariants}
               whileHover="hover"
             >
-              <motion.div 
+              <motion.div
                 className="w-10 h-10 bg-cyan-500/20 rounded-lg flex items-center justify-center mb-3 text-cyan-400 group-hover:bg-cyan-500 group-hover:text-white transition-all"
                 whileHover={{ rotate: 10 }}
               >
@@ -630,7 +634,7 @@ function ResumeBuilder() {
               variants={featureCardVariants}
               whileHover="hover"
             >
-              <motion.div 
+              <motion.div
                 className="w-10 h-10 bg-blue-500/20 rounded-lg flex items-center justify-center mb-3 text-blue-400 group-hover:bg-blue-500 group-hover:text-white transition-all"
                 whileHover={{ rotate: 10 }}
               >
@@ -645,7 +649,7 @@ function ResumeBuilder() {
               variants={featureCardVariants}
               whileHover="hover"
             >
-              <motion.div 
+              <motion.div
                 className="w-10 h-10 bg-purple-500/20 rounded-lg flex items-center justify-center mb-3 text-purple-400 group-hover:bg-purple-500 group-hover:text-white transition-all"
                 whileHover={{ rotate: 10 }}
               >
@@ -660,7 +664,7 @@ function ResumeBuilder() {
               variants={featureCardVariants}
               whileHover="hover"
             >
-              <motion.div 
+              <motion.div
                 className="w-10 h-10 bg-green-500/20 rounded-lg flex items-center justify-center mb-3 text-green-400 group-hover:bg-green-500 group-hover:text-white transition-all"
                 whileHover={{ rotate: 10 }}
               >
@@ -678,7 +682,7 @@ function ResumeBuilder() {
         {/* Error message if any */}
         <AnimatePresence>
           {error && (
-            <motion.div 
+            <motion.div
               className="bg-gradient-to-r from-red-500/90 to-red-600/90 backdrop-blur-sm text-white p-4 rounded-xl mb-6 flex items-center justify-between"
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -691,7 +695,7 @@ function ResumeBuilder() {
                 </svg>
                 {error}
               </div>
-              <motion.button 
+              <motion.button
                 className="text-white hover:text-red-200"
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
@@ -708,7 +712,7 @@ function ResumeBuilder() {
         {/* Resume content area */}
         <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <motion.h2 
+            <motion.h2
               className="text-2xl font-bold text-white"
               variants={textReveal}
               initial="hidden"
@@ -722,7 +726,7 @@ function ResumeBuilder() {
               )}
             </motion.h2>
             {sortedResumes.length > 0 && (
-              <motion.p 
+              <motion.p
                 className="text-gray-400 text-sm"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -762,13 +766,13 @@ function ResumeBuilder() {
 
         {/* Sort options forions for list view */}
         {viewMode === 'list' && (
-          <motion.div 
+          <motion.div
             className="grid grid-cols-3 text-sm text-gray-400 px-4 py-2 border-b border-neutral-700 mb-2 rounded-t-lg bg-neutral-800"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.3 }}
           >
-            <button 
+            <button
               className="flex items-center font-medium hover:text-cyan-400 transition-colors"
               onClick={() => handleSortToggle('title')}
             >
@@ -777,7 +781,7 @@ function ResumeBuilder() {
                 {sortBy === 'title' && (sortOrder === 'asc' ? '↑' : '↓')}
               </span>
             </button>
-            <button 
+            <button
               className="flex items-center font-medium hover:text-cyan-400 transition-colors"
               onClick={() => handleSortToggle('updatedAt')}
             >
@@ -786,7 +790,7 @@ function ResumeBuilder() {
                 {sortBy === 'updatedAt' && (sortOrder === 'asc' ? '↑' : '↓')}
               </span>
             </button>
-            <button 
+            <button
               className="flex items-center font-medium hover:text-cyan-400 transition-colors"
               onClick={() => handleSortToggle('createdAt')}
             >
@@ -800,20 +804,20 @@ function ResumeBuilder() {
 
         {/* No resumes yet */}
         {sortedResumes.length === 0 && (
-          <motion.div 
+          <motion.div
             className="text-center py-16 bg-neutral-800/50 border border-neutral-700 rounded-2xl shadow-xl"
             variants={fadeIn}
             initial="hidden"
             animate="visible"
           >
-            <motion.div 
+            <motion.div
               className="w-20 h-20 mx-auto mb-6 text-cyan-400 opacity-60"
-              animate={{ 
+              animate={{
                 opacity: [0.4, 0.8, 0.4],
                 scale: [1, 1.05, 1],
               }}
-              transition={{ 
-                repeat: Infinity, 
+              transition={{
+                repeat: Infinity,
                 duration: 3
               }}
             >
@@ -821,8 +825,8 @@ function ResumeBuilder() {
             </motion.div>
             <h3 className="text-xl font-semibold text-white mb-2">No resumes yet</h3>
             <p className="text-gray-400 max-w-md mx-auto mb-6">
-              {searchTerm ? 
-                `No resumes found matching "${searchTerm}". Try a different search term.` : 
+              {searchTerm ?
+                `No resumes found matching "${searchTerm}". Try a different search term.` :
                 "Create your first resume to showcase your skills and experience"
               }
             </p>
@@ -842,7 +846,7 @@ function ResumeBuilder() {
 
         {/* Resume Grid View */}
         {sortedResumes.length > 0 && viewMode === 'grid' && (
-          <motion.div 
+          <motion.div
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
             variants={containerVariants}
             initial="hidden"
@@ -859,12 +863,12 @@ function ResumeBuilder() {
                 whileTap="tap"
                 layoutId={`resume-${resume.id}`}
               >
-                <motion.div 
+                <motion.div
                   className="absolute inset-0 bg-gradient-to-br from-cyan-500/10 to-blue-600/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
                   layout
                 />
-                
-                <div 
+
+                <div
                   className="p-5 cursor-pointer h-full flex flex-col"
                   onClick={() => handleCardClick(resume.id)}
                 >
@@ -875,7 +879,7 @@ function ResumeBuilder() {
                       </span>
                       <div className="flex gap-2">
                         {deleteConfirm === resume.id ? (
-                          <div 
+                          <div
                             ref={deleteModalRef}
                             className="flex items-center space-x-2 bg-neutral-700 rounded-lg px-2 py-1"
                             onClick={(e) => e.stopPropagation()}
@@ -914,19 +918,18 @@ function ResumeBuilder() {
                         )}
                       </div>
                     </div>
-                    
+
                     <h3 className="text-xl font-semibold text-white mb-2 truncate group-hover:text-cyan-300 transition-colors">
                       {resume.title}
                     </h3>
-                    
+
                     <div className="flex items-center gap-2 mb-3">
-                      <span className={`px-2 py-1 rounded text-xs font-medium ${
-                        resume.status === 'complete' ? 'bg-green-500/20 text-green-400' : 
-                        resume.status === 'draft' ? 'bg-yellow-500/20 text-yellow-400' : 
-                        'bg-blue-500/20 text-blue-400'
-                      }`}>
-                        {resume.status === 'complete' ? 'Complete' : 
-                         resume.status === 'draft' ? 'Draft' : 'In Progress'}
+                      <span className={`px-2 py-1 rounded text-xs font-medium ${resume.status === 'complete' ? 'bg-green-500/20 text-green-400' :
+                        resume.status === 'draft' ? 'bg-yellow-500/20 text-yellow-400' :
+                          'bg-blue-500/20 text-blue-400'
+                        }`}>
+                        {resume.status === 'complete' ? 'Complete' :
+                          resume.status === 'draft' ? 'Draft' : 'In Progress'}
                       </span>
                       {resume.isAtsOptimized && (
                         <span className="px-2 py-1 rounded text-xs font-medium bg-purple-500/20 text-purple-400">
@@ -935,7 +938,7 @@ function ResumeBuilder() {
                       )}
                     </div>
                   </div>
-                  
+
                   <div className="mt-3 pt-3 border-t border-neutral-700">
                     <motion.div
                       className="flex justify-between items-center"
@@ -979,7 +982,7 @@ function ResumeBuilder() {
                 whileHover="hover"
                 exit="exit"
               >
-                <div 
+                <div
                   className="px-4 py-3 flex items-center cursor-pointer hover:bg-neutral-700/50 transition-colors"
                   onClick={() => handleCardClick(resume.id)}
                 >
@@ -992,11 +995,11 @@ function ResumeBuilder() {
                         {resume.jobTitle || 'No job title specified'}
                       </p>
                     </div>
-                    
+
                     <div className="text-sm text-gray-400">
                       {formatDate(resume.updatedAt)}
                     </div>
-                    
+
                     <div className="text-sm text-gray-400">
                       {new Date(resume.createdAt).toLocaleDateString("en-US", {
                         month: "short",
@@ -1005,16 +1008,15 @@ function ResumeBuilder() {
                       })}
                     </div>
                   </div>
-                  
+
                   <div className="flex items-center gap-3 ml-4">
                     <div className="flex gap-2">
-                      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                        resume.status === 'complete' ? 'bg-green-500/20 text-green-400' : 
-                        resume.status === 'draft' ? 'bg-yellow-500/20 text-yellow-400' : 
-                        'bg-blue-500/20 text-blue-400'
-                      }`}>
-                        {resume.status === 'complete' ? 'Complete' : 
-                         resume.status === 'draft' ? 'Draft' : 'In Progress'}
+                      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${resume.status === 'complete' ? 'bg-green-500/20 text-green-400' :
+                        resume.status === 'draft' ? 'bg-yellow-500/20 text-yellow-400' :
+                          'bg-blue-500/20 text-blue-400'
+                        }`}>
+                        {resume.status === 'complete' ? 'Complete' :
+                          resume.status === 'draft' ? 'Draft' : 'In Progress'}
                       </span>
                       {resume.isAtsOptimized && (
                         <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-purple-500/20 text-purple-400">
@@ -1022,9 +1024,9 @@ function ResumeBuilder() {
                         </span>
                       )}
                     </div>
-                    
+
                     {deleteConfirm === resume.id ? (
-                      <div 
+                      <div
                         ref={deleteModalRef}
                         className="flex items-center space-x-2 bg-neutral-700 rounded-lg px-2 py-1"
                         onClick={(e) => e.stopPropagation()}
@@ -1061,7 +1063,7 @@ function ResumeBuilder() {
                         <IconTrash size={16} />
                       </motion.button>
                     )}
-                    
+
                     <motion.div
                       className="text-gray-400 group-hover:text-cyan-400"
                       initial={{ x: 0 }}
@@ -1084,8 +1086,8 @@ function ResumeBuilder() {
             className="w-14 h-14 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-xl flex items-center justify-center"
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
-            animate={{ 
-              boxShadow: ["0 0 0 rgba(0, 200, 255, 0)", "0 0 20px rgba(0, 200, 255, 0.7)", "0 0 0 rgba(0, 200, 255, 0)"] 
+            animate={{
+              boxShadow: ["0 0 0 rgba(0, 200, 255, 0)", "0 0 20px rgba(0, 200, 255, 0.7)", "0 0 0 rgba(0, 200, 255, 0)"]
             }}
             transition={{ boxShadow: { duration: 2, repeat: Infinity } }}
           >

@@ -1,5 +1,5 @@
--- Kalki Backend Database Schema
--- This schema defines the database structure for the Kalki application
+-- Kyorime (きょりめ) Backend Database Schema
+-- This schema defines the database structure for the Kyorime application
 
 -- Create users table (extends Supabase auth.users)
 CREATE TABLE IF NOT EXISTS public.users (

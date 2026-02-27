@@ -5,21 +5,16 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  webpack(config) {
-    config.resolve.alias['@'] = path.resolve(__dirname);
-    return config;
-  },
   // Performance optimizations
   compiler: {
     removeConsole: process.env.NODE_ENV === 'production',
   },
   experimental: {
-    // optimizeCss: true, // Disabled - causes critters dependency issues
     scrollRestoration: true,
   },
-  // Bundle analysis
+  // Bundle analysis and custom resolution
   webpack: (config, { buildId, dev, isServer, defaultLoaders, webpack }) => {
-    // Existing alias config
+    // Custom alias resolution
     config.resolve.alias['@'] = path.resolve(__dirname);
 
     // Add bundle analyzer in development

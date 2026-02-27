@@ -1,7 +1,7 @@
 "use client";
 import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { SiRoboflow } from "react-icons/si";
+
 import { useRouter } from "next/navigation";
 import {
   IconArrowRight,
@@ -15,6 +15,7 @@ import {
   IconSearch,
   IconMail,
   IconMicrophone,
+  IconClipboardCheck,
 } from "@tabler/icons-react";
 
 const Tools = ({ viewMode = "grid", searchTerm = "" }) => {
@@ -63,17 +64,6 @@ const Tools = ({ viewMode = "grid", searchTerm = "" }) => {
       animation: "typewriter",
     },
     {
-      name: "AI Presentation Builder",
-      description:
-        "Instantly turn ideas into stunning slide decks using AI-powered visual storytelling.",
-      link: "/dashboard/ai-tools/presentation-builder",
-      icon: <IconPresentation size={24} />,
-      category: "Content",
-      badge: "New",
-      badgeColor: "bg-cyan-500",
-      animation: "slide",
-    },
-    {
       name: "AI Cover Letter Generator",
       description:
         "Write personalized cover letters that match your resume and job role instantly.",
@@ -83,18 +73,19 @@ const Tools = ({ viewMode = "grid", searchTerm = "" }) => {
       badge: "",
       animation: "rotate",
     },
-    
     {
-      name: "Job Description Analyzer",
+      name: "AI Resume Readiness Intelligence Engine",
       description:
-        "Reads a job JD → shows required skills, keywords, responsibilities.",
-      link: "/dashboard/ai-tools/jd-analyzer",
-      icon: <IconSearch size={24} />,
+        "Evaluate whether a resume proves readiness for a specific job role, not just whether it matches keywords.",
+      link: "/dashboard/ai-tools/resume-readiness",
+      icon: <IconClipboardCheck size={24} />,
       category: "Career",
-      badge: "Hot",
-      badgeColor: "bg-red-500",
-      animation: "rotate",
+      badge: "New",
+      badgeColor: "bg-cyan-500",
+      animation: "pulse",
     },
+
+
   ];
 
   // Animation variants
@@ -211,11 +202,7 @@ const Tools = ({ viewMode = "grid", searchTerm = "" }) => {
   const handleToolClick = (e, toolIndex, toolLink) => {
     e.preventDefault();
     setLoadingTool(toolIndex);
-
-    // Simulate loading delay before navigation
-    setTimeout(() => {
-      router.push(toolLink);
-    }, 1500);
+    router.push(toolLink);
   };
 
   // Animation helpers
@@ -388,18 +375,15 @@ const Tools = ({ viewMode = "grid", searchTerm = "" }) => {
                       animate={{ opacity: 1 }}
                     >
                       <div className="flex flex-col items-center">
-                        <div className="relative">
-                          <div className="w-12 h-12 border-4 border-gray-800 rounded-full"></div>
-                          <motion.div
-                            className="w-12 h-12 border-t-4 border-cyan-500 rounded-full absolute top-0 left-0"
-                            animate={{ rotate: 360 }}
-                            transition={{
-                              duration: 1.5,
-                              repeat: Infinity,
-                              ease: "linear",
-                            }}
-                          ></motion.div>
-                          <SiRoboflow className="text-2xl text-cyan-400 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2" />
+                        <div className="relative w-16 h-16 flex items-center justify-center">
+                          <motion.img
+                            src="/logo.png"
+                            alt="Loading..."
+                            className="w-10 h-10 object-contain"
+                            initial={{ scale: 0.8, opacity: 0.5 }}
+                            animate={{ scale: [0.8, 1.1, 0.8], opacity: [0.5, 1, 0.5] }}
+                            transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
+                          />
                         </div>
                         <p className="text-cyan-400 mt-3 text-sm font-medium">
                           Loading {tool.name}...

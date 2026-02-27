@@ -4,12 +4,13 @@ import React, { useState, useEffect, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { IconArrowLeft, IconEdit, IconWorld, IconDownload } from "@tabler/icons-react";
+import { toast } from 'react-toastify';
 
 export default function PortfolioPreview() {
   const params = useParams();
   const router = useRouter();
   const iframeRef = useRef(null);
-  
+
   const [portfolio, setPortfolio] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -110,7 +111,7 @@ export default function PortfolioPreview() {
           </motion.button>
 
           <motion.button
-            onClick={() => alert("Publishing feature coming soon!")}
+            onClick={() => toast.info("Publishing feature coming soon!")}
             className="px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-lg hover:from-purple-600 hover:to-pink-600 transition-colors flex items-center gap-2"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}

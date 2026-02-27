@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { SiRoboflow } from "react-icons/si";
+
 
 export default function Loading() {
   return (
@@ -27,7 +27,7 @@ export default function Loading() {
           }}
         />
         <motion.div
-          className="text-cyan-500"
+          className="flex items-center justify-center"
           initial={{ scale: 0.5, opacity: 0 }}
           animate={{
             scale: [0.5, 1, 0.5],
@@ -39,7 +39,7 @@ export default function Loading() {
             ease: "easeInOut",
           }}
         >
-          <SiRoboflow size={28} />
+          <img src="/logo.png" alt="Loading..." className="w-10 h-10 object-contain" />
         </motion.div>
       </div>
       <motion.p

@@ -2,6 +2,7 @@ const logger = require('../utils/logger');
 const { supabaseAdmin } = require('../config/supabase');
 const { OpenAI } = require('openai');
 const latexCompiler = require('../../services/latexCompiler');
+const { sendEmail } = require('../../services/emailService');
 
 // Initialize OpenAI client with Hugging Face endpoint
 const resumeClient = new OpenAI({
@@ -86,6 +87,29 @@ The output should be ready to compile with pdflatex.`;
     }
 
     logger.info(`✓ Resume stored with ID: ${resume.id}`);
+
+    // Send resume generation email
+    if (userId && userId !== 'guest') {
+      try {
+        const { data: user } = await supabaseAdmin
+          .from('users')
+          .select('email, full_name')
+          .eq('id', userId)
+          .single();
+        
+        if (user) {
+          await sendEmail(user.email, 'resumeGenerated', {
+            userName: user.full_name,
+            resumeTitle: resume.title,
+            templateName: 'ATS-Optimized Professional',
+            format: 'LaTeX PDF'
+          });
+          logger.info(`✓ Resume generation email sent to ${user.email}`);
+        }
+      } catch (emailError) {
+        logger.error('Failed to send resume generation email:', emailError);
+      }
+    }
 
     return res.status(200).json({
       success: true,

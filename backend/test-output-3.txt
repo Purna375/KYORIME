@@ -1,0 +1,31 @@
+[dotenv@17.2.3] injecting env (15) from .env -- tip: 👥 sync secrets across teammates & machines: https://dotenvx.com/ops
+Testing Gemini Service...
+GROQ_API_KEY is present (length: 56)
+[32minfo[39m: Generated course layout: Introduction to Python Programming Essentials with 2 chapters {"service":"kalki-backend","timestamp":"2026-01-22T04:15:46.301Z"}
+SUCCESS: Generated layout: {
+  "course_name": "Introduction to Python Programming Essentials",
+  "description": "This beginner-friendly course covers the fundamental concepts of Python programming, including basic syntax, data types, and control structures. Over the course of an hour, students will gain a solid understanding of the basics and be able to write simple Python programs. By the end of the course, learners will have a strong foundation for further study and exploration of the Python language.",
+  "chapters": [
+    {
+      "chapter_name": "Foundations of Python",
+      "about": "This chapter introduces the basic syntax and data types of Python, including strings, numbers, and booleans. Students will learn how to write and run their first Python programs.",
+      "duration": "30 minutes"
+    },
+    {
+      "chapter_name": "Control Structures and Functions",
+      "about": "Building on the foundations established in the previous chapter, this section covers control structures such as if/else statements and loops, as well as basic functions in Python. Students will learn how to use these concepts to create more complex and interactive programs.",
+      "duration": "30 minutes"
+    }
+  ],
+  "topic": "Python Basics",
+  "level": "Beginner",
+  "duration": "1 hour",
+  "number_of_chapters": 2
+}
+
+Testing Chapter Content Generation...
+[32minfo[39m: Starting AI generation for chapter: Introduction to Python {"service":"kalki-backend","timestamp":"2026-01-22T04:15:46.305Z"}
+[32minfo[39m: AI API call successful for chapter: Introduction to Python {"service":"kalki-backend","timestamp":"2026-01-22T04:15:47.738Z"}
+[32minfo[39m: AI response length: 2371 characters {"service":"kalki-backend","timestamp":"2026-01-22T04:15:47.739Z"}
+[32minfo[39m: Successfully parsed content for chapter: Introduction to Python, content length: 1838 {"service":"kalki-backend","timestamp":"2026-01-22T04:15:47.739Z"}
+SUCCESS: Generated chapter content length: 1838

@@ -4,9 +4,12 @@ const cors = require('cors');
 const helmet = require('helmet');
 const compression = require('compression');
 const morgan = require('morgan');
+const http = require('http');
 const logger = require('./utils/logger');
 const { errorHandler, notFound } = require('./middleware/errorHandler');
 const { apiLimiter } = require('./middleware/rateLimiter');
+const { initializeSocket } = require('./websocket/interviewSocket');
+const cronService = require('../services/cronService');
 
 // Import routes
 const authRoutes = require('./routes/auth.routes');
@@ -18,14 +21,57 @@ const coverLetterRoutes = require('./routes/coverLetterRoutes');
 const courseRoutes = require('./routes/courseRoutes');
 const profileRoutes = require('./routes/profileRoutes');
 const assessmentRoutes = require('./routes/assessmentRoutes');
+const skillRoutes = require('./routes/skillRoutes');
+const interviewRoutes = require('./routes/interview.routes');
+const presentationRoutes = require('./routes/presentation.routes');
+const codingPracticeRoutes = require('./routes/codingPractice');
+const aiLearningRoutes = require('./routes/aiLearning');
+const resumeReadinessRoutes = require('./routes/resumeReadinessRoutes');
+const competitionRoutes = require('./routes/competitionRoutes');
+const leaderboardRoutes = require('./routes/leaderboardRoutes');
 
 const app = express();
+const server = http.createServer(app);
 const PORT = process.env.PORT || 5000;
+
+// Initialize WebSocket server
+const io = initializeSocket(server);
+logger.info('✅ WebSocket server initialized');
+
+// Initialize cron jobs for automated tasks
+cronService.start();
+logger.info('✅ Cron jobs initialized');
 
 // Middleware
 app.use(helmet()); // Security headers
 app.use(cors({
-  origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+  origin: function (origin, callback) {
+    // Allow requests with no origin (like mobile apps, Postman, or server-to-server)
+    if (!origin) return callback(null, true);
+    
+    // In development, allow all localhost origins
+    if (process.env.NODE_ENV !== 'production') {
+      if (origin.startsWith('http://localhost:') || origin.startsWith('http://127.0.0.1:')) {
+        return callback(null, true);
+      }
+    }
+    
+    // Production whitelist
+    const whitelist = [
+      process.env.FRONTEND_URL || 'http://localhost:3000',
+      process.env.ADMIN_URL || 'http://localhost:3001',
+      'http://localhost:3000',
+      'http://localhost:3001',
+      'http://localhost:3002',
+      'http://localhost:3003'
+    ];
+    
+    if (whitelist.indexOf(origin) !== -1) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
   credentials: true
 }));
 app.use(compression()); // Compress responses
@@ -43,6 +89,9 @@ if (process.env.NODE_ENV !== 'production') {
   }));
 }
 
+// Public routes (before rate limiting)
+app.use('/api/leaderboard', leaderboardRoutes);
+
 // Rate limiting
 app.use('/api/', apiLimiter);
 
@@ -57,7 +106,11 @@ app.get('/health', (req, res) => {
 });
 
 // API routes
+app.use('/api/admin', require('./routes/adminRoutes'));
+app.use('/api/placement-officer', require('./routes/placementOfficerRoutes'));
 app.use('/api/auth', authRoutes);
+app.use('/api/competitions', competitionRoutes);
+app.use('/api/notifications', require('./routes/notificationRoutes')); // Notification routes
 app.use('/api/project-ideas', projectIdeaRoutes);
 app.use('/api/portfolio', portfolioRoutes);
 app.use('/api/quiz', quizRoutes);
@@ -66,6 +119,14 @@ app.use('/api/cover-letter', coverLetterRoutes);
 app.use('/api/courses', courseRoutes);
 app.use('/api/profile', profileRoutes);
 app.use('/api/assessment', assessmentRoutes);
+app.use('/api/skills', skillRoutes);
+app.use('/api', interviewRoutes); // AI Mock Interview routes
+app.use('/api', presentationRoutes); // AI Presentation Builder routes
+app.use('/api/coding-practice', codingPracticeRoutes); // Coding Practice routes
+app.use('/api/ai-learning', aiLearningRoutes); // AI Learning Center routes
+app.use('/api/resume-readiness', resumeReadinessRoutes);
+app.use('/api/job-readiness', require('./routes/jobReadinessRoutes'));
+app.use('/api/daily-tasks', require('./routes/dailyTaskRoutes'));
 
 // 404 handler
 app.use(notFound);
@@ -73,11 +134,12 @@ app.use(notFound);
 // Error handler (must be last)
 app.use(errorHandler);
 
-// Start server
-app.listen(PORT, () => {
+// Start server (using http server for WebSocket)
+server.listen(PORT, () => {
   logger.info(`🚀 Server is running on port ${PORT}`);
   logger.info(`📝 Environment: ${process.env.NODE_ENV || 'development'}`);
   logger.info(`🌐 CORS enabled for: ${process.env.FRONTEND_URL || 'http://localhost:3000'}`);
+  logger.info(`🎤 AI Mock Interview WebSocket ready`);
 });
 
 // Handle unhandled promise rejections

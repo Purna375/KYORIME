@@ -1,0 +1,52 @@
+@startuml KALKI_System_Architecture_Block_Diagram
+skinparam defaultFontColor #000000
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 10
+
+title KALKI Career Readiness Platform\nBlock Diagram
+
+' Main Components
+rectangle "Frontend\n(Next.js)" as Frontend #87CEEB
+rectangle "Backend\n(Node.js)" as Backend #FFD700
+rectangle "Database\n(Supabase)" as Database #90EE90
+rectangle "AI Services" as AI #FF69B4
+rectangle "Storage\n(Cloudinary)" as Storage #87CEEB
+rectangle "Real-time\n(Convex)" as Realtime #98FB98
+
+' User Actors
+actor "Student" as Student #E8F4F8
+actor "TPO" as TPO #90EE90
+
+' Connections
+Student --> Frontend : Access Platform
+TPO --> Frontend : Manage Students
+
+Frontend --> Backend : API Calls
+Backend --> Database : CRUD Operations
+Backend --> AI : AI Requests
+Backend --> Storage : File Upload/Download
+Backend --> Realtime : Live Updates
+
+' Module Boxes
+note right of Frontend
+  **Modules:**
+  • Dashboard
+  • Assessment
+  • Learning
+  • Career Tools
+  • Coding Practice
+end note
+
+note right of Backend
+  **APIs:**
+  • Auth
+  • Assessment
+  • Courses
+  • Tools
+  • Interviews
+end note
+
+@enduml

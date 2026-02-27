@@ -8,13 +8,15 @@ const {
   completeOnboarding,
   getJobRoles,
   getUserRoles,
-  selectJobRole
+  selectJobRole,
+  deleteUserAccount
 } = require('../controllers/profileController');
 
 // Profile routes
 router.get('/profile', authenticate, getUserProfile);
 router.post('/profile', authenticate, upsertUserProfile);
 router.put('/profile', authenticate, upsertUserProfile);
+router.delete('/delete-account', authenticate, deleteUserAccount);
 
 // Onboarding routes
 router.get('/onboarding/status', authenticate, checkOnboardingStatus);

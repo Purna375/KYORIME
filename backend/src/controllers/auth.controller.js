@@ -2,6 +2,7 @@ const { supabase, supabaseAdmin } = require('../config');
 const jwt = require('jsonwebtoken');
 const { success, error } = require('../utils/response');
 const logger = require('../utils/logger');
+const { sendEmail } = require('../../services/emailService');
 
 // Generate JWT tokens
 const generateTokens = (userId) => {
@@ -61,6 +62,11 @@ const register = async (req, res) => {
 
     // Generate JWT tokens
     const tokens = generateTokens(authData.user.id);
+
+    // Send welcome email (async, don't wait for it)
+    sendEmail(email, 'welcome', userData).catch(err => {
+      logger.error('Failed to send welcome email:', err);
+    });
 
     return success(res, {
       user: userData,

@@ -33,3 +33,61 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Custom scrollbar for learning interface */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: #171717;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #404040;
+  border-radius: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #525252;
+}
+
+/* Markdown content styling */
+.markdown-content {
+  line-height: 1.8;
+}
+
+.markdown-content strong {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.markdown-content em {
+  color: #d4d4d4;
+  font-style: italic;
+}
+
+.markdown-content hr {
+  border-color: #404040;
+  margin: 2rem 0;
+}
+
+/* Code syntax highlighting adjustments */
+.markdown-content pre code.hljs {
+  background: transparent;
+  padding: 0;
+}
+
+.markdown-content :not(pre) > code {
+  background-color: #262626;
+  color: #22d3ee;
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.25rem;
+  font-size: 0.875em;
+}
+
+@keyframes text-shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+.animate-text-shimmer {
+  animation: text-shimmer 4s linear infinite;
+}

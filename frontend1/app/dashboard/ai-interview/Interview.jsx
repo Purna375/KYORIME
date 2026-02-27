@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { FaRobot } from "react-icons/fa";
-import { motion, useMotionValue, useTransform } from "framer-motion";
+import { motion, useMotionValue, useTransform, AnimatePresence } from "framer-motion";
 import {
   IconArrowRight,
   IconLoader2,
@@ -14,64 +15,120 @@ import {
   IconClock,
   IconCalendar,
   IconFilePlus,
+  IconRobot,
 } from "@tabler/icons-react";
-import { SiRoboflow } from "react-icons/si";
+
+import { useAuth } from "@/contexts/AuthContext";
+import InterviewStartDialog from "./_components/InterviewStartDialog";
+import InterviewInterface from "./_components/InterviewInterfaceWithSocket";
+import InterviewResults from "./_components/InterviewResults";
+import AlertDialog from "@/components/ui/AlertDialog";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
 function MockInterviewPage() {
+  const { backendToken } = useAuth();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
   // State management
-  // const [loading, setLoading] = useState(true); // Remove artificial loading
   const [hoveredInterview, setHoveredInterview] = useState(null);
   const [mounted, setMounted] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  // Interview flow states
+  const [showStartDialog, setShowStartDialog] = useState(false);
+  const [interviewActive, setInterviewActive] = useState(false);
+  const [interviewData, setInterviewData] = useState(null);
+  const [showResults, setShowResults] = useState(false);
+  const [results, setResults] = useState(null);
+  const [alertConfig, setAlertConfig] = useState({ isOpen: false });
 
   // Animation values
   const pulseValue = useMotionValue(0);
   const pulseOpacity = useTransform(pulseValue, [0, 1], [0.4, 0.8]);
   const pulseScale = useTransform(pulseValue, [0, 0.5, 1], [1, 1.05, 1]);
 
-  // Mock data for previous interviews
-  const [previousInterviews, setPreviousInterviews] = useState([
-    {
-      id: 1,
-      title: "Software Engineer - FAANG Company",
-      date: "May 2, 2025",
-      time: "14:30",
-      duration: "28 min",
-      score: 85,
-    },
-    {
-      id: 2,
-      title: "Data Scientist - Healthcare Startup",
-      date: "April 28, 2025",
-      time: "10:15",
-      duration: "34 min",
-      score: 92,
-    },
-    {
-      id: 3,
-      title: "Product Manager - Fintech",
-      date: "April 24, 2025",
-      time: "16:45",
-      duration: "42 min",
-      score: 78,
-    },
-    {
-      id: 4,
-      title: "Frontend Developer - E-commerce",
-      date: "April 18, 2025",
-      time: "09:00",
-      duration: "31 min",
-      score: 88,
-    },
-  ]);
+  // Real data for previous interviews
+  const [previousInterviews, setPreviousInterviews] = useState([]);
 
   useEffect(() => {
     setMounted(true);
-    // Remove artificial loading delay
-    // const timer = setTimeout(() => {
-    //   setLoading(false);
-    // }, 1500);
-    // return () => clearTimeout(timer);
-  }, []);
+
+    // Fetch previous interviews from backend
+    const fetchInterviews = async () => {
+      if (!backendToken) {
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const response = await fetch(`${API_URL}/interviews`, {
+          headers: {
+            'Authorization': `Bearer ${backendToken}`
+          }
+        });
+
+        if (response.ok) {
+          const { data } = await response.json();
+          setPreviousInterviews(data || []);
+        }
+      } catch (error) {
+        console.error('Error fetching interviews:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchInterviews();
+  }, [backendToken]);
+
+  // Check URL for interview ID and load state
+  useEffect(() => {
+    if (!backendToken) return;
+
+    const interviewId = searchParams.get('id');
+    const view = searchParams.get('view');
+
+    if (interviewId && view === 'results') {
+      // Load results for this interview
+      loadInterviewResults(interviewId);
+    } else if (interviewId && view === 'active') {
+      // Resume active interview
+      const role = searchParams.get('role');
+      const company = searchParams.get('company');
+      const experience = searchParams.get('experience');
+
+      if (role) {
+        setInterviewData({
+          id: interviewId,
+          role,
+          company: company || 'Not specified',
+          experience: experience || '0'
+        });
+        setInterviewActive(true);
+      }
+    }
+  }, [searchParams, backendToken]);
+
+  // Load interview results from backend
+  const loadInterviewResults = async (interviewId) => {
+    try {
+      const response = await fetch(`${API_URL}/interviews/${interviewId}`, {
+        headers: {
+          'Authorization': `Bearer ${backendToken}`
+        }
+      });
+
+      if (response.ok) {
+        const { data } = await response.json();
+        setResults(data);
+        setShowResults(true);
+      }
+    } catch (error) {
+      console.error('Error loading interview results:', error);
+    }
+  };
 
   useEffect(() => {
     const pulseAnimation = () => {
@@ -87,6 +144,103 @@ function MockInterviewPage() {
 
     return () => clearInterval(pulseInterval);
   }, []);
+
+  // Handle starting interview from dialog
+  const handleStartInterview = async (formData) => {
+    try {
+      // Step 1: Upload resume
+      const resumeFormData = new FormData();
+      resumeFormData.append('resume', formData.resume);
+
+      const uploadResponse = await fetch(`${API_URL}/interviews/resumes/upload`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${backendToken}`
+        },
+        body: resumeFormData
+      });
+
+      if (!uploadResponse.ok) {
+        const error = await uploadResponse.json();
+        throw new Error(error.message || 'Failed to upload resume');
+      }
+
+      const { data: { resumeId } } = await uploadResponse.json();
+
+      // Step 2: Create interview
+      const createResponse = await fetch(`${API_URL}/interviews`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${backendToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          resumeId,
+          role: formData.role,
+          company: formData.company || 'Not specified',
+          experienceLevel: parseInt(formData.experience) || 0
+        })
+      });
+
+      if (!createResponse.ok) {
+        const error = await createResponse.json();
+        throw new Error(error.message || 'Failed to create interview');
+      }
+
+      const { data: interview } = await createResponse.json();
+
+      // Step 3: Start the interview
+      setInterviewData({
+        id: interview.interviewId,
+        role: formData.role,
+        company: formData.company,
+        experience: formData.experience
+      });
+
+      // Update URL with interview ID
+      router.push(`/dashboard/ai-interview?id=${interview.interviewId}&view=active&role=${encodeURIComponent(formData.role)}&company=${encodeURIComponent(formData.company || 'Not specified')}&experience=${formData.experience || 0}`);
+
+      setShowStartDialog(false);
+      setInterviewActive(true);
+    } catch (error) {
+      console.error('Error starting interview:', error);
+      setAlertConfig({
+        isOpen: true,
+        title: "Error",
+        message: `Failed to start interview: ${error.message}`,
+        type: "error"
+      });
+    }
+  };
+
+  // Handle interview completion
+  const handleInterviewComplete = (interviewResults) => {
+    setResults(interviewResults);
+    setInterviewActive(false);
+    setShowResults(true);
+
+    // Update URL to results view
+    if (interviewResults.interviewId) {
+      router.push(`/dashboard/ai-interview?id=${interviewResults.interviewId}&view=results`);
+    }
+  };
+
+  // Handle retry interview
+  const handleRetryInterview = () => {
+    setShowResults(false);
+    setResults(null);
+    setInterviewData(null);
+    router.push('/dashboard/ai-interview');
+    setShowStartDialog(true);
+  };
+
+  // Handle close results
+  const handleCloseResults = () => {
+    setShowResults(false);
+    setResults(null);
+    setInterviewData(null);
+    router.push('/dashboard/ai-interview');
+  };
 
   // Animation variants
   const containerVariants = {
@@ -194,19 +348,100 @@ function MockInterviewPage() {
 
   // Handle deleting an interview
   const handleDelete = (id) => {
-    setPreviousInterviews((prev) =>
-      prev.filter((interview) => interview.id !== id)
-    );
+    setAlertConfig({
+      isOpen: true,
+      title: "Delete Interview",
+      message: "Are you sure you want to delete this interview?",
+      type: "warning",
+      confirmText: "Delete",
+      onConfirm: async () => {
+        try {
+          const response = await fetch(`${API_URL}/interviews/${id}`, {
+            method: 'DELETE',
+            headers: {
+              'Authorization': `Bearer ${backendToken}`
+            }
+          });
+
+          if (response.ok) {
+            setPreviousInterviews((prev) =>
+              prev.filter((interview) => interview.id !== id)
+            );
+          }
+        } catch (error) {
+          console.error('Error deleting interview:', error);
+          setAlertConfig({
+            isOpen: true,
+            title: "Error",
+            message: "Failed to delete interview",
+            type: "error"
+          });
+        }
+      }
+    });
   };
 
-  // Remove loading state - no longer needed
-  // if (loading) {
-  //   return (
-  //     <div className="flex flex-col items-center justify-center h-screen w-full bg-neutral-900">
-  //       ...loading content removed...
-  //     </div>
-  //   );
-  // }
+  // Handle viewing an interview
+  const handleViewInterview = async (id) => {
+    router.push(`/dashboard/ai-interview?id=${id}&view=results`);
+  };
+
+  // Handle retaking an interview
+  const handleRetake = (interviewId) => {
+    setAlertConfig({
+      isOpen: true,
+      title: "Retake Interview",
+      message: "Are you sure you want to retake this interview? This will create a new interview session.",
+      type: "info",
+      confirmText: "Start Retake",
+      onConfirm: async () => {
+        try {
+          // Get the original interview details
+          const response = await fetch(`${API_URL}/interviews/${interviewId}`, {
+            headers: {
+              'Authorization': `Bearer ${backendToken}`
+            }
+          });
+
+          if (response.ok) {
+            const { data: interview } = await response.json();
+            // Open the start dialog with pre-filled data (will need to upload resume again)
+            setShowStartDialog(true);
+          }
+        } catch (error) {
+          console.error('Error preparing retake:', error);
+          setAlertConfig({
+            isOpen: true,
+            title: "Error",
+            message: "Failed to prepare interview retake. Please start a new interview instead.",
+            type: "error"
+          });
+        }
+      }
+    });
+  };
+
+  // If interview is active, show interview interface
+  if (interviewActive && interviewData) {
+    return (
+      <InterviewInterface
+        interviewData={interviewData}
+        onComplete={handleInterviewComplete}
+        onClose={() => setInterviewActive(false)}
+      />
+    );
+  }
+
+  // If showing results
+  if (showResults && results) {
+    return (
+      <InterviewResults
+        results={results}
+        onClose={handleCloseResults}
+        onRetry={handleRetryInterview}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-neutral-900 to-neutral-950 pb-16">
@@ -260,7 +495,7 @@ function MockInterviewPage() {
                   ease: "easeInOut",
                 }}
               >
-                <FaRobot className="text-4xl text-white" />
+                <IconRobot size={48} className="text-white" />
               </motion.div>
               <div>
                 <motion.div className="flex items-baseline">
@@ -455,6 +690,7 @@ function MockInterviewPage() {
             whileHover="hover"
             whileTap="tap"
             animate="lightUp"
+            onClick={() => setShowStartDialog(true)}
           >
             <IconPlus size={18} />
             Start New Interview
@@ -469,107 +705,160 @@ function MockInterviewPage() {
         </motion.div>
 
         {/* Previous Interviews Grid */}
-        <motion.div
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-        >
-          {previousInterviews.map((interview) => (
+        {loading ? (
+          <div className="flex flex-col justify-center items-center py-12">
             <motion.div
-              key={interview.id}
-              className="bg-gradient-to-br from-neutral-800/80 to-neutral-900/80 backdrop-blur-sm rounded-xl border border-neutral-700 overflow-hidden shadow-lg relative"
-              variants={itemVariants}
-              initial="hidden"
-              animate="visible"
-              whileHover="hover"
-              onMouseEnter={() => setHoveredInterview(interview.id)}
-              onMouseLeave={() => setHoveredInterview(null)}
+              initial={{ scale: 0.8, opacity: 0.5 }}
+              animate={{ scale: [0.8, 1.1, 0.8], opacity: [0.5, 1, 0.5] }}
+              transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
             >
-              <div className="p-5">
-                <div className="flex justify-between items-start mb-4">
-                  <h3 className="font-semibold text-white text-lg">
-                    {interview.title}
-                  </h3>
-                  <div className="bg-cyan-500/20 text-cyan-300 px-2 py-1 rounded text-xs font-medium">
-                    {interview.score}%
-                  </div>
-                </div>
-
-                <div className="flex justify-between text-gray-400 text-sm mb-3">
-                  <div className="flex items-center">
-                    <IconCalendar size={16} className="mr-1" />
-                    {interview.date}
-                  </div>
-                  <div className="flex items-center">
-                    <IconClock size={16} className="mr-1" />
-                    {interview.time}
-                  </div>
-                </div>
-
-                <div className="flex items-center text-gray-400 text-sm">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="h-4 w-4 mr-1"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                    />
-                  </svg>
-                  Duration: {interview.duration}
-                </div>
-              </div>
-
-              {/* Action buttons that appear on hover */}
-              <motion.div
-                className="absolute inset-0 bg-gradient-to-t from-neutral-900 to-transparent flex items-end justify-center p-4"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: hoveredInterview === interview.id ? 1 : 0 }}
-                transition={{ duration: 0.2 }}
-              >
-                <div className="flex gap-2">
-                  <motion.button
-                    className="flex items-center justify-center bg-blue-600 hover:bg-blue-700 text-white p-2 rounded-lg"
-                    whileHover={{ scale: 1.1 }}
-                    whileTap={{ scale: 0.9 }}
-                  >
-                    <IconRefresh size={16} />
-                    <span className="ml-1 text-sm">Retake</span>
-                  </motion.button>
-
-                  <motion.button
-                    className="flex items-center justify-center bg-cyan-600 hover:bg-cyan-700 text-white p-2 rounded-lg"
-                    whileHover={{ scale: 1.1 }}
-                    whileTap={{ scale: 0.9 }}
-                  >
-                    <IconEye size={16} />
-                    <span className="ml-1 text-sm">View</span>
-                  </motion.button>
-
-                  <motion.button
-                    className="flex items-center justify-center bg-red-600 hover:bg-red-700 text-white p-2 rounded-lg"
-                    whileHover={{ scale: 1.1 }}
-                    whileTap={{ scale: 0.9 }}
-                    onClick={() => handleDelete(interview.id)}
-                  >
-                    <IconTrash size={16} />
-                    <span className="ml-1 text-sm">Delete</span>
-                  </motion.button>
-                </div>
-              </motion.div>
+              <img src="/logo.png" alt="Loading..." className="w-12 h-12 object-contain" />
             </motion.div>
-          ))}
+          </div>
+        ) : previousInterviews.length === 0 ? (
+          <motion.div
+            variants={fadeIn}
+            initial="hidden"
+            animate="visible"
+            className="text-center py-12 bg-neutral-900/50 rounded-xl border border-neutral-700"
+          >
+            <IconFilePlus className="mx-auto text-neutral-600 mb-4" size={64} />
+            <h3 className="text-xl font-semibold text-white mb-2">
+              No Previous Interviews
+            </h3>
+            <p className="text-neutral-400 mb-6">
+              Start your first AI mock interview to get started
+            </p>
+            <motion.button
+              className="bg-gradient-to-r from-cyan-500 to-blue-600 text-white px-6 py-3 rounded-lg font-medium shadow-lg"
+              variants={buttonVariants}
+              whileHover="hover"
+              whileTap="tap"
+              onClick={() => setShowStartDialog(true)}
+            >
+              Start Your First Interview
+            </motion.button>
+          </motion.div>
+        ) : (
+          <motion.div
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+          >
+            {previousInterviews.map((interview) => (
+              <motion.div
+                key={interview.id}
+                className="bg-gradient-to-br from-neutral-800/80 to-neutral-900/80 backdrop-blur-sm rounded-xl border border-neutral-700 overflow-hidden shadow-lg relative"
+                variants={itemVariants}
+                initial="hidden"
+                animate="visible"
+                whileHover="hover"
+                onMouseEnter={() => setHoveredInterview(interview.id)}
+                onMouseLeave={() => setHoveredInterview(null)}
+              >
+                <div className="p-5">
+                  <div className="flex justify-between items-start mb-4">
+                    <h3 className="font-semibold text-white text-lg">
+                      {interview.title}
+                    </h3>
+                    <div className="bg-cyan-500/20 text-cyan-300 px-2 py-1 rounded text-xs font-medium">
+                      {interview.score}%
+                    </div>
+                  </div>
 
-          {/* Create new interview card */}
-          
-        </motion.div>
+                  <div className="flex justify-between text-gray-400 text-sm mb-3">
+                    <div className="flex items-center">
+                      <IconCalendar size={16} className="mr-1" />
+                      {interview.date}
+                    </div>
+                    <div className="flex items-center">
+                      <IconClock size={16} className="mr-1" />
+                      {interview.time}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center text-gray-400 text-sm">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-4 w-4 mr-1"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
+                    </svg>
+                    Duration: {interview.duration}
+                  </div>
+                </div>
+
+                {/* Action buttons that appear on hover */}
+                <motion.div
+                  className="absolute inset-0 bg-gradient-to-t from-neutral-900 to-transparent flex items-end justify-center p-4"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: hoveredInterview === interview.id ? 1 : 0 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <div className="flex gap-2">
+                    <motion.button
+                      className="flex items-center justify-center bg-blue-600 hover:bg-blue-700 text-white p-2 rounded-lg"
+                      whileHover={{ scale: 1.1 }}
+                      whileTap={{ scale: 0.9 }}
+                      onClick={() => handleRetake(interview.id)}
+                    >
+                      <IconRefresh size={16} />
+                      <span className="ml-1 text-sm">Retake</span>
+                    </motion.button>
+
+                    <motion.button
+                      className="flex items-center justify-center bg-cyan-600 hover:bg-cyan-700 text-white p-2 rounded-lg"
+                      whileHover={{ scale: 1.1 }}
+                      whileTap={{ scale: 0.9 }}
+                      onClick={() => handleViewInterview(interview.id)}
+                    >
+                      <IconEye size={16} />
+                      <span className="ml-1 text-sm">View</span>
+                    </motion.button>
+
+                    <motion.button
+                      className="flex items-center justify-center bg-red-600 hover:bg-red-700 text-white p-2 rounded-lg"
+                      whileHover={{ scale: 1.1 }}
+                      whileTap={{ scale: 0.9 }}
+                      onClick={() => handleDelete(interview.id)}
+                    >
+                      <IconTrash size={16} />
+                      <span className="ml-1 text-sm">Delete</span>
+                    </motion.button>
+                  </div>
+                </motion.div>
+              </motion.div>
+            ))}
+
+            {/* Create new interview card */}
+
+          </motion.div>
+        )}
       </div>
+
+      {/* Interview Start Dialog */}
+      <AnimatePresence>
+        {showStartDialog && (
+          <InterviewStartDialog
+            onClose={() => setShowStartDialog(false)}
+            onStartInterview={handleStartInterview}
+          />
+        )}
+      </AnimatePresence>
+
+      <AlertDialog
+        {...alertConfig}
+        onClose={() => setAlertConfig(prev => ({ ...prev, isOpen: false }))}
+      />
     </div>
   );
 }

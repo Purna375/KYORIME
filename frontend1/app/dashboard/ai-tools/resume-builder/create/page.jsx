@@ -18,6 +18,7 @@ import {
 } from "@tabler/icons-react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
+import { toast } from 'react-toastify';
 
 const ResumeInputForm = () => {
   const router = useRouter();
@@ -151,11 +152,11 @@ const ResumeInputForm = () => {
         // Redirect to preview page
         router.push(`/dashboard/ai-tools/resume-builder/preview/${data.resume.id}`);
       } else {
-        alert("Failed to generate resume. Please try again.");
+        toast.error("Failed to generate resume. Please try again.");
       }
     } catch (error) {
       console.error("Error generating resume:", error);
-      alert("Failed to generate resume. Please try again.");
+      toast.error("Failed to generate resume. Please try again.");
     } finally {
       setIsGenerating(false);
     }

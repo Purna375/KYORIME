@@ -108,7 +108,18 @@ const delay = (ms = 500) => new Promise(resolve => setTimeout(resolve, ms));
 
 // Hook to get mock API instance
 export const useApi = () => {
-  const { userId, getToken } = useAuth();
+  const { user, backendToken } = useAuth();
+  const userId = user?.id;
+
+  const getToken = () => backendToken || (typeof window !== 'undefined' ? localStorage.getItem('backend_token') : null);
+
+  const getHeaders = () => {
+    const token = getToken();
+    return {
+      'Content-Type': 'application/json',
+      ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+    };
+  };
 
   // Mock user data
   const mockUser = {
@@ -354,7 +365,41 @@ export const useApi = () => {
     },
   };
 
-  return { authApi, resumeApi, coverLetterApi, aiApi, quizApi, realQuizApi };
+  // Competition API
+  const competitionApi = {
+    getCompetitions: async () => {
+      try {
+        const response = await fetch('http://localhost:5000/api/competitions');
+        if (!response.ok) throw new Error('Failed to fetch competitions');
+        return response.json();
+      } catch (error) {
+        console.error('Error fetching competitions:', error);
+        return { success: false, data: [] };
+      }
+    },
+    getCompetitionById: async (id) => {
+      const response = await fetch(`http://localhost:5000/api/competitions/${id}`);
+      if (!response.ok) throw new Error('Failed to fetch competition');
+      return response.json();
+    },
+    submitCompetition: async (id, answers, timeTaken) => {
+      console.log(`[API] Submitting competition ${id}`, { answers, timeTaken });
+      const url = `http://localhost:5000/api/competitions/${id}/submit`;
+      const headers = getHeaders();
+      console.log(`[API] URL: ${url}`);
+      console.log(`[API] Headers:`, headers);
+
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: headers,
+        body: JSON.stringify({ answers, timeTaken }),
+      });
+      if (!response.ok) throw new Error('Failed to submit competition');
+      return response.json();
+    }
+  };
+
+  return { authApi, resumeApi, coverLetterApi, aiApi, quizApi, realQuizApi, competitionApi };
 };
 
 export default useApi;

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { SiRoboflow } from "react-icons/si";
+
 import { motion, AnimatePresence } from "framer-motion";
 import {
   IconBrandLinkedin,
@@ -236,7 +236,7 @@ Provide a comprehensive analysis in the following JSON format:
               animate={{ rotate: [0, 5, -5, 5, 0] }}
               transition={{ duration: 5, repeat: Infinity }}
             >
-              <IconBrandLinkedin className="text-4xl text-white" />
+              <img src="/logo.png" alt="Kyorime Logo" className="w-12 h-12 object-contain" />
             </motion.div>
             <div>
               <h1 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-white to-blue-300 bg-clip-text text-transparent">
@@ -258,11 +258,10 @@ Provide a comprehensive analysis in the following JSON format:
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={() => setActiveTab("input")}
-            className={`flex items-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all ${
-              activeTab === "input"
-                ? "bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-lg shadow-blue-500/30"
-                : "bg-neutral-800/50 text-gray-400 hover:bg-neutral-800"
-            }`}
+            className={`flex items-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all ${activeTab === "input"
+              ? "bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-lg shadow-blue-500/30"
+              : "bg-neutral-800/50 text-gray-400 hover:bg-neutral-800"
+              }`}
           >
             <IconEdit size={20} />
             Profile Input
@@ -272,13 +271,12 @@ Provide a comprehensive analysis in the following JSON format:
             whileTap={{ scale: 0.95 }}
             onClick={() => results && setActiveTab("results")}
             disabled={!results}
-            className={`flex items-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all ${
-              activeTab === "results"
-                ? "bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-lg shadow-blue-500/30"
-                : results
+            className={`flex items-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all ${activeTab === "results"
+              ? "bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-lg shadow-blue-500/30"
+              : results
                 ? "bg-neutral-800/50 text-gray-400 hover:bg-neutral-800"
                 : "bg-neutral-800/30 text-gray-600 cursor-not-allowed"
-            }`}
+              }`}
           >
             <IconSparkles size={20} />
             Optimization Results
@@ -441,12 +439,16 @@ Provide a comprehensive analysis in the following JSON format:
             >
               {isAnalyzing ? (
                 <>
-                  <motion.div
-                    animate={{ rotate: 360 }}
-                    transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                  >
-                    <SiRoboflow size={24} />
-                  </motion.div>
+                  <motion.img
+                    src="/logo.png"
+                    alt="Loading..."
+                    className="w-6 h-6 object-contain"
+                    animate={{
+                      scale: [1, 1.2, 1],
+                      opacity: [0.7, 1, 0.7]
+                    }}
+                    transition={{ duration: 1, repeat: Infinity }}
+                  />
                   Analyzing Profile...
                 </>
               ) : (

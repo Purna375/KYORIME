@@ -1,20 +1,20 @@
 "use client";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { 
-  FaMapMarkerAlt, 
-  FaPhoneAlt, 
+import {
+  FaMapMarkerAlt,
+  FaPhoneAlt,
   FaEnvelope,
-  FaFacebookF, 
-  FaInstagram, 
-  FaLinkedinIn, 
-  FaTwitter 
+  FaFacebookF,
+  FaInstagram,
+  FaLinkedinIn,
+  FaTwitter
 } from "react-icons/fa";
 
 const fadeIn = {
   hidden: { opacity: 0, y: 20 },
-  visible: { 
-    opacity: 1, 
+  visible: {
+    opacity: 1,
     y: 0,
     transition: { duration: 0.6 }
   }
@@ -32,8 +32,8 @@ const staggerContainer = {
 
 const slideIn = {
   hidden: { opacity: 0, x: -20 },
-  visible: { 
-    opacity: 1, 
+  visible: {
+    opacity: 1,
     x: 0,
     transition: { duration: 0.5 }
   }
@@ -46,19 +46,19 @@ export default function ContactSection() {
     subject: "",
     message: ""
   });
-  
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  
+
   const handleChange = (e) => {
     const { id, value } = e.target;
     setFormData(prev => ({ ...prev, [id]: value }));
   };
-  
+
   const handleSubmit = (e) => {
     e.preventDefault();
     setIsSubmitting(true);
-    
+
     // Simulate form submission
     setTimeout(() => {
       setIsSubmitting(false);
@@ -76,9 +76,9 @@ export default function ContactSection() {
       {/* Decorative Elements */}
       <div className="absolute top-20 right-10 w-96 h-96 bg-blue-500 rounded-full filter blur-3xl opacity-5 -z-10"></div>
       <div className="absolute bottom-20 left-10 w-64 h-64 bg-purple-500 rounded-full filter blur-3xl opacity-5 -z-10"></div>
-      
+
       <div className="max-w-6xl mx-auto">
-        <motion.div 
+        <motion.div
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true }}
@@ -106,15 +106,15 @@ export default function ContactSection() {
             viewport={{ once: true }}
             variants={staggerContainer}
           >
-            <motion.h3 
+            <motion.h3
               variants={fadeIn}
               className="text-2xl font-semibold mb-8 text-white"
             >
               Contact Information
             </motion.h3>
-            
+
             <div className="space-y-8">
-              <motion.div 
+              <motion.div
                 variants={slideIn}
                 className="flex items-start group"
               >
@@ -130,7 +130,7 @@ export default function ContactSection() {
                 </div>
               </motion.div>
 
-              <motion.div 
+              <motion.div
                 variants={slideIn}
                 className="flex items-start group"
               >
@@ -143,7 +143,7 @@ export default function ContactSection() {
                 </div>
               </motion.div>
 
-              <motion.div 
+              <motion.div
                 variants={slideIn}
                 className="flex items-start group"
               >
@@ -152,12 +152,12 @@ export default function ContactSection() {
                 </div>
                 <div>
                   <h4 className="text-lg font-medium text-white mb-2">Email</h4>
-                  <p className="text-gray-400">info@kalki.ai</p>
+                  <p className="text-gray-400">info@kyorime.ai</p>
                 </div>
               </motion.div>
             </div>
 
-            <motion.div 
+            <motion.div
               variants={fadeIn}
               className="mt-12"
             >
@@ -208,9 +208,9 @@ export default function ContactSection() {
             <h3 className="text-2xl font-semibold mb-8 text-white">
               Send Us a Message
             </h3>
-            
+
             {submitted ? (
-              <motion.div 
+              <motion.div
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
                 className="bg-gray-800/30 backdrop-blur-sm border border-green-500/30 rounded-lg p-8 text-center"
@@ -254,6 +254,7 @@ export default function ContactSection() {
                       id="email"
                       value={formData.email}
                       onChange={handleChange}
+                      suppressHydrationWarning
                       className="bg-gray-800/50 border border-gray-700 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3"
                       placeholder="name@example.com"
                     />
@@ -310,7 +311,7 @@ export default function ContactSection() {
                 </button>
               </div>
             )}
-            
+
             {/* Animated background elements */}
             <div className="absolute -bottom-4 -right-4 w-32 h-32 bg-blue-500 rounded-full filter blur-3xl opacity-5 animate-pulse"></div>
             <div className="absolute -top-4 -left-4 w-24 h-24 bg-purple-500 rounded-full filter blur-3xl opacity-5 animate-pulse" style={{ animationDelay: "1s" }}></div>

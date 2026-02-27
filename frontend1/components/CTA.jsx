@@ -1,40 +1,41 @@
 "use client";
 import { motion } from "framer-motion";
 import { FaLocationArrow, FaPlayCircle } from "react-icons/fa";
+import Link from "next/link";
 
 export function CTASection() {
   const bgVariants = {
     initial: { opacity: 0 },
-    animate: { 
+    animate: {
       opacity: 1,
-      transition: { 
+      transition: {
         duration: 3,
         repeat: Infinity,
         repeatType: "reverse"
       }
     }
   };
-  
+
   return (
-    <section id="cta" className="py-24 px-4 md:px-8 lg:px-16 bg-transparent relative overflow-hidden">
+    <section id="cta" className="py-24 px-4 md:px-8 lg:px-16 bg-slate-950 relative overflow-hidden">
       {/* Animated Background Effects */}
-      <motion.div 
+      <motion.div
         variants={bgVariants}
         initial="initial"
         animate="animate"
         className="absolute top-0 left-1/4 w-96 h-96 bg-blue-500 rounded-full filter blur-3xl opacity-5 -z-10"
       ></motion.div>
-      <motion.div 
+      <motion.div
         variants={bgVariants}
         initial="initial"
         animate="animate"
         transition={{ delay: 1.5 }}
         className="absolute bottom-0 right-1/4 w-96 h-96 bg-purple-500 rounded-full filter blur-3xl opacity-5 -z-10"
       ></motion.div>
-      
+
       {/* Radial gradient background */}
       <div className="absolute inset-0 bg-radial-gradient from-gray-900/0 to-gray-900/80 -z-10"></div>
-      
+
       {/* Content Container */}
       <div className="max-w-4xl mx-auto relative z-10">
         <div className="bg-gray-900 bg-opacity-20 backdrop-blur-md p-8 md:p-12 lg:p-16 rounded-2xl border border-gray-800 shadow-2xl">
@@ -51,7 +52,7 @@ export function CTASection() {
                 <FaPlayCircle className="w-16 h-16 text-white opacity-80" />
               </div>
             </motion.div>
-            
+
             <motion.h2
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -65,7 +66,7 @@ export function CTASection() {
               </span>
               ?
             </motion.h2>
-            
+
             <motion.p
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -74,9 +75,9 @@ export function CTASection() {
               className="text-gray-200 mb-8 max-w-2xl mx-auto"
             >
               Join thousands of learners who have already discovered the power of
-              AI-driven personalized education. Start your KALKI experience today.
+              AI-driven personalized education. Start your Kyorime (きょりめ) experience today.
             </motion.p>
-            
+
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -84,19 +85,23 @@ export function CTASection() {
               viewport={{ once: true }}
               className="flex flex-col sm:flex-row gap-4 justify-center"
             >
-              <button className="group relative inline-flex h-12 overflow-hidden rounded-full p-[1px] focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-slate-950">
-                <span className="absolute inset-[-1000%] animate-[spin_2s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#3b82f6_0%,#8b5cf6_50%,#3b82f6_100%)]" />
-                <span className="inline-flex h-full w-full cursor-pointer items-center justify-center rounded-full bg-slate-950 px-6 py-1.5 text-sm font-semibold text-white backdrop-blur-2xl gap-2 transition-all duration-300 group-hover:bg-slate-900">
-                  <FaLocationArrow className="text-blue-400 group-hover:scale-110 transition-transform duration-300" />
-                  Start Your Free Trial
-                </span>
-              </button>
-              
-              <button className="inline-flex h-12 items-center justify-center rounded-full border border-white/20 bg-white/10 px-6 py-1.5 text-sm font-semibold text-white backdrop-blur-sm transition-all duration-300 hover:bg-white/20 hover:scale-105">
-                Schedule Demo
-              </button>
+              <Link href="/dashboard">
+                <button className="group relative inline-flex h-12 overflow-hidden rounded-full p-[1px] focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-slate-950 cursor-pointer">
+                  <span className="absolute inset-[-1000%] animate-[spin_2s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#3b82f6_0%,#8b5cf6_50%,#3b82f6_100%)]" />
+                  <span className="inline-flex h-full w-full cursor-pointer items-center justify-center rounded-full bg-slate-950 px-6 py-1.5 text-sm font-semibold text-white backdrop-blur-2xl gap-2 transition-all duration-300 group-hover:bg-slate-900">
+                    <FaLocationArrow className="text-blue-400 group-hover:scale-110 transition-transform duration-300" />
+                    Start Your Free Trial
+                  </span>
+                </button>
+              </Link>
+
+              <Link href="/sign-in">
+                <button className="inline-flex h-12 items-center justify-center rounded-full border border-white/20 bg-white/10 px-6 py-1.5 text-sm font-semibold text-white backdrop-blur-sm transition-all duration-300 hover:bg-white/20 hover:scale-105 cursor-pointer">
+                  Schedule Demo
+                </button>
+              </Link>
             </motion.div>
-            
+
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -106,7 +111,7 @@ export function CTASection() {
               <p className="text-gray-400 mt-6 text-sm">
                 No credit card required. 14-day free trial.
               </p>
-              
+
               {/* Trust badges */}
               <div className="flex justify-center mt-8 space-x-6 opacity-70">
                 <div className="flex items-center space-x-2">
