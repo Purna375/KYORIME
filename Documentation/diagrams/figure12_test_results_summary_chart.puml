@@ -1,0 +1,12 @@
+@startuml test_results_summary_chart
+
+title Testing Results Summary
+
+|= Test Category |= Metrics |= Status |
+| Unit Testing | 247 tests, 83.71%% coverage | PASSED |
+| Integration | 152 endpoints tested | PASSED |
+| Performance | 500 concurrent users | PASSED |
+| Security | OWASP ZAP scan | SECURE |
+| User Testing | 50 students, 88%% satisfaction | POSITIVE |
+
+@enduml

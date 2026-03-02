@@ -1,0 +1,33 @@
+@startuml system_overview_diagram
+
+title Kyorime System Overview
+
+top to bottom direction
+
+rectangle "User Portals" #LightBlue {
+    [Student Portal]
+    [TPO Portal]
+    [Admin Panel]
+}
+
+rectangle "Backend" #LightYellow {
+    [API Server]
+    [WebSocket]
+    [Authentication]
+}
+
+rectangle "External Services" #LightGreen {
+    [Groq AI]
+    [Piston API]
+    [PostgreSQL]
+}
+
+[Student Portal] --> [API Server]
+[TPO Portal] --> [API Server]
+[Admin Panel] --> [API Server]
+
+[API Server] --> [Groq AI]
+[API Server] --> [Piston API]
+[API Server] --> [PostgreSQL]
+
+@enduml

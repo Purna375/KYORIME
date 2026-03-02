@@ -2,7 +2,7 @@ const { supabase } = require('../config/supabase');
 const { processResume } = require('../services/resumeParser');
 const { generateQuestions } = require('../services/questionGenerator');
 const { generateInterviewAnalytics, generateInterviewReport } = require('../services/interviewEvaluator');
-const { sendEmail } = require('../../services/emailService');
+const { sendEmail } = require('../services/emailService');
 
 /**
  * Upload and parse resume

@@ -64,7 +64,7 @@ export default function LoginPage() {
                 <div className="bg-neutral-900/50 backdrop-blur-xl border border-neutral-800 p-8 rounded-3xl shadow-2xl">
                     {/* Logo Section */}
                     <div className="flex flex-col items-center mb-8">
-                        <div className="w-16 h-16 bg-gradient-to-br from-violet-600 to-indigo-600 rounded-2xl flex items-center justify-center mb-4 shadow-lg shadow-violet-500/20">
+                        <div className="w-16 h-16 bg-linear-to-br from-violet-600 to-indigo-600 rounded-2xl flex items-center justify-center mb-4 shadow-lg shadow-violet-500/20">
                             <IconBrain size={32} className="text-white" />
                         </div>
                         <h1 className="text-2xl font-black text-white tracking-tight">Kyorime<span className="text-violet-500">.Admin</span></h1>

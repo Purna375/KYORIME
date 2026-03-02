@@ -1,0 +1,33 @@
+@startuml use_case_diagram
+
+title Use Case Diagram
+
+left to right direction
+
+actor Student
+actor TPO
+actor Admin
+
+rectangle "Kyorime Platform" {
+    usecase "Take Assessment" as UC1
+    usecase "AI Learning" as UC2
+    usecase "Coding Practice" as UC3
+    usecase "Mock Interview" as UC4
+    usecase "Career Tools" as UC5
+    usecase "Track Students" as UC6
+    usecase "Analytics" as UC7
+    usecase "Manage System" as UC8
+}
+
+Student --> UC1
+Student --> UC2
+Student --> UC3
+Student --> UC4
+Student --> UC5
+
+TPO --> UC6
+TPO --> UC7
+
+Admin --> UC8
+
+@enduml

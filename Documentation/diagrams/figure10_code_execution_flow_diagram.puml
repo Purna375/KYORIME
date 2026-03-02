@@ -1,0 +1,19 @@
+@startuml code_execution_flow_diagram
+
+title Code Execution Flow
+
+actor Student
+participant "Frontend" as FE
+participant "Backend" as BE
+participant "Piston API" as PA
+database "PostgreSQL" as DB
+
+Student -> FE : Write code
+FE -> BE : Submit code
+BE -> PA : Execute code
+PA --> BE : Result
+BE -> DB : Save submission
+BE --> FE : Show result
+FE --> Student : Display output
+
+@enduml

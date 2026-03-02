@@ -1,0 +1,55 @@
+@startuml system_architecture_diagram
+
+title 3-Tier System Architecture
+
+top to bottom direction
+
+package "Presentation Tier" #LightBlue {
+    [Student Portal]
+    [TPO Portal]
+    [Admin Panel]
+}
+
+package "Application Tier" #LightGreen {
+    [Express.js Backend]
+    [JWT Auth]
+    [WebSocket]
+}
+
+package "Data Tier" #LightYellow {
+    database "PostgreSQL" as db
+    database "Redis" as cache
+}
+
+package "External Services" #Pink {
+    [Groq AI]
+    [Piston API]
+    [Cloudinary]
+}
+
+[Student Portal] --> [Express.js Backend]
+[TPO Portal] --> [Express.js Backend]
+[Admin Panel] --> [Express.js Backend]
+
+[Express.js Backend] --> [JWT Auth]
+[Express.js Backend] --> [WebSocket]
+[Express.js Backend] --> db
+[Express.js Backend] --> cache
+[Express.js Backend] --> [Groq AI]
+[Express.js Backend] --> [Piston API]
+[Express.js Backend] --> [Cloudinary]
+
+@enduml
+
+note bottom of data
+    Supabase PostgreSQL
+    Primary database with
+    automatic backups
+end note
+
+note bottom of external
+    14,400 free req/day
+    Avg response: 3-5s
+end note
+
+@enduml

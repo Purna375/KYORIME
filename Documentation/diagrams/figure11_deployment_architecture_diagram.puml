@@ -1,0 +1,35 @@
+@startuml deployment_architecture_diagram
+
+title Deployment Architecture
+
+top to bottom direction
+
+actor "Users" as users
+
+cloud "Vercel" #LightBlue {
+    [Student Portal]
+    [TPO Portal]
+    [Admin Panel]
+}
+
+cloud "Railway" #LightGreen {
+    [Express.js Backend]
+    [WebSocket Server]
+}
+
+cloud "Supabase" #LightYellow {
+    database [PostgreSQL] as DB
+}
+
+cloud "Redis Cloud" #Pink {
+    database [Redis Cache] as Cache
+}
+
+users --> [Student Portal]
+[Student Portal] --> [Express.js Backend]
+[TPO Portal] --> [Express.js Backend]
+[Admin Panel] --> [Express.js Backend]
+[Express.js Backend] --> DB
+[Express.js Backend] --> Cache
+
+@enduml

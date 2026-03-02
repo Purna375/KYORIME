@@ -149,7 +149,7 @@ export default function Dashboard() {
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-white via-gray-300 to-gray-500 bg-clip-text text-transparent">
+          <h1 className="text-3xl font-bold bg-linear-to-r from-white via-gray-300 to-gray-500 bg-clip-text text-transparent">
             Command Center
           </h1>
           <p className="text-gray-400 mt-2 flex items-center gap-2">
@@ -175,7 +175,7 @@ export default function Dashboard() {
             transition={{ delay: i * 0.1 }}
             className="bg-neutral-900/50 backdrop-blur-sm border border-neutral-800 p-6 rounded-2xl relative overflow-hidden group hover:border-violet-500/30 transition-all hover:bg-neutral-900"
           >
-            <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-violet-600/5 to-transparent -mr-16 -mt-16 rounded-full blur-3xl group-hover:from-violet-600/10 transition-colors"></div>
+            <div className="absolute top-0 right-0 w-32 h-32 bg-linear-to-br from-violet-600/5 to-transparent -mr-16 -mt-16 rounded-full blur-3xl group-hover:from-violet-600/10 transition-colors"></div>
 
             <div className="flex justify-between items-start mb-4">
               <div className={`p-3 rounded-xl ${stat.bg} ${stat.color}`}>
@@ -309,7 +309,7 @@ export default function Dashboard() {
         </div>
 
         {/* Bottom Row - Activity & More */}
-        <div className="lg:col-span-1 bg-neutral-900 border border-neutral-800 rounded-2xl p-6 flex flex-col max-h-[400px]">
+        <div className="lg:col-span-1 bg-neutral-900 border border-neutral-800 rounded-2xl p-6 flex flex-col max-h-100">
           <div className="flex justify-between items-center mb-6">
             <h3 className="text-lg font-bold text-white flex items-center gap-2">
               <IconActivity size={20} className="text-emerald-400" />
@@ -361,7 +361,7 @@ export default function Dashboard() {
           </div>
 
           <div className="absolute right-0 top-0 h-full w-1/3 opacity-20 pointer-events-none">
-            <div className="h-full w-full bg-gradient-to-l from-violet-600/20 to-transparent"></div>
+            <div className="h-full w-full bg-linear-to-l from-violet-600/20 to-transparent"></div>
           </div>
         </div>
 

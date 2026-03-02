@@ -159,10 +159,10 @@
 
 **System-wide monitoring and control:**
 
-- **User management:** 12,456 registered users across 234 colleges
+- **User management:** Student, TPO, and Admin role management
 - **Competition creation:** Platform-wide coding contests with leaderboards
 - **Analytics dashboard:** API performance, server health metrics
-- **Revenue tracking:** ₹1.82 Crore annual revenue projection
+- **System configuration:** Feature toggles and environment settings
 - **Content moderation:** Review AI-generated materials for accuracy
 
 ---
@@ -269,9 +269,8 @@ TOTAL TIME: ~45 seconds for 5-chapter course
 - **Multi-role support:** Students, TPOs, Admins with dedicated portals
 - **Scalable architecture:** PostgreSQL + Redis + Bull queue system
 - **Real-time features:** WebSocket-based mock interviews and competitions
-- **71.7% retention rate** (8,934 Monthly Active Users)
-- **4.6/5 satisfaction rating** from student surveys
-- **23% average score improvement** after platform usage
+- **13 programming languages:** FREE code execution via Piston API
+- **AI-powered personalization:** Groq API for custom content generation
 
 ---
 
@@ -280,10 +279,10 @@ TOTAL TIME: ~45 seconds for 5-chapter course
 **Sustainable revenue model:**
 
 - **Pricing:** ₹299/month (students) or ₹2,499/year (62% discount)
-- **College Plans:** ₹1.5 Lakh/year for 500 students (bulk licensing)
-- **Projected Revenue:** ₹1.82 Crore annually (12,456 paying users)
-- **Operating Costs:** ₹78,000/month (AI APIs + Infrastructure)
-- **Profit Margin:** 94.85% (highly scalable SaaS model)
+- **College Plans:** Bulk licensing for institutional adoption
+- **Operating Costs:** ~₹80,000/month (AI APIs + Hosting + Infrastructure)
+- **Cost Advantage:** FREE Piston API saves significant execution costs
+- **Scalability:** SaaS model with low marginal costs per additional user
 
 ---
 
@@ -357,9 +356,9 @@ TOTAL TIME: ~45 seconds for 5-chapter course
 
 **Key Achievements:**
 - **100% objective completion** - All planned features delivered on time
-- **10,000+ concurrent user support** - Proven enterprise-grade scalability
-- **234 college partnerships** - Strong market validation across India
-- **23% skill improvement** - Measurable impact on student readiness
+- **Multi-portal architecture** - Separate Student, TPO, Admin interfaces
+- **Ready for deployment** - Full-stack system operational and scalable
+- **Modern tech stack** - React 19, Next.js 16, Express 5, PostgreSQL
 
 **Vision:** Transform India's 80% unemployable graduates into job-ready professionals
 
@@ -419,11 +418,11 @@ TOTAL TIME: ~45 seconds for 5-chapter course
 
 **What we learned building Kyorime:**
 
-- **Groq API rate limits:** Solved with Redis caching (90% cache hit)
-- **Piston API reliability:** Fallback execution + error handling
-- **WebSocket scalability:** Redis adapter enabled 10K → 100K users
-- **Frontend bundle size:** Code splitting reduced 1.2 MB → 245 KB
-- **User behavior insight:** Students prefer shorter assessments (30 min optimal)
+- **Groq API rate limits:** Solved with Redis caching for faster responses
+- **Piston API reliability:** Implemented fallback execution + error handling
+- **WebSocket scalability:** Redis adapter configured for horizontal scaling
+- **Frontend bundle optimization:** Code splitting and lazy loading implemented
+- **Development insight:** Multi-portal architecture improves UX significantly
 
 ---
 

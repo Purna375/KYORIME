@@ -1,0 +1,28 @@
+@startuml websocket_architecture_diagram
+
+title WebSocket Real-Time Flow
+
+actor Student
+participant "Frontend" as FE
+participant "Socket.io" as WS
+participant "Backend" as BE
+database "PostgreSQL" as DB
+
+Student -> FE : Start mock interview
+FE -> WS : Connect
+WS -> BE : Socket connection
+BE --> WS : Connected
+WS --> FE : Ready
+
+FE -> WS : Request question
+WS -> BE : Get next question
+BE --> WS : Question data
+WS --> FE : Display question
+
+FE -> WS : Submit response
+WS -> BE : Process response
+BE -> DB : Save response
+BE --> WS : Evaluation result
+WS --> FE : Show feedback
+
+@enduml

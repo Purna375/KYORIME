@@ -1,0 +1,93 @@
+Folder PATH listing for volume Windows-SSD
+Volume serial number is 2411-1A15
+C:\USERS\GIDUT\ONEDRIVE\HTML FILES\PROJECTS\KYORIME\BACKEND\SRC
+|   server.js
+|   
++---config
+|       cloudinary.js
+|       convex.js
+|       database.js
+|       groq.js
+|       huggingface.js
+|       index.js
+|       supabase.js
+|       
++---controllers
+|       adminController.js
+|       aiLearningController.js
+|       assessmentController.js
+|       auth.controller.js
+|       codingPracticeController.js
+|       competitionController.js
+|       courseController.js
+|       coverLetterController.js
+|       dailyTaskController.js
+|       interviewController.js
+|       jobReadinessController.js
+|       leaderboardController.js
+|       placementOfficerController.js
+|       portfolioController.js
+|       presentationController.js
+|       profileController.js
+|       projectIdeaController.js
+|       quizController.js
+|       resumeController.js
+|       resumeReadinessController.js
+|       skillController.js
+|       sync.controller.js
+|       
++---middleware
+|       auth.js
+|       errorHandler.js
+|       rateLimiter.js
+|       validation.js
+|       
++---routes
+|       adminRoutes.js
+|       aiLearning.js
+|       assessmentRoutes.js
+|       auth.routes.js
+|       codingPractice.js
+|       competitionRoutes.js
+|       courseRoutes.js
+|       coverLetterRoutes.js
+|       dailyTaskRoutes.js
+|       interview.routes.js
+|       jobReadinessRoutes.js
+|       leaderboardRoutes.js
+|       notificationRoutes.js
+|       placementOfficerRoutes.js
+|       portfolioRoutes.js
+|       presentation.routes.js
+|       profileRoutes.js
+|       projectIdeaRoutes.js
+|       quizRoutes.js
+|       resumeReadinessRoutes.js
+|       resumeRoutes.js
+|       skillRoutes.js
+|       
++---services
+|       codingPracticeAI.js
+|       emailService.js
+|       geminiService.js
+|       groqService.js
+|       interviewEvaluator.js
+|       judge0Service.js
+|       latexCompiler.js
+|       questionGenerator.js
+|       resumeParser.js
+|       scoringService.js
+|       speechToText.js
+|       textToSpeech.js
+|       youtubeService.js
+|       
++---temp
++---utils
+|       logger.js
+|       portfolioTemplates.js
+|       response.js
+|       validators.js
+|       
+\---websocket
+        interviewSocket.js
+        

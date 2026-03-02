@@ -1,0 +1,38 @@
+@startuml future_roadmap_timeline
+
+title Future Development Roadmap
+
+top to bottom direction
+
+rectangle "Phase 1: Current \\n(Completed)" #LightBlue {
+    [Assessment]
+    [Learning]
+    [Coding]
+    [Interviews]
+}
+
+[Coding] --> [Phase2]
+
+rectangle "Phase 2: Short-Term \\n(3-6 Months)" #LightGreen as Phase2 {
+    [Mobile Apps]
+    [Adaptive Learning]
+    [More Problems]
+}
+
+[Phase2] --> [Phase3]
+
+rectangle "Phase 3: Mid-Term \\n(6-12 Months)" #LightYellow as Phase3 {
+    [Peer Collaboration]
+    [Company Integration]
+    [Advanced AI Features]
+}
+
+[Phase3] --> [Phase4]
+
+rectangle "Phase 4: Long-Term \\n(1-2 Years)" #LightCoral as Phase4 {
+    [Multi-Language UI]
+    [Global Expansion]
+    [Blockchain Certificates]
+}
+
+@enduml

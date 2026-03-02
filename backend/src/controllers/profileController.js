@@ -1,6 +1,6 @@
 const { supabaseAdmin } = require('../config/supabase');
 const { success: successResponse, error: errorResponse } = require('../utils/response');
-const { sendEmail } = require('../../services/emailService');
+const { sendEmail } = require('../services/emailService');
 
 /**
  * Get user profile

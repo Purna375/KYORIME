@@ -7,7 +7,7 @@ const Groq = require('groq-sdk');
 const pdfParse = require('pdf-parse');
 const mammoth = require('mammoth');
 const { getModernPortfolioTemplate } = require('../utils/portfolioTemplates');
-const { sendEmail } = require('../../services/emailService');
+const { sendEmail } = require('../services/emailService');
 
 const gzip = promisify(zlib.gzip);
 const gunzip = promisify(zlib.gunzip);

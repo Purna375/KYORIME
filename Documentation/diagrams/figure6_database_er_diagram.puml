@@ -1,0 +1,91 @@
+@startuml database_er_diagram
+
+title Database ER Diagram
+
+top to bottom direction
+
+entity "users" as users {
+    * id : UUID
+    * email : VARCHAR
+    * password_hash : VARCHAR
+    * role : ENUM
+    * college_id : FK
+}
+
+entity "colleges" as colleges {
+    * id : UUID
+    * name : VARCHAR
+    * location : VARCHAR
+}
+
+entity "assessments" as assessments {
+    * id : UUID
+    * user_id : FK
+    * total_score : INT
+    * job_readiness_score : INT
+}
+
+entity "ai_courses" as courses {
+    * id : UUID
+    * user_id : FK
+    * title : VARCHAR
+    * modules : JSONB
+}
+
+entity "coding_problems" as problems {
+    * id : UUID
+    * title : VARCHAR
+    * difficulty : ENUM
+    * test_cases : JSONB
+}
+
+entity "coding_submissions" as submissions {
+    * id : UUID
+    * user_id : FK
+    * problem_id : FK
+    * code : TEXT
+    * status : ENUM
+}
+
+entity "mock_interviews" as interviews {
+    * id : UUID
+    * user_id : FK
+    * questions : JSONB
+    * total_score : INT
+}
+
+users ||--o{ assessments
+users ||--o{ courses
+users ||--o{ submissions
+users ||--o{ interviews
+users }o--|| colleges
+problems ||--o{ submissions
+
+@enduml
+    * start_time : TIMESTAMP
+    * end_time : TIMESTAMP
+    * problems : JSONB
+    * created_at : TIMESTAMP
+}
+
+users }o--|| colleges
+users ||--o{ assessments
+users ||--o{ courses
+users ||--o{ submissions
+users ||--o{ interviews
+users ||--|| resumes
+users ||--|| portfolios
+users ||--|| leaderboard
+assessments ||--o{ courses
+problems ||--o{ submissions
+colleges ||--o{ leaderboard
+
+note bottom of users
+    **Core Tables (60+ total):**
+    Users manage Student/TPO/Admin roles
+    Assessments generate AI courses
+    Problems track coding submissions
+    JSONB fields for flexible data
+end note
+
+@enduml

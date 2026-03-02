@@ -1,0 +1,32 @@
+@startuml competitive_analysis_chart
+
+title Competitive Analysis: Feature Comparison
+
+top to bottom direction
+
+|= Feature |= HackerRank |= LeetCode |= Pramp |= Coursera |= **Kyorime** |
+| Job Readiness Score | ✗ | ✗ | ✗ | ✗ | **✓** |
+| Personalized Learning | ✗ | ✗ | ✗ | Partial | **✓** |
+| Coding Practice | ✓ | ✓ | ✗ | ✗ | **✓** |
+| Mock Interviews | ✗ | ✗ | ✓ | ✗ | **✓** |
+| Career Tools | ✗ | ✗ | ✗ | ✗ | **✓** |
+| TPO Dashboard | ✗ | ✗ | ✗ | ✗ | **✓** |
+| AI Integration | Partial | ✗ | ✗ | ✗ | **✓** |
+| Affordable | ✗ ($100+) | Partial ($35) | ✓ (Free) | ✗ ($39+) | **✓ (Free)** |
+
+note bottom
+    **Kyorime Advantages:**
+    • All features unified in one platform
+    • AI-powered personalization (Groq Llama 3.3-70B)
+    • Standardized readiness scoring (0-1000)
+    • TPO management and analytics tools
+    • Free core features with affordable pricing
+    
+    **Competitor Limitations:**
+    • Fragmented tools requiring multiple subscriptions
+    • High costs ($35-100+/month)
+    • No standardized readiness metrics
+    • No institutional management tools
+end note
+
+@enduml

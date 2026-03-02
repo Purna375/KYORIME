@@ -1,7 +1,7 @@
 const { supabaseAdmin } = require('../config/supabase');
 const logger = require('../utils/logger');
 const { OpenAI } = require('openai');
-const { sendEmail } = require('../../services/emailService');
+const { sendEmail } = require('../services/emailService');
 
 // Initialize Qwen via Hugging Face Router for quiz generation
 const quizClient = new OpenAI({

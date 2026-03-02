@@ -3,7 +3,7 @@ const { success: successResponse, error: errorResponse } = require('../utils/res
 const { generateAssessmentQuestions } = require('../services/groqService');
 const { NodeVM } = require('vm2');
 const crypto = require('crypto');
-const { sendEmail } = require('../../services/emailService');
+const { sendEmail } = require('../services/emailService');
 
 // Encryption keys (should be in env vars in production)
 const ENCRYPTION_KEY = process.env.JWT_SECRET ?

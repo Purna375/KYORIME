@@ -16,7 +16,7 @@ const { supabaseAdmin } = require('../config/supabase');
 const codingPracticeAI = require('../services/codingPracticeAI');
 const judge0Service = require('../services/judge0Service');
 const scoringService = require('../services/scoringService');
-const { sendEmail } = require('../../services/emailService');
+const { sendEmail } = require('../services/emailService');
 
 class CodingPracticeController {
     /**

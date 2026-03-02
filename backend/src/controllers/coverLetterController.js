@@ -1,8 +1,8 @@
 const logger = require('../utils/logger');
 const { supabaseAdmin } = require('../config/supabase');
 const { OpenAI } = require('openai');
-const latexCompiler = require('../../services/latexCompiler');
-const { sendEmail } = require('../../services/emailService');
+const latexCompiler = require('../services/latexCompiler');
+const { sendEmail } = require('../services/emailService');
 
 // Initialize OpenAI client with Hugging Face endpoint
 const llmClient = new OpenAI({

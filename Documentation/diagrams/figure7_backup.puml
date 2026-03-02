@@ -1,0 +1,179 @@
+@startuml authentication_sequence_diagram
+
+title Authentication Flow - Login Sequence
+
+actor "Student" as student
+participant "Frontend\n(Next.js)" as frontend
+participant "API Server\n(Express)" as api
+participant "Auth\nMiddleware" as middleware
+participant "Auth\nController" as controller
+database "PostgreSQL\n(Supabase)" as db
+participant "JWT\nService" as jwt
+
+== Login Request ==
+
+student -> frontend : Enter credentials\n(email, password)
+activate frontend
+
+frontend -> frontend : Validate input\n- Email format\n- Password length
+frontend -> api : POST /api/auth/login\n{email, password}
+activate api
+
+api -> middleware : Check rate limit
+activate middleware
+middleware -> middleware : Verify IP requests\n< 100 per 15 min
+middleware --> api : ✓ Within limit
+deactivate middleware
+
+api -> controller : login(req, res)
+activate controller
+
+controller -> db : SELECT * FROM users\nWHERE email = ?
+activate db
+db --> controller : User record
+deactivate db
+
+controller -> controller : Check if user exists
+alt User not found
+    controller --> api : 401 Unauthorized\n{error: "Invalid credentials"}
+    api --> frontend : 401 Response
+    frontend --> student : ❌ Login failed
+else User exists
+    
+    controller -> controller : Compare password\nbcrypt.compare(password, hash)
+    
+    alt Password incorrect
+        controller --> api : 401 Unauthorized\n{error: "Invalid credentials"}
+        api --> frontend : 401 Response
+        frontend --> student : ❌ Login failed
+    else Password correct
+        
+        == Token Generation ==
+        
+        controller -> jwt : Generate access token
+        activate jwt
+        jwt -> jwt : Sign token\nPayload: {userId, role}\nExpiry: 24 hours
+        jwt --> controller : Access Token
+        deactivate jwt
+        
+        controller -> jwt : Generate refresh token
+        activate jwt
+        jwt -> jwt : Sign token\nPayload: {userId}\nExpiry: 7 days
+        jwt --> controller : Refresh Token
+        deactivate jwt
+        
+        controller -> db : UPDATE users\nSET last_login = NOW()\nWHERE id = ?
+        activate db
+        db --> controller : ✓ Updated
+        deactivate db
+        
+        controller --> api : 200 OK\n{user, accessToken, refreshToken}
+        deactivate controller
+        api --> frontend : Success Response
+        deactivate api
+        
+        == Token Storage ==
+        
+        frontend -> frontend : Store tokens\nlocalStorage.setItem('token')
+        frontend -> frontend : Update AuthContext\nsetUser(userData)
+        frontend -> frontend : Redirect to\n/dashboard
+        frontend --> student : ✅ Login successful
+        deactivate frontend
+    end
+end
+
+== Subsequent Authenticated Request ==
+
+student -> frontend : Access protected route\n/dashboard/assessments
+activate frontend
+
+frontend -> frontend : Get token from\nlocalStorage
+frontend -> api : GET /api/assessments\nAuthorization: Bearer {token}
+activate api
+
+api -> middleware : Verify JWT token
+activate middleware
+
+middleware -> jwt : jwt.verify(token, secret)
+activate jwt
+jwt -> jwt : Check signature\nCheck expiry
+jwt --> middleware : Decoded payload\n{userId, role}
+deactivate jwt
+
+middleware -> middleware : Attach user to request\nreq.user = decoded
+middleware --> api : ✓ Authenticated
+deactivate middleware
+
+api -> controller : getAssessments(req, res)
+activate controller
+
+controller -> controller : Get userId from\nreq.user.id
+controller -> db : SELECT * FROM assessments\nWHERE user_id = ?
+activate db
+db --> controller : Assessment records
+deactivate db
+
+controller --> api : 200 OK\n{assessments}
+deactivate controller
+api --> frontend : Assessment data
+deactivate api
+
+frontend -> frontend : Render assessments
+frontend --> student : Display data
+deactivate frontend
+
+== Token Refresh Flow ==
+
+note over frontend
+    When access token expires
+    (after 24 hours)
+end note
+
+frontend -> api : POST /api/auth/refresh\n{refreshToken}
+activate api
+
+api -> controller : refreshToken(req, res)
+activate controller
+
+controller -> jwt : Verify refresh token
+activate jwt
+alt Token expired
+    jwt --> controller : Error: Token expired
+    controller --> api : 401 Unauthorized
+    api --> frontend : Token expired
+    frontend -> frontend : Clear tokens\nRedirect to /login
+    frontend --> student : Please login again
+else Token valid
+    jwt --> controller : Decoded payload
+    deactivate jwt
+    
+    controller -> jwt : Generate new access token
+    activate jwt
+    jwt --> controller : New Access Token
+    deactivate jwt
+    
+    controller --> api : 200 OK\n{accessToken}
+    deactivate controller
+    api --> frontend : New token
+    deactivate api
+    
+    frontend -> frontend : Update stored token
+    frontend --> student : Continue session
+end
+
+note right of jwt
+    **JWT Structure:**
+    Header: {alg: 'HS256', typ: 'JWT'}
+    Payload: {userId, role, iat, exp}
+    Signature: HMACSHA256(...)
+end note
+
+note right of middleware
+    **Security Measures:**
+    - Rate limiting: 100 req/15min
+    - Password hashing: bcrypt (12 rounds)
+    - Token expiry: 24h access, 7d refresh
+    - HTTPS only in production
+end note
+
+@enduml

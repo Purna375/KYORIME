@@ -1,0 +1,32 @@
+@startuml ai_integration_diagram
+
+title AI Integration Architecture
+
+top to bottom direction
+
+rectangle "Controllers" #LightBlue {
+    [Assessment]
+    [Learning]
+    [Interview]
+    [Coding]
+}
+
+rectangle "Services" #LightGreen {
+    [Groq Service]
+    [Piston Service]
+}
+
+rectangle "External APIs" #Pink {
+    [Groq AI]
+    [Piston API]
+}
+
+[Assessment] --> [Groq Service]
+[Learning] --> [Groq Service]
+[Interview] --> [Groq Service]
+[Coding] --> [Piston Service]
+
+[Groq Service] --> [Groq AI]
+[Piston Service] --> [Piston API]
+
+@enduml

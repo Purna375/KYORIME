@@ -1,6 +1,6 @@
 const { supabase } = require('../config/supabase');
 const { groq } = require('../config/groq');
-const { sendEmail } = require('../../services/emailService');
+const { sendEmail } = require('../services/emailService');
 
 /**
  * Generate presentation with AI

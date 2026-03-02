@@ -1,0 +1,22 @@
+@startuml authentication_sequence_diagram
+
+title Authentication Flow
+
+actor Student
+participant "Frontend" as FE
+participant "Backend" as BE
+database "PostgreSQL" as DB
+
+Student -> FE : Enter credentials
+FE -> BE : POST /api/auth/login
+BE -> DB : Verify credentials
+DB --> BE : User data
+BE -> BE : Generate JWT token
+BE --> FE : Token + User info
+FE --> Student : Redirect to dashboard
+
+FE -> BE : API Request with JWT
+BE -> BE : Verify token
+BE --> FE : Response
+
+@enduml

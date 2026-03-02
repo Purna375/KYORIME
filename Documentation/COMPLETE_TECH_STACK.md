@@ -133,25 +133,25 @@
 
 ### Key Tables
 1. **users** - User authentication & profiles
-2. **user_assessments** - Assessment results (10,234+ records)
-3. **assessment_questions** - Role-specific questions (240+)
-4. **courses** - AI-generated courses (1,567+)
+2. **user_assessments** - Assessment results storage
+3. **assessment_questions** - Role-specific question bank
+4. **courses** - AI-generated course data
 5. **course_chapters** - Chapter content with videos
-6. **coding_problems** - Practice problems (500+)
-7. **coding_submissions** - Code submissions (12,456+)
-8. **mock_interviews** - Interview sessions (567+)
-9. **interview_questions** - Interview questions
-10. **interview_responses** - User answers
-11. **resumes** - Resume data with LaTeX
-12. **cover_letters** - Cover letter data
+6. **coding_problems** - Practice problem repository
+7. **coding_submissions** - Code execution history
+8. **mock_interviews** - Interview session records
+9. **interview_questions** - Interview question pool
+10. **interview_responses** - User answers and evaluations
+11. **resumes** - Resume data with LaTeX templates
+12. **cover_letters** - Cover letter storage
 13. **portfolios** - Portfolio projects
-14. **competitions** - Coding competitions
+14. **competitions** - Coding competition management
 15. **competition_registrations** - User registrations
-16. **leaderboards** - Ranking data
+16. **leaderboards** - Ranking and score data
 
 ### Caching Layer: Redis 5.10.0
 - **Purpose:** 
-  - API response caching (90% hit rate)
+  - API response caching for improved performance
   - Session management
   - Bull queue jobs
   - Rate limiting counters
@@ -331,7 +331,7 @@ const genAI = new GoogleGenerativeAI(process.env.GOOGLE_API_KEY);
 
 ### Backend Optimizations
 1. **Database Connection Pooling:** Reuse connections (max 20)
-2. **Redis Caching:** 90% cache hit rate
+2. **Redis Caching:** Configured for frequently accessed data
 3. **Compression:** gzip for API responses
 4. **Query Optimization:** Indexes on frequently queried columns
 5. **Materialized Views:** Pre-computed analytics
@@ -339,24 +339,24 @@ const genAI = new GoogleGenerativeAI(process.env.GOOGLE_API_KEY);
 
 ### API Performance
 - **Optimization Strategy:** Redis caching, database indexing, connection pooling
-- **Caching:** 90% cache hit rate for frequently accessed data
+- **Caching:** Redis configured for frequently accessed data
 - **Response Compression:** gzip enabled for all API responses
 
 ---
 
 ## Third-Party Services Summary
 
-| Service | Purpose | Cost | Monthly Usage |
-|---------|---------|------|---------------|
-| **Vercel** | Frontend hosting | Free (Hobby) | Unlimited |
-| **Railway** | Backend hosting | ~$20/mo | 500K requests |
-| **Supabase** | Database | Free (up to 500 MB) | 12,456 users |
-| **Cloudinary** | File storage | Free (25GB) | 5,234 images |
-| **Groq API** | AI generation | ~$45/mo | 10,234 assessments |
-| **Google AI** | Backup AI | ~$10/mo | Minimal usage |
-| **Piston API** | Code execution | **FREE** | 12,456 submissions |
-| **YouTube API** | Video search | **FREE** | 1,567 courses |
-| **Redis Cloud** | Caching | ~$5/mo | 90% hit rate |
+| Service | Purpose | Cost | Development Use |
+|---------|---------|------|----------------|
+| **Vercel** | Frontend hosting | Free (Hobby) | All 3 portals |
+| **Railway** | Backend hosting | ~$20/mo | API server |
+| **Supabase** | Database | Free (up to 500 MB) | PostgreSQL + Auth |
+| **Cloudinary** | File storage | Free (25GB) | Image uploads |
+| **Groq API** | AI generation | ~$45/mo | Assessment/Course generation |
+| **Google AI** | Backup AI | ~$10/mo | Alternative AI service |
+| **Piston API** | Code execution | **FREE** | 13 languages |
+| **YouTube API** | Video search | **FREE** | Course video integration |
+| **Redis Cloud** | Caching | ~$5/mo | Performance optimization |
 | **Nodemailer (Gmail)** | Email | **FREE** | Transactional emails |
 
 **Total Monthly Cost:** ~$80-100 (without user count scaling)
@@ -543,10 +543,10 @@ NEXT_PUBLIC_SOCKET_URL=http://localhost:5000
 - ✅ FREE code execution via Piston API (not Judge0)
 - ✅ Groq AI (Llama 3.3-70B) for cost-effective AI generation
 - ✅ PostgreSQL (Supabase) with Row-Level Security
-- ✅ Redis caching for 90% cache hit rate
+- ✅ Redis caching for performance optimization
 - ✅ 13 programming languages supported
 - ✅ ~$80-100/month operational cost
-- ✅ Supports 10,000+ concurrent users
+- ✅ Scalable architecture designed for growth
 
 **Key Differentiators:**
 1. Using Piston (FREE) instead of Judge0 ($$$)

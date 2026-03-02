@@ -2,7 +2,7 @@ const logger = require('../utils/logger');
 const { supabaseAdmin } = require('../config/supabase');
 const { generateCourseLayout: generateCourseLayoutAI, generateChapterContent } = require('../services/geminiService');
 const { searchVideos, formatDuration } = require('../services/youtubeService');
-const { sendEmail } = require('../../services/emailService');
+const { sendEmail } = require('../services/emailService');
 
 /**
  * Step 1: Generate Course Layout Only (AI generates structure, saves to DB)

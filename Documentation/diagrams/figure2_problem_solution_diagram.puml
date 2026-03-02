@@ -1,0 +1,26 @@
+@startuml problem_solution_diagram
+
+title Problem vs Solution
+
+top to bottom direction
+
+rectangle "Problems" #FFE5E5 {
+    rectangle "Fragmented Tools" as P1
+    rectangle "No Standardization" as P2
+    rectangle "High Costs" as P3
+    rectangle "Static Content" as P4
+}
+
+P1 -down-> S1
+P2 -down-> S2
+P3 -down-> S3
+P4 -down-> S4
+
+rectangle "Kyorime Solutions" #E5FFE5 {
+    rectangle "Unified Platform" as S1
+    rectangle "Standardized Scoring" as S2
+    rectangle "Affordable Pricing" as S3
+    rectangle "AI Personalization" as S4
+}
+
+@enduml

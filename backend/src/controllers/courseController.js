@@ -2,7 +2,7 @@ const logger = require('../utils/logger');
 const { supabaseAdmin } = require('../config/supabase');
 const { OpenAI } = require('openai');
 const { searchVideos } = require('../services/youtubeService');
-const { sendEmail } = require('../../services/emailService');
+const { sendEmail } = require('../services/emailService');
 
 // Initialize OpenAI client with Hugging Face endpoint
 const courseClient = new OpenAI({

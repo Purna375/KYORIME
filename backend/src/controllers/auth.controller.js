@@ -2,7 +2,7 @@ const { supabase, supabaseAdmin } = require('../config');
 const jwt = require('jsonwebtoken');
 const { success, error } = require('../utils/response');
 const logger = require('../utils/logger');
-const { sendEmail } = require('../../services/emailService');
+const { sendEmail } = require('../services/emailService');
 
 // Generate JWT tokens
 const generateTokens = (userId) => {
