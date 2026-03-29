@@ -76,6 +76,7 @@ const staticLocalOrigins = [
   'http://localhost:3002',
   'http://localhost:3003',
   'https://kyorime-app.vercel.app',
+  'https://kyorime-tnze.vercel.app',
 ];
 
 const allowedOrigins = new Set([
