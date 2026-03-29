@@ -1,6 +1,5 @@
 const Groq = require('groq-sdk');
 const pdf = require('pdf-parse');
-const fs = require('fs');
 const { supabaseAdmin } = require('../config/supabase');
 const { sendEmail } = require('../services/emailService');
 
@@ -20,7 +19,7 @@ const initAssessment = async (req, res) => {
         console.log("[Job Readiness] Step 1: Parsing PDF...");
 
         // 1. Parse Resume Text
-        const buffer = fs.readFileSync(file.path);
+        const buffer = file.buffer;
         const data = await pdf(buffer);
         const resumeText = data.text;
 

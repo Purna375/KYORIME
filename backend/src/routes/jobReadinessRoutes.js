@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const multer = require('multer');
-const upload = multer({ dest: 'temp/uploads/' });
+const upload = multer({ storage: multer.memoryStorage() });
 const { initAssessment, submitAssessment, getHistory, getSession, deleteSession } = require('../controllers/jobReadinessController');
 const { authenticate } = require('../middleware/auth');
 

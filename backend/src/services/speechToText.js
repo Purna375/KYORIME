@@ -1,21 +1,17 @@
 const { groq } = require('../config/groq');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 
 /**
  * Transcribe audio to text using Groq Whisper
  */
 async function transcribeAudio(audioBuffer, language = 'en') {
+  let tempPath;
   try {
     // Groq Whisper requires file upload
-    // Save buffer temporarily
-    const tempPath = path.join(__dirname, '../../temp', `audio-${Date.now()}.webm`);
-    
-    // Ensure temp directory exists
-    const tempDir = path.join(__dirname, '../../temp');
-    if (!fs.existsSync(tempDir)) {
-      fs.mkdirSync(tempDir, { recursive: true });
-    }
+    // Save buffer temporarily to OS temp dir (serverless-safe)
+    tempPath = path.join(os.tmpdir(), `audio-${Date.now()}-${Math.random().toString(36).slice(2)}.webm`);
     
     fs.writeFileSync(tempPath, audioBuffer);
 
@@ -27,9 +23,6 @@ async function transcribeAudio(audioBuffer, language = 'en') {
       response_format: 'verbose_json',
     });
 
-    // Clean up temp file
-    fs.unlinkSync(tempPath);
-
     return {
       text: transcription.text,
       duration: transcription.duration,
@@ -38,6 +31,10 @@ async function transcribeAudio(audioBuffer, language = 'en') {
   } catch (error) {
     console.error('Speech-to-text error:', error);
     throw new Error('Failed to transcribe audio');
+  } finally {
+    if (tempPath && fs.existsSync(tempPath)) {
+      fs.unlinkSync(tempPath);
+    }
   }
 }
 
