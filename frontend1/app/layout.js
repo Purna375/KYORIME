@@ -1,7 +1,6 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/contexts/AuthContext";
-import ConvexClientProvider from "./ConvexClientProvider";
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
@@ -27,12 +26,10 @@ export default function RootLayout({ children }) {
         className={`${geistSans.variable} ${geistMono.variable} antialiased dark`}
         suppressHydrationWarning
       >
-        <ConvexClientProvider>
-          <AuthProvider>
-            <ToastContainer theme="dark" position="top-right" />
-            {children}
-          </AuthProvider>
-        </ConvexClientProvider>
+        <AuthProvider>
+          <ToastContainer theme="dark" position="top-right" />
+          {children}
+        </AuthProvider>
       </body>
     </html>
   );

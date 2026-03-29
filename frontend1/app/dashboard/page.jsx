@@ -1576,11 +1576,7 @@ function Dashboard() {
                   <h3 className="text-lg font-medium text-white flex items-center gap-2">
                     <IconTrophy className="w-5 h-5 text-yellow-400" />
                     Leaderboard
-                    {/* TODO: To enable Real-time updates:
-                          1. Run `npx convex dev` 
-                          2. Import useQuery from "convex/react" and api from "../convex/_generated/api"
-                          3. Replace mock data below with: const leaderboardData = useQuery(api.leaderboard.getStudents)
-                      */}
+                    {/* TODO: Hook leaderboard to your chosen realtime/data source when enabling this widget. */}
                   </h3>
                 </div>
 
