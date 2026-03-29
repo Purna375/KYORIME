@@ -318,7 +318,7 @@ export const useApi = () => {
   // Real Quiz API
   const realQuizApi = {
     generate: async (quizData) => {
-      const response = await fetch('http://localhost:5000/api/quiz/generate', {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app/api'}/quiz/generate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(quizData),
@@ -328,19 +328,19 @@ export const useApi = () => {
     },
 
     getQuiz: async (quizId) => {
-      const response = await fetch(`http://localhost:5000/api/quiz/${quizId}`);
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app/api'}/quiz/${quizId}`);
       if (!response.ok) throw new Error('Failed to fetch quiz');
       return response.json();
     },
 
     getQuestions: async (quizId) => {
-      const response = await fetch(`http://localhost:5000/api/quiz/${quizId}/questions`);
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app/api'}/quiz/${quizId}/questions`);
       if (!response.ok) throw new Error('Failed to fetch questions');
       return response.json();
     },
 
     submit: async (submissionData) => {
-      const response = await fetch('http://localhost:5000/api/quiz/submit', {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app/api'}/quiz/submit`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(submissionData),
@@ -351,7 +351,7 @@ export const useApi = () => {
 
     getUserAttempts: async (userId) => {
       try {
-        const response = await fetch(`http://localhost:5000/api/quiz/user/${userId}/attempts`);
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app/api'}/quiz/user/${userId}/attempts`);
         if (!response.ok) {
           // Return empty array instead of throwing error
           console.warn('No quiz attempts found');
@@ -369,7 +369,7 @@ export const useApi = () => {
   const competitionApi = {
     getCompetitions: async () => {
       try {
-        const response = await fetch('http://localhost:5000/api/competitions');
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app/api'}/competitions`);
         if (!response.ok) throw new Error('Failed to fetch competitions');
         return response.json();
       } catch (error) {
@@ -378,13 +378,13 @@ export const useApi = () => {
       }
     },
     getCompetitionById: async (id) => {
-      const response = await fetch(`http://localhost:5000/api/competitions/${id}`);
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app/api'}/competitions/${id}`);
       if (!response.ok) throw new Error('Failed to fetch competition');
       return response.json();
     },
     submitCompetition: async (id, answers, timeTaken) => {
       console.log(`[API] Submitting competition ${id}`, { answers, timeTaken });
-      const url = `http://localhost:5000/api/competitions/${id}/submit`;
+      const url = `${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app/api'}/competitions/${id}/submit`;
       const headers = getHeaders();
       console.log(`[API] URL: ${url}`);
       console.log(`[API] Headers:`, headers);
