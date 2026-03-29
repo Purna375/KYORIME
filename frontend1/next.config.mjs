@@ -9,6 +9,8 @@ const nextConfig = {
   compiler: {
     removeConsole: process.env.NODE_ENV === 'production',
   },
+  // Explicit Turbopack config is required when webpack config also exists in Next 16.
+  turbopack: {},
   experimental: {
     scrollRestoration: true,
   },
