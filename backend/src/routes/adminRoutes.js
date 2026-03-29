@@ -7,6 +7,7 @@ const { authenticate } = require('../middleware/auth');
  * Public Admin Routes
  */
 router.post('/login', adminController.adminLogin);
+router.get('/events', adminController.subscribeAdminEvents);
 
 /**
  * Protected Admin Routes (Require Admin Token)
@@ -31,5 +32,6 @@ router.post('/placement-officers/:id/reset-password', adminController.resetPlace
 
 // Competition Monitoring
 router.get('/competitions/:compId/participants', adminController.getCompetitionParticipants);
+router.patch('/change-password', adminController.changeAdminPassword);
 
 module.exports = router;

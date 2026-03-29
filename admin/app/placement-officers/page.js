@@ -29,13 +29,31 @@ export default function PlacementOfficersPage() {
 
     useEffect(() => {
         fetchOfficers();
+        const handleFocus = () => fetchOfficers();
+        const handleVisibilityChange = () => {
+            if (document.visibilityState === 'visible') {
+                fetchOfficers();
+            }
+        };
+        const handleRealtimeEvent = () => fetchOfficers();
+
+        window.addEventListener('focus', handleFocus);
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+        window.addEventListener('admin-realtime-event', handleRealtimeEvent);
+
+        return () => {
+            window.removeEventListener('focus', handleFocus);
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+            window.removeEventListener('admin-realtime-event', handleRealtimeEvent);
+        };
     }, []);
 
     const fetchOfficers = async () => {
         const token = localStorage.getItem('adminToken');
         try {
             const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/admin/placement-officers`, {
-                headers: { 'Authorization': `Bearer ${token}` }
+                headers: { 'Authorization': `Bearer ${token}` },
+                cache: 'no-store'
             });
             const data = await res.json();
             if (data.success) {

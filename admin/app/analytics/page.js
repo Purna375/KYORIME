@@ -23,7 +23,14 @@ export default function AnalyticsPage() {
     useEffect(() => {
         const fetchAnalytics = async () => {
             try {
-                const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/admin/analytics`);
+                const token = localStorage.getItem('adminToken');
+                const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/admin/analytics`, {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    cache: 'no-store'
+                });
                 const result = await res.json();
                 if (result.success) {
                     setData(result.data);
@@ -35,6 +42,23 @@ export default function AnalyticsPage() {
             }
         };
         fetchAnalytics();
+        const handleFocus = () => fetchAnalytics();
+        const handleVisibilityChange = () => {
+            if (document.visibilityState === 'visible') {
+                fetchAnalytics();
+            }
+        };
+        const handleRealtimeEvent = () => fetchAnalytics();
+
+        window.addEventListener('focus', handleFocus);
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+        window.addEventListener('admin-realtime-event', handleRealtimeEvent);
+
+        return () => {
+            window.removeEventListener('focus', handleFocus);
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+            window.removeEventListener('admin-realtime-event', handleRealtimeEvent);
+        };
     }, []);
 
     if (loading) return (

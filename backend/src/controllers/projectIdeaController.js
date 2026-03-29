@@ -1,5 +1,7 @@
 const { generateContent } = require('../services/geminiService');
 const logger = require('../utils/logger');
+const { supabaseAdmin } = require('../config/supabase');
+const { sendEmail } = require('../services/emailService');
 
 const generateProjectIdeas = async (req, res) => {
   try {
@@ -83,6 +85,29 @@ Example format:
     }
 
     logger.info(`Generated ${projectIdeas.length} project ideas for skill level: ${skillLevel}`);
+
+    // Send project ideas generated email (best effort)
+    try {
+      const userId = req.user?.id || req.user?.userId;
+      if (userId) {
+        const { data: user } = await supabaseAdmin
+          .from('users')
+          .select('email, full_name')
+          .eq('id', userId)
+          .single();
+
+        if (user?.email) {
+          await sendEmail(user.email, 'projectIdeasGenerated', {
+            full_name: user.full_name,
+            count: projectIdeas.length,
+            domain: interests,
+            topTitle: projectIdeas[0]?.projectTitle || projectIdeas[0]?.title || null,
+          });
+        }
+      }
+    } catch (emailError) {
+      logger.warn('Failed to send project ideas generated email:', emailError);
+    }
 
     return res.status(200).json({
       success: true,

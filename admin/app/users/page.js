@@ -30,6 +30,23 @@ export default function UsersPage() {
 
     useEffect(() => {
         fetchUsers();
+        const handleFocus = () => fetchUsers();
+        const handleVisibilityChange = () => {
+            if (document.visibilityState === 'visible') {
+                fetchUsers();
+            }
+        };
+        const handleRealtimeEvent = () => fetchUsers();
+
+        window.addEventListener('focus', handleFocus);
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+        window.addEventListener('admin-realtime-event', handleRealtimeEvent);
+
+        return () => {
+            window.removeEventListener('focus', handleFocus);
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+            window.removeEventListener('admin-realtime-event', handleRealtimeEvent);
+        };
     }, []);
 
     const fetchUsers = async () => {
@@ -37,7 +54,8 @@ export default function UsersPage() {
         const token = localStorage.getItem('adminToken');
         try {
             const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/admin/users`, {
-                headers: { 'Authorization': `Bearer ${token}` }
+                headers: { 'Authorization': `Bearer ${token}` },
+                cache: 'no-store'
             });
             const data = await res.json();
             if (data.success) {

@@ -1,6 +1,7 @@
 const cron = require('node-cron');
 const { supabaseAdmin } = require('../src/config/supabase');
-const { sendEmail, sendBulkEmails } = require('./emailService');
+const { sendEmail, sendBulkEmails } = require('../src/services/emailService');
+const { emitPlacementOfficerEvent } = require('../src/services/placementOfficerEvents');
 
 // Competition reminder and status update jobs
 class CronService {
@@ -34,7 +35,111 @@ class CronService {
             })
         );
 
+        // Run every hour - send placement officer announcement reminders
+        this.jobs.push(
+            cron.schedule('0 * * * *', async () => {
+                await this.sendOfficerAnnouncementReminders();
+            })
+        );
+
         console.log('✅ Cron jobs started successfully');
+    }
+
+    // Send scheduled officer announcement reminders every 24h until expiry
+    async sendOfficerAnnouncementReminders() {
+        try {
+            const now = new Date();
+            const nowIso = now.toISOString();
+
+            const { data: dueAnnouncements, error } = await supabaseAdmin
+                .from('officer_announcements')
+                .select('id, college_name, title, message, priority, scheduled_at, expires_at, status')
+                .eq('status', 'published')
+                .lte('scheduled_at', nowIso)
+                .or(`expires_at.is.null,expires_at.gt.${nowIso}`);
+
+            if (error) {
+                console.error('❌ Error fetching due officer reminders:', error);
+                return;
+            }
+
+            if (!dueAnnouncements || dueAnnouncements.length === 0) {
+                return;
+            }
+
+            for (const announcement of dueAnnouncements) {
+                try {
+                    const { data: students, error: studentsError } = await supabaseAdmin
+                        .from('user_profiles')
+                        .select('id, full_name, email')
+                        .ilike('college_name', announcement.college_name)
+                        .eq('role', 'student')
+                        .not('id', 'is', null);
+
+                    if (studentsError) {
+                        console.error('❌ Error fetching students for reminder:', studentsError);
+                        continue;
+                    }
+
+                    const recipients = students || [];
+                    if (recipients.length > 0) {
+                        const notifications = recipients.map((student) => ({
+                            user_id: student.id,
+                            type: 'officer_announcement_reminder',
+                            title: `⏰ Reminder: ${announcement.title}`,
+                            message: announcement.message,
+                            priority: announcement.priority || 'normal'
+                        }));
+
+                        await supabaseAdmin
+                            .from('user_notifications')
+                            .insert(notifications);
+
+                        const emailRecipients = recipients.filter((student) => !!student.email);
+                        if (emailRecipients.length > 0) {
+                            await sendBulkEmails(
+                                emailRecipients,
+                                'officerAnnouncement',
+                                (student) => ({
+                                    ...student,
+                                    announcement: {
+                                        title: `Reminder: ${announcement.title}`,
+                                        message: announcement.message,
+                                        priority: announcement.priority || 'normal'
+                                    },
+                                    officerName: 'Placement Officer',
+                                    collegeName: announcement.college_name
+                                })
+                            );
+                        }
+                    }
+
+                    const nextReminderAt = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+                    const expiresAt = announcement.expires_at ? new Date(announcement.expires_at) : null;
+                    const nextScheduled = expiresAt && nextReminderAt > expiresAt ? null : nextReminderAt.toISOString();
+
+                    await supabaseAdmin
+                        .from('officer_announcements')
+                        .update({
+                            scheduled_at: nextScheduled,
+                            status: expiresAt && expiresAt <= now ? 'expired' : 'published'
+                        })
+                        .eq('id', announcement.id);
+
+                    emitPlacementOfficerEvent('announcement-reminder-sent', {
+                        college: announcement.college_name,
+                        announcementId: announcement.id,
+                        recipients: recipients.length
+                    });
+
+                    console.log(`✅ Reminder sent for officer announcement ${announcement.id} to ${recipients.length} students`);
+                } catch (announcementError) {
+                    console.error(`❌ Error processing officer reminder ${announcement.id}:`, announcementError);
+                }
+            }
+        } catch (error) {
+            console.error('❌ Error in sendOfficerAnnouncementReminders:', error);
+        }
     }
 
     // Stop all cron jobs

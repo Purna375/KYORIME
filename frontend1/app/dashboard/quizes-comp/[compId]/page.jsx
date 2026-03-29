@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -35,6 +35,10 @@ const AssessmentPage = () => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
     const [showSubmitModal, setShowSubmitModal] = useState(false);
     const [assessmentStatus, setAssessmentStatus] = useState("pre-start"); // pre-start, active, submitted, timeout
+    const [submitting, setSubmitting] = useState(false);
+    const [isDisqualified, setIsDisqualified] = useState(false);
+    const [violationReason, setViolationReason] = useState("");
+    const strictViolationRef = useRef(false);
 
     // Fetch competition data
     useEffect(() => {
@@ -81,10 +85,87 @@ const AssessmentPage = () => {
         setAssessmentStatus("active");
     };
 
+    // Enter fullscreen and lock scroll while assessment is active
+    useEffect(() => {
+        const enterFullscreen = async () => {
+            try {
+                if (document.documentElement.requestFullscreen) {
+                    await document.documentElement.requestFullscreen();
+                }
+            } catch (err) {
+                console.log('Fullscreen request failed:', err);
+            }
+        };
+
+        if (assessmentStatus === 'active') {
+            enterFullscreen();
+            document.body.style.overflow = 'hidden';
+        }
+
+        return () => {
+            document.body.style.overflow = '';
+            if (document.fullscreenElement) {
+                document.exitFullscreen().catch(() => { });
+            }
+        };
+    }, [assessmentStatus]);
+
     const handleAutoSubmit = () => {
         setAssessmentStatus("timeout");
         submitAssessment();
     };
+
+    const triggerStrictViolation = (reason) => {
+        if (assessmentStatus !== 'active' || submitting || strictViolationRef.current) {
+            return;
+        }
+
+        strictViolationRef.current = true;
+        setIsDisqualified(true);
+        setViolationReason(reason);
+        toast.error(`Rule violation detected: ${reason}. Score will be 0.`);
+        submitAssessment({ forceZero: true, reason });
+    };
+
+    // Monitor strict assessment rules
+    useEffect(() => {
+        if (assessmentStatus !== 'active') return;
+
+        const handleFullscreenChange = () => {
+            if (!document.fullscreenElement) {
+                triggerStrictViolation('Fullscreen mode was exited');
+            }
+        };
+
+        const handleVisibilityChange = () => {
+            if (document.visibilityState === 'hidden') {
+                triggerStrictViolation('Tab/window switching was detected');
+            }
+        };
+
+        const handleWindowBlur = () => {
+            triggerStrictViolation('Window focus was lost');
+        };
+
+        const handleBeforeUnload = (event) => {
+            if (assessmentStatus === 'active' && !submitting) {
+                event.preventDefault();
+                event.returnValue = '';
+            }
+        };
+
+        document.addEventListener('fullscreenchange', handleFullscreenChange);
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+        window.addEventListener('blur', handleWindowBlur);
+        window.addEventListener('beforeunload', handleBeforeUnload);
+
+        return () => {
+            document.removeEventListener('fullscreenchange', handleFullscreenChange);
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+            window.removeEventListener('blur', handleWindowBlur);
+            window.removeEventListener('beforeunload', handleBeforeUnload);
+        };
+    }, [assessmentStatus, submitting]);
 
     const handleAnswerSelect = (questionId, answer) => {
         setUserAnswers((prev) => ({
@@ -93,18 +174,28 @@ const AssessmentPage = () => {
         }));
     };
 
-    const submitAssessment = async () => {
+    const submitAssessment = async (options = {}) => {
+        if (submitting) return;
+
         try {
+            setSubmitting(true);
             setAssessmentStatus("submitted");
+
+            const forceZero = options.forceZero || strictViolationRef.current || isDisqualified;
+            const reason = options.reason || violationReason;
 
             const totalTimeStored = (competition.sections?.reduce((acc, sec) => acc + (sec.duration || 30), 0) || 60) * 60;
             const timeTakenValue = totalTimeStored - timeLeft;
+            const answersToSubmit = forceZero ? {} : userAnswers;
 
-            console.log("Submitting answers:", userAnswers);
-            const result = await competitionApi.submitCompetition(compId, userAnswers, timeTakenValue);
+            console.log("Submitting answers:", answersToSubmit);
+            const result = await competitionApi.submitCompetition(compId, answersToSubmit, timeTakenValue);
 
             if (result.success) {
                 console.log("Submission successful:", result.data);
+                if (forceZero) {
+                    toast.warning(`Assessment disqualified. Score is 0. ${reason || ''}`.trim());
+                }
             } else {
                 throw new Error(result.message || "Submission failed");
             }
@@ -116,6 +207,7 @@ const AssessmentPage = () => {
             console.error("Error submitting assessment:", err);
             toast.error("Failed to submit assessment. Please try again or contact support.");
             setAssessmentStatus("active"); // Allow retry
+            setSubmitting(false);
         }
     };
 
@@ -203,7 +295,8 @@ const AssessmentPage = () => {
                                 <li>• Once you start, the timer cannot be paused.</li>
                                 <li>• You can switch between questions within a section.</li>
                                 <li>• Coding problems require passing all test cases for full marks.</li>
-                                <li>• Do not refresh or close the tab during the assessment.</li>
+                                <li>• Do not refresh, switch tabs, or exit fullscreen during the assessment.</li>
+                                <li>• Any rule violation leads to automatic submission with score 0.</li>
                             </ul>
                         </div>
                     </div>
@@ -283,6 +376,11 @@ const AssessmentPage = () => {
                             </button>
                         ))}
                     </div>
+                    {isDisqualified && (
+                        <div className="px-3 py-1.5 rounded-lg border border-red-500/40 bg-red-500/10 text-red-400 text-xs font-bold uppercase tracking-wider">
+                            Disqualified
+                        </div>
+                    )}
                     <button
                         onClick={() => setShowSubmitModal(true)}
                         className="flex items-center gap-2 px-4 py-2 bg-red-500/10 text-red-500 border border-red-500/20 rounded-lg hover:bg-red-500 hover:text-white transition-all text-sm font-bold"

@@ -788,6 +788,38 @@ const templates = {
         `
     }),
 
+    dailyTaskCompleted: (userData, taskData) => ({
+        subject: `✅ Task Completed - ${taskData.title || 'Daily Task'}`,
+        html: `
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f5f5f5;">
+                <div style="background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); padding: 30px; border-radius: 10px 10px 0 0; text-align: center;">
+                    <h1 style="color: white; margin: 0; font-size: 28px;">✅ Task Completed!</h1>
+                </div>
+                <div style="background: white; padding: 30px; border-radius: 0 0 10px 10px;">
+                    <h2 style="color: #333;">Great work, ${userData.full_name || 'there'}! 🎯</h2>
+                    <p style="color: #666; line-height: 1.6;">
+                        You completed: <strong>${taskData.title || 'Daily Task'}</strong>
+                    </p>
+                    <p style="color: #666; line-height: 1.6;">
+                        Keep your consistency streak going and finish more tasks to boost your readiness score.
+                    </p>
+                    <div style="text-align: center; margin: 30px 0;">
+                        <a href="${process.env.FRONTEND_URL}/dashboard" 
+                           style="background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); 
+                                  color: white; 
+                                  padding: 14px 32px; 
+                                  text-decoration: none; 
+                                  border-radius: 6px; 
+                                  display: inline-block;
+                                  font-weight: bold;">
+                            Open Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        `
+    }),
+
     // Job readiness assessment complete
     assessmentComplete: (userData, assessmentData) => ({
         subject: `📊 Assessment Complete - Job Readiness`,
@@ -822,6 +854,113 @@ const templates = {
                             View Detailed Report
                         </a>
                     </div>
+                </div>
+            </div>
+        `
+    }),
+
+    projectIdeasGenerated: (userData, ideasData) => ({
+        subject: `💡 Your Project Ideas Are Ready`,
+        html: `
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f5f5f5;">
+                <div style="background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%); padding: 30px; border-radius: 10px 10px 0 0; text-align: center;">
+                    <h1 style="color: white; margin: 0; font-size: 28px;">💡 Ideas Generated!</h1>
+                </div>
+                <div style="background: white; padding: 30px; border-radius: 0 0 10px 10px;">
+                    <h2 style="color: #333;">Hi ${userData.full_name || 'there'}! 👋</h2>
+                    <p style="color: #666; line-height: 1.6;">
+                        We generated <strong>${ideasData.ideasCount || 0} project ideas</strong> for your <strong>${ideasData.skillLevel || 'selected'}</strong> level.
+                    </p>
+                    <p style="color: #666; line-height: 1.6;">
+                        Interests: ${ideasData.interests || 'N/A'}
+                    </p>
+                    <div style="text-align: center; margin: 30px 0;">
+                        <a href="${process.env.FRONTEND_URL}/dashboard/ai-tools/project-idea-generator" 
+                           style="background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%); 
+                                  color: white; 
+                                  padding: 14px 32px; 
+                                  text-decoration: none; 
+                                  border-radius: 6px; 
+                                  display: inline-block;
+                                  font-weight: bold;">
+                            View Ideas
+                        </a>
+                    </div>
+                </div>
+            </div>
+        `
+    }),
+
+    resumeReadinessAnalyzed: (userData, analysisData) => ({
+        subject: `📈 Resume Readiness Report Ready`,
+        html: `
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f5f5f5;">
+                <div style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); padding: 30px; border-radius: 10px 10px 0 0; text-align: center;">
+                    <h1 style="color: white; margin: 0; font-size: 28px;">📈 Report Generated</h1>
+                </div>
+                <div style="background: white; padding: 30px; border-radius: 0 0 10px 10px;">
+                    <h2 style="color: #333;">Hi ${userData.full_name || 'there'}! 👋</h2>
+                    <p style="color: #666; line-height: 1.6;">
+                        Your resume has been analyzed for the role: <strong>${analysisData.role || 'Target Role'}</strong>
+                    </p>
+                    <p style="color: #666; line-height: 1.6;">
+                        Readiness Score: <strong>${analysisData.score || 0}</strong>
+                    </p>
+                    <div style="text-align: center; margin: 30px 0;">
+                        <a href="${process.env.FRONTEND_URL}/dashboard/ai-tools/resume-readiness" 
+                           style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); 
+                                  color: white; 
+                                  padding: 14px 32px; 
+                                  text-decoration: none; 
+                                  border-radius: 6px; 
+                                  display: inline-block;
+                                  font-weight: bold;">
+                            View Report
+                        </a>
+                    </div>
+                </div>
+            </div>
+        `
+    }),
+
+    competitionSubmissionReceived: (userData, submissionData) => ({
+        subject: `📨 Competition Submission Received`,
+        html: `
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f5f5f5;">
+                <div style="background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%); padding: 30px; border-radius: 10px 10px 0 0; text-align: center;">
+                    <h1 style="color: white; margin: 0; font-size: 28px;">📨 Submission Received</h1>
+                </div>
+                <div style="background: white; padding: 30px; border-radius: 0 0 10px 10px;">
+                    <h2 style="color: #333;">Hi ${userData.full_name || 'there'}! 👋</h2>
+                    <p style="color: #666; line-height: 1.6;">
+                        Your responses for <strong>${submissionData.competitionTitle || 'Competition'}</strong> were submitted successfully.
+                    </p>
+                    <p style="color: #666; line-height: 1.6;">
+                        Score: <strong>${submissionData.totalScore || 0}/${submissionData.totalPossibleScore || 0}</strong>
+                    </p>
+                    <p style="color: #666; line-height: 1.6;">
+                        Time Taken: <strong>${submissionData.timeTaken || 0} seconds</strong>
+                    </p>
+                </div>
+            </div>
+        `
+    }),
+
+    competitionRegistrationCancelled: (userData, cancelData) => ({
+        subject: `❌ Competition Registration Cancelled`,
+        html: `
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f5f5f5;">
+                <div style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); padding: 30px; border-radius: 10px 10px 0 0; text-align: center;">
+                    <h1 style="color: white; margin: 0; font-size: 28px;">❌ Registration Cancelled</h1>
+                </div>
+                <div style="background: white; padding: 30px; border-radius: 0 0 10px 10px;">
+                    <h2 style="color: #333;">Hi ${userData.full_name || 'there'}! 👋</h2>
+                    <p style="color: #666; line-height: 1.6;">
+                        Your registration for <strong>${cancelData.competitionTitle || 'Competition'}</strong> has been cancelled.
+                    </p>
+                    <p style="color: #666; line-height: 1.6;">
+                        Reason: <strong>${cancelData.reason || 'User requested cancellation'}</strong>
+                    </p>
                 </div>
             </div>
         `
@@ -1074,13 +1213,218 @@ const templates = {
                 </div>
             </div>
         `
+    }),
+
+    // Placement Officer Announcement to Students
+    officerAnnouncement: (data) => ({
+        subject: `📢 ${data.announcement.priority === 'urgent' ? '🚨 URGENT: ' : data.announcement.priority === 'high' ? '⚠️ IMPORTANT: ' : ''}${data.announcement.title}`,
+        html: `
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f5f5f5;">
+                <div style="background: linear-gradient(135deg, ${
+                    data.announcement.priority === 'urgent' ? '#DC2626 0%, #991B1B 100%' :
+                    data.announcement.priority === 'high' ? '#F59E0B 0%, #D97706 100%' :
+                    '#3B82F6 0%, #2563EB 100%'
+                }); padding: 30px; border-radius: 10px 10px 0 0; text-align: center;">
+                    <h1 style="color: white; margin: 0; font-size: 28px;">📢 College Announcement</h1>
+                    <p style="color: white; opacity: 0.9; margin: 10px 0 0 0;">${data.collegeName}</p>
+                </div>
+                <div style="background: white; padding: 30px; border-radius: 0 0 10px 10px;">
+                    <h2 style="color: #333;">Hi ${data.full_name || 'Student'}! 👋</h2>
+                    
+                    ${data.announcement.priority === 'urgent' || data.announcement.priority === 'high' ? `
+                        <div style="background: ${data.announcement.priority === 'urgent' ? '#fee2e2' : '#fef3c7'}; padding: 15px; border-radius: 8px; margin: 20px 0; border-left: 4px solid ${data.announcement.priority === 'urgent' ? '#DC2626' : '#F59E0B'};">
+                            <p style="color: ${data.announcement.priority === 'urgent' ? '#991b1b' : '#92400e'}; margin: 0; font-weight: bold; font-size: 14px;">
+                                ${data.announcement.priority === 'urgent' ? '🚨 URGENT ANNOUNCEMENT' : '⚠️ IMPORTANT ANNOUNCEMENT'}
+                            </p>
+                        </div>
+                    ` : ''}
+                    
+                    <p style="color: #666; line-height: 1.6;">
+                        Your Placement Officer, <strong>${data.officerName}</strong>, has sent you an important announcement:
+                    </p>
+                    
+                    <div style="background: #f9fafb; padding: 25px; border-radius: 8px; margin: 25px 0; border-left: 4px solid ${
+                        data.announcement.priority === 'urgent' ? '#DC2626' :
+                        data.announcement.priority === 'high' ? '#F59E0B' :
+                        '#3B82F6'
+                    };">
+                        <h3 style="color: #111827; margin-top: 0; margin-bottom: 15px; font-size: 20px;">${data.announcement.title}</h3>
+                        <div style="color: #374151; line-height: 1.8; white-space: pre-wrap; font-size: 15px;">
+                            ${data.announcement.message}
+                        </div>
+                    </div>
+                    
+                    <p style="color: #666; font-size: 14px; margin-top: 25px;">
+                        <strong>From:</strong> ${data.officerName}<br>
+                        <strong>College:</strong> ${data.collegeName}<br>
+                        <strong>Priority:</strong> <span style="color: ${
+                            data.announcement.priority === 'urgent' ? '#DC2626' :
+                            data.announcement.priority === 'high' ? '#F59E0B' :
+                            data.announcement.priority === 'low' ? '#6B7280' :
+                            '#3B82F6'
+                        }; font-weight: bold; text-transform: uppercase;">${data.announcement.priority}</span>
+                    </p>
+                    
+                    <div style="text-align: center; margin: 30px 0;">
+                        <a href="${process.env.FRONTEND_URL || 'http://localhost:3000'}/dashboard" 
+                           style="background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%); 
+                                  color: white; 
+                                  padding: 15px 40px; 
+                                  text-decoration: none; 
+                                  border-radius: 5px; 
+                                  display: inline-block;
+                                  font-weight: bold;">
+                            Open Dashboard
+                        </a>
+                    </div>
+                    
+                    <p style="color: #999; font-size: 12px; margin-top: 30px; border-top: 1px solid #eee; padding-top: 20px;">
+                        This announcement was sent by your college placement officer. For questions, please contact your placement cell directly.
+                    </p>
+                </div>
+                <div style="text-align: center; padding: 20px; color: #999; font-size: 12px;">
+                    <p style="margin: 0;">This is an automated email from Kyorime Platform</p>
+                    <p style="margin: 5px 0 0 0;">Please do not reply to this email</p>
+                </div>
+            </div>
+        `
     })
 };
 
 // Main email sending function
 const sendEmail = async (to, template, data) => {
     try {
-        const emailContent = templates[template](data);
+        const templateFn = templates[template];
+        if (typeof templateFn !== 'function') {
+            throw new Error(`Unknown email template: ${template}`);
+        }
+
+        const payloadData = data || {};
+        const userData = {
+            ...payloadData,
+            email: payloadData.email || to,
+            full_name: payloadData.full_name || payloadData.userName || payloadData.name || 'there'
+        };
+
+        let templatePayload = payloadData;
+        let templateExtra = undefined;
+
+        switch (template) {
+            case 'competitionRegistration':
+            case 'competitionReminder24h':
+            case 'competitionReminder1h':
+            case 'competitionLive':
+                templatePayload = payloadData.competition || payloadData;
+                break;
+            case 'competitionResults':
+                templatePayload = payloadData.competition || payloadData;
+                templateExtra = payloadData.userResults || payloadData.result || payloadData;
+                break;
+            case 'competitionAnnouncement':
+                templatePayload = payloadData.competition || payloadData;
+                templateExtra = payloadData.announcement || payloadData;
+                break;
+            case 'competitionDisqualified':
+                templatePayload = payloadData.competition || payloadData;
+                templateExtra = payloadData.reason || payloadData.disqualificationReason || 'No reason provided';
+                break;
+            case 'interviewComplete':
+                templatePayload = payloadData.interviewData || {
+                    id: payloadData.interviewId || payloadData.id,
+                    role: payloadData.role,
+                    duration: payloadData.duration,
+                    questionsCount: payloadData.questionsAnswered || payloadData.questionsCount,
+                    score: payloadData.overallScore || payloadData.score
+                };
+                break;
+            case 'quizComplete':
+                templatePayload = payloadData.quizData || {
+                    id: payloadData.quizId || payloadData.id,
+                    title: payloadData.quizTitle || payloadData.title || 'Quiz',
+                    score: payloadData.score || 0,
+                    totalQuestions: payloadData.totalQuestions || payloadData.total || 0
+                };
+                break;
+            case 'resumeGenerated':
+                templatePayload = payloadData.resumeData || {
+                    id: payloadData.resumeId || payloadData.id,
+                    title: payloadData.resumeTitle || payloadData.title,
+                    template: payloadData.templateName || payloadData.template,
+                    format: payloadData.format
+                };
+                break;
+            case 'coverLetterGenerated':
+                templatePayload = payloadData.coverLetterData || {
+                    id: payloadData.coverLetterId || payloadData.id,
+                    company: payloadData.companyName || payloadData.company,
+                    position: payloadData.jobTitle || payloadData.position,
+                    tone: payloadData.tone
+                };
+                break;
+            case 'codingSubmission':
+                templatePayload = payloadData.submissionData || {
+                    problemId: payloadData.problemId,
+                    problemTitle: payloadData.problemTitle,
+                    status: payloadData.status,
+                    passedTests: payloadData.passedTests,
+                    totalTests: payloadData.totalTests,
+                    executionTime: payloadData.executionTime
+                };
+                break;
+            case 'courseEnrollment':
+            case 'courseCompletion':
+                templatePayload = payloadData.courseData || {
+                    id: payloadData.courseId || payloadData.id,
+                    title: payloadData.courseTitle || payloadData.title,
+                    lessonsCount: payloadData.lessonCount || payloadData.lessonsCount,
+                    duration: payloadData.duration,
+                    level: payloadData.level,
+                    completedDate: payloadData.completedDate
+                };
+                break;
+            case 'lessonComplete':
+                templatePayload = payloadData.lessonData || payloadData;
+                break;
+            case 'presentationGenerated':
+                templatePayload = payloadData.presentationData || {
+                    id: payloadData.presentationId || payloadData.id,
+                    topic: payloadData.presentationTitle || payloadData.topic,
+                    slideCount: payloadData.slideCount,
+                    style: payloadData.theme || payloadData.style
+                };
+                break;
+            case 'dailyTaskReminder':
+                templatePayload = payloadData.tasksData || {
+                    pendingCount: payloadData.pendingCount,
+                    tasks: payloadData.tasks || []
+                };
+                break;
+            case 'assessmentComplete':
+                templatePayload = payloadData.assessmentData || {
+                    id: payloadData.assessmentId || payloadData.id,
+                    score: payloadData.score,
+                    level: payloadData.level
+                };
+                break;
+            case 'skillCertification':
+                templatePayload = payloadData.skillData || payloadData;
+                break;
+            case 'portfolioCreated':
+                templatePayload = payloadData.portfolioData || payloadData;
+                break;
+            case 'profileUpdated':
+                templatePayload = payloadData.changes || payloadData;
+                break;
+            default:
+                templatePayload = payloadData;
+                break;
+        }
+
+        const emailContent = templateFn.length >= 3
+            ? templateFn(userData, templatePayload, templateExtra)
+            : templateFn.length === 2
+                ? templateFn(userData, templatePayload)
+                : templateFn(userData);
         
         const mailOptions = {
             from: `"Kyorime" <${process.env.SMTP_USER}>`,

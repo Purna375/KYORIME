@@ -119,7 +119,7 @@ const codingPracticeAPI = {
      * @returns {Promise<Object>} User progress data
      */
     async getProgress() {
-        const response = await apiClient.get('/coding-practice/progress');
+        const response = await apiClient.get('/coding-practice/progress', { suppressErrorLog: true });
         return response;
     },
 

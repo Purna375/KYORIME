@@ -1566,8 +1566,8 @@ function Dashboard() {
           {/* Sidebar - Column 3 */}
           <div className="lg:col-span-1 space-y-6">
 
-            {/* Unified Leaderboard */}
-            <motion.div
+            {/* Unified Leaderboard (hidden for now; kept for future implementation) */}
+            {false && (<motion.div
               className="bg-gradient-to-br from-neutral-800/60 to-neutral-900/60 backdrop-blur-sm rounded-xl border border-neutral-700 shadow-lg overflow-hidden"
               variants={itemVariants}
             >
@@ -1751,7 +1751,7 @@ function Dashboard() {
                   </motion.div>
                 )}
               </div>
-            </motion.div>
+            </motion.div>)}
             {/* AI Tasks (Redesigned) */}
             <motion.div
               className="bg-neutral-900/60 backdrop-blur-md rounded-2xl p-6 border border-white/5 shadow-xl flex flex-col h-[500px]"

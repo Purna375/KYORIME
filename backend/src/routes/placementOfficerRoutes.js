@@ -7,6 +7,7 @@ const { authenticate } = require('../middleware/auth');
  * Public Placement Officer Routes
  */
 router.post('/login', placementOfficerController.login);
+router.get('/events', placementOfficerController.subscribeOfficerEvents);
 
 /**
  * Protected Placement Officer Routes (Require Officer Token)
@@ -30,5 +31,10 @@ router.post('/announcements', placementOfficerController.createAnnouncement);
 router.get('/profile', placementOfficerController.getProfile);
 router.put('/profile', placementOfficerController.updateProfile);
 router.put('/profile/password', placementOfficerController.changePassword);
+
+// Reports
+router.post('/reports/generate', placementOfficerController.generateReport);
+router.get('/reports/history', placementOfficerController.getReportHistory);
+router.get('/reports/:id', placementOfficerController.getReportDetails);
 
 module.exports = router;

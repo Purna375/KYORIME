@@ -5,7 +5,7 @@ const dailyTaskAPI = {
      * Get today's generated tasks
      */
     async getTasks() {
-        const response = await apiClient.get('/daily-tasks');
+        const response = await apiClient.get('/daily-tasks', { suppressErrorLog: true });
         return response;
     },
 
@@ -13,7 +13,7 @@ const dailyTaskAPI = {
      * Force generate new tasks for today
      */
     async generateTasks() {
-        const response = await apiClient.post('/daily-tasks/generate', {});
+        const response = await apiClient.post('/daily-tasks/generate', {}, { suppressErrorLog: true });
         return response;
     },
 

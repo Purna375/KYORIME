@@ -3,6 +3,7 @@ const geminiService = require('../services/geminiService');
 const pdfParse = require('pdf-parse');
 const logger = require('../utils/logger');
 const fs = require('fs');
+const { sendEmail } = require('../services/emailService');
 
 /**
  * Analyze a resume for readiness
@@ -75,6 +76,26 @@ const analyzeResumeCompliance = async (req, res) => {
             if (dbError.code === '42P01') {
                 logger.warn('Table not found, continuing without persistence');
             }
+        }
+
+        // Send resume readiness analysis email (best effort)
+        try {
+            const { data: user } = await supabaseAdmin
+                .from('users')
+                .select('email, full_name')
+                .eq('id', userId)
+                .single();
+
+            if (user?.email) {
+                await sendEmail(user.email, 'resumeReadinessAnalyzed', {
+                    full_name: user.full_name,
+                    score: analysis.score,
+                    role: role,
+                    ats: analysis.ats_compatibility,
+                });
+            }
+        } catch (emailError) {
+            console.error('Failed to send resume readiness analyzed email:', emailError);
         }
 
         res.json({

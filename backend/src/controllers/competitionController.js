@@ -2,6 +2,7 @@ const { supabaseAdmin } = require('../config/supabase');
 const { groq } = require('../config/groq');
 const { v4: uuidv4 } = require('uuid');
 const { sendEmail, sendBulkEmails } = require('../services/emailService');
+const { emitAdminEvent } = require('../services/adminEvents');
 
 const generateSectionContent = async (section) => {
     try {
@@ -130,6 +131,11 @@ const createCompetition = async (req, res) => {
 
             if (sectionError) throw sectionError;
         }
+
+        emitAdminEvent('competition-created', {
+            competitionId: competitionData.id,
+            title: competitionData.title
+        });
 
         res.status(201).json({
             success: true,
@@ -420,6 +426,8 @@ const publishCompetition = async (req, res) => {
 
         if (error) throw error;
 
+        emitAdminEvent('competition-published', { competitionId: compId });
+
         res.status(200).json({
             success: true,
             message: "Competition is now live"
@@ -508,6 +516,33 @@ const submitCompetition = async (req, res) => {
 
         if (subError) throw subError;
 
+        // Send submission confirmation email (best effort)
+        try {
+            const [{ data: user }, { data: competition }] = await Promise.all([
+                supabaseAdmin
+                    .from('users')
+                    .select('email, full_name')
+                    .eq('id', userId)
+                    .single(),
+                supabaseAdmin
+                    .from('competitions')
+                    .select('title')
+                    .eq('id', compId)
+                    .single()
+            ]);
+
+            if (user?.email) {
+                await sendEmail(user.email, 'competitionSubmissionReceived', {
+                    full_name: user.full_name,
+                    competitionTitle: competition?.title || 'Competition',
+                    score: totalScore,
+                    submittedAt: submission.submitted_at
+                });
+            }
+        } catch (emailError) {
+            console.error('[Submission] Failed to send submission confirmation email:', emailError);
+        }
+
         res.status(200).json({
             success: true,
             data: {
@@ -516,6 +551,12 @@ const submitCompetition = async (req, res) => {
                 totalPossibleScore,
                 message: "Competition submitted successfully"
             }
+        });
+
+        emitAdminEvent('competition-submission-received', {
+            competitionId: compId,
+            userId,
+            submissionId: submission.id
         });
 
     } catch (error) {
@@ -669,6 +710,12 @@ const registerForCompetition = async (req, res) => {
             }
         });
 
+        emitAdminEvent('competition-registration-created', {
+            competitionId,
+            userId,
+            registrationId: registration.id
+        });
+
     } catch (error) {
         console.error('[Registration] Error:', error);
         res.status(500).json({
@@ -745,9 +792,33 @@ const cancelRegistration = async (req, res) => {
                 message: `Your registration for ${competition.title} has been cancelled.`
             });
 
+        // 4. Send cancellation email (best effort)
+        try {
+            const { data: userData } = await supabaseAdmin
+                .from('users')
+                .select('email, full_name')
+                .eq('id', userId)
+                .single();
+
+            if (userData?.email) {
+                await sendEmail(userData.email, 'competitionRegistrationCancelled', {
+                    full_name: userData.full_name,
+                    competitionTitle: competition.title,
+                    reason: reason || 'User requested cancellation'
+                });
+            }
+        } catch (emailError) {
+            console.error('[Cancel Registration] Failed to send cancellation email:', emailError);
+        }
+
         res.status(200).json({
             success: true,
             message: 'Registration cancelled successfully'
+        });
+
+        emitAdminEvent('competition-registration-cancelled', {
+            competitionId,
+            userId
         });
 
     } catch (error) {
@@ -1078,6 +1149,11 @@ const createAnnouncement = async (req, res) => {
             throw createError;
         }
 
+        emitAdminEvent('competition-announcement-created', {
+            competitionId,
+            announcementId: announcement.id
+        });
+
         // 3. If send_notification is true, notify all registered participants
         if (send_notification) {
             const { data: registrations } = await supabaseAdmin
@@ -1218,6 +1294,11 @@ const broadcastNotification = async (req, res) => {
 
         if (notifyError) throw notifyError;
 
+        emitAdminEvent('competition-broadcast-sent', {
+            competitionId,
+            recipients: registrations.length
+        });
+
         res.json({
             success: true,
             message: `Notification sent to ${registrations.length} participants`,
@@ -1341,6 +1422,12 @@ const updateRegistrationStatus = async (req, res) => {
             data: updated
         });
 
+        emitAdminEvent('competition-registration-updated', {
+            competitionId,
+            registrationId,
+            status
+        });
+
     } catch (error) {
         console.error('[Update Registration Status] Error:', error);
         res.status(500).json({
@@ -1429,6 +1516,11 @@ const submitResults = async (req, res) => {
             .select();
 
         if (insertError) throw insertError;
+
+        emitAdminEvent('competition-results-submitted', {
+            competitionId,
+            resultCount: insertedResults?.length || 0
+        });
 
         // 4. Update registration status to 'participated'
         await supabaseAdmin
@@ -1522,6 +1614,11 @@ const getLeaderboard = async (req, res) => {
 
         if (error) throw error;
 
+        emitAdminEvent('competition-announcement-deleted', {
+            competitionId,
+            announcementId
+        });
+
         res.json({
             success: true,
             data: results || []
@@ -1610,6 +1707,8 @@ const deleteCompetition = async (req, res) => {
         if (deleteError) throw deleteError;
 
         logger.info(`Competition ${competitionId} deleted successfully`);
+
+        emitAdminEvent('competition-deleted', { competitionId });
 
         res.json({
             success: true,
@@ -1708,6 +1807,11 @@ const endCompetition = async (req, res) => {
         }
 
         logger.info(`Competition ${competitionId} ended manually`);
+
+        emitAdminEvent('competition-ended', {
+            competitionId,
+            submissions: submissions?.length || 0
+        });
 
         res.json({
             success: true,

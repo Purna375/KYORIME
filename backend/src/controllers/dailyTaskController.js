@@ -1,4 +1,5 @@
 const { supabaseAdmin } = require('../config/supabase');
+const { sendEmail } = require('../services/emailService');
 
 // Helper to pick random items from an array
 const pickRandom = (arr, count) => {
@@ -11,6 +12,26 @@ const getDailyTasks = async (req, res) => {
     try {
         const userId = req.user.id; // From auth middleware
         const today = new Date().toISOString().split('T')[0];
+
+        // Check if user profile exists first
+        const { data: userProfile, error: profileError } = await supabaseAdmin
+            .from('user_profiles')
+            .select('id')
+            .eq('id', userId)
+            .single();
+
+        if (profileError && profileError.code !== 'PGRST116') {
+            throw profileError;
+        }
+
+        if (!userProfile) {
+            // User profile doesn't exist yet - return empty tasks gracefully
+            return res.status(200).json({ 
+                success: true, 
+                tasks: [],
+                message: 'Complete your profile to get daily tasks'
+            });
+        }
 
         // 1. Check existing tasks
         const { data: existingTasks, error: fetchError } = await supabaseAdmin
@@ -110,11 +131,46 @@ const getDailyTasks = async (req, res) => {
 
         if (insertError) throw insertError;
 
+        // Send daily task reminder email (best effort)
+        try {
+            const { data: user } = await supabaseAdmin
+                .from('users')
+                .select('email, full_name')
+                .eq('id', userId)
+                .single();
+
+            if (user?.email) {
+                sendEmail(user.email, 'dailyTaskReminder', {
+                    full_name: user.full_name,
+                    pendingCount: insertedTasks.length,
+                    tasks: insertedTasks.map((task) => ({ title: task.title }))
+                }).catch((emailErr) => {
+                    console.error('Failed to send daily task reminder email:', emailErr);
+                });
+            }
+        } catch (emailLookupError) {
+            console.error('Failed to prepare daily task email:', emailLookupError);
+        }
+
         res.status(200).json({ success: true, tasks: insertedTasks });
 
     } catch (error) {
         console.error('Error getting daily tasks:', error);
-        res.status(500).json({ success: false, message: 'Server error generating tasks', error: error.message });
+        
+        // Handle foreign key constraint errors gracefully
+        if (error.code === '23503') {
+            return res.status(200).json({ 
+                success: true, 
+                tasks: [],
+                message: 'Complete your profile to get daily tasks'
+            });
+        }
+        
+        res.status(500).json({ 
+            success: false, 
+            message: 'Server error generating tasks', 
+            error: error.message 
+        });
     }
 };
 
@@ -222,14 +278,38 @@ const getTaskDetail = async (req, res) => {
 const completeTask = async (req, res) => {
     try {
         const { taskId } = req.params;
+        const userId = req.user.id;
         // const { score } = req.body; // Unused for now
 
-        const { error } = await supabaseAdmin
+        const { data: updatedTask, error } = await supabaseAdmin
             .from('daily_tasks')
             .update({ status: 'Completed', completed_at: new Date().toISOString() })
-            .eq('id', taskId);
+            .eq('id', taskId)
+            .eq('user_id', userId)
+            .select('id, title')
+            .single();
 
         if (error) throw error;
+
+        // Send task completed email (best effort)
+        try {
+            const { data: user } = await supabaseAdmin
+                .from('users')
+                .select('email, full_name')
+                .eq('id', userId)
+                .single();
+
+            if (user?.email) {
+                sendEmail(user.email, 'dailyTaskCompleted', {
+                    full_name: user.full_name,
+                    title: updatedTask?.title || 'Daily Task'
+                }).catch((emailErr) => {
+                    console.error('Failed to send daily task completion email:', emailErr);
+                });
+            }
+        } catch (emailLookupError) {
+            console.error('Failed to prepare daily task completion email:', emailLookupError);
+        }
 
         res.status(200).json({ success: true, message: 'Task completed' });
     } catch (error) {

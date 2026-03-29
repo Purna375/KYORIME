@@ -24,12 +24,12 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`dark ${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased dark`}
         suppressHydrationWarning
       >
         <ConvexClientProvider>
           <AuthProvider>
-            <ToastContainer position="top-right" theme="dark" />
+            <ToastContainer theme="dark" position="top-right" />
             {children}
           </AuthProvider>
         </ConvexClientProvider>

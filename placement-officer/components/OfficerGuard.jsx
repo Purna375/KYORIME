@@ -30,6 +30,36 @@ export default function OfficerGuard({ children }) {
         checkAuth();
     }, [pathname, router]);
 
+    useEffect(() => {
+        const token = localStorage.getItem('officerToken');
+        const publicPaths = ['/login'];
+
+        if (!token || publicPaths.includes(pathname)) {
+            return;
+        }
+
+        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+        const streamUrl = `${baseUrl}/api/placement-officer/events?token=${encodeURIComponent(token)}`;
+        const eventSource = new EventSource(streamUrl);
+
+        eventSource.addEventListener('officer-event', (event) => {
+            try {
+                const payload = JSON.parse(event.data);
+                window.dispatchEvent(new CustomEvent('officer-realtime-event', { detail: payload }));
+            } catch (error) {
+                console.error('Failed to parse officer realtime event:', error);
+            }
+        });
+
+        eventSource.onerror = () => {
+            // EventSource automatically reconnects.
+        };
+
+        return () => {
+            eventSource.close();
+        };
+    }, [pathname]);
+
     if (isLoading) {
         return (
             <div className="flex items-center justify-center min-h-screen bg-gray-950">

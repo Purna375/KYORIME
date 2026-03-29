@@ -10,11 +10,7 @@ import {
   IconTrendingUp,
 } from "@tabler/icons-react";
 import {
-  IconFileText,
-  IconPresentation,
-  IconSearch,
   IconMail,
-  IconMicrophone,
   IconClipboardCheck,
 } from "@tabler/icons-react";
 
@@ -32,17 +28,6 @@ const Tools = ({ viewMode = "grid", searchTerm = "" }) => {
   // Enhanced tools data with categories and badges
   const tools = [
     {
-      name: "Portfolio Website Generator",
-      description:
-        "Creates a personal portfolio website automatically.",
-      link: "/dashboard/ai-tools/portfolio-builder",
-      icon: <IconPresentation size={24} />,
-      category: "Career",
-      badge: "New",
-      badgeColor: "bg-cyan-500",
-      animation: "scale",
-    },
-    {
       name: "Project Idea Generator",
       description:
         "Suggests role-relevant project ideas using AI.",
@@ -50,17 +35,6 @@ const Tools = ({ viewMode = "grid", searchTerm = "" }) => {
       icon: <IconBolt size={24} />,
       category: "Career",
       badge: "",
-      animation: "typewriter",
-    },
-    {
-      name: "AI Resume Builder",
-      description:
-        "Generate professional, tailored resumes in seconds with smart formatting and keyword optimization.",
-      link: "/dashboard/ai-tools/resume-builder",
-      icon: <IconFileText size={24} />,
-      category: "Career",
-      badge: "Popular",
-      badgeColor: "bg-purple-500",
       animation: "typewriter",
     },
     {

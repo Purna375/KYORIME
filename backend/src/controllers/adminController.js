@@ -1,6 +1,12 @@
 const { supabaseAdmin } = require('../config/supabase');
 const { success: successResponse, error: errorResponse } = require('../utils/response');
 const { sendEmail } = require('../services/emailService');
+const { subscribeAdminEvents: subscribeEvents, emitAdminEvent } = require('../services/adminEvents');
+const jwt = require('jsonwebtoken');
+const bcrypt = require('bcrypt');
+
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@kyorime.com';
+let runtimeAdminPasswordHash = bcrypt.hashSync(process.env.ADMIN_PASSWORD || 'admin123', 10);
 
 /**
  * Get dashboard stats
@@ -261,6 +267,11 @@ const addPlacementOfficer = async (req, res) => {
             // Don't fail the request if email fails, just log it
         }
 
+        emitAdminEvent('placement-officer-added', {
+            officerId: officer.id,
+            college: officer.college_name
+        });
+
         return successResponse(res, {
             officer,
             credentials: { email, password }
@@ -300,6 +311,8 @@ const deletePlacementOfficer = async (req, res) => {
             console.warn("Auth user deletion warning:", authError.message);
         }
 
+        emitAdminEvent('placement-officer-deleted', { officerId: id });
+
         return successResponse(res, null, 'Placement officer deleted successfully');
     } catch (error) {
         console.error('Error deleting placement officer:', error);
@@ -336,8 +349,6 @@ const getCompetitionParticipants = async (req, res) => {
     }
 };
 
-const jwt = require('jsonwebtoken');
-
 /**
  * Admin Login with default credentials
  */
@@ -345,11 +356,10 @@ const adminLogin = async (req, res) => {
     try {
         const { email, password } = req.body;
 
-        // Default credentials (as requested)
-        const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@kyorime.com';
-        const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin123';
+        const validEmail = email === ADMIN_EMAIL;
+        const validPassword = await bcrypt.compare(password, runtimeAdminPasswordHash);
 
-        if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
+        if (validEmail && validPassword) {
             // Generate a specialized admin token
             const token = jwt.sign(
                 { userId: 'admin-platform', role: 'admin' },
@@ -407,6 +417,8 @@ const updateUser = async (req, res) => {
             });
         }
 
+        emitAdminEvent('user-updated', { userId: id, updates });
+
         return successResponse(res, user, 'User updated successfully');
     } catch (error) {
         console.error('Error updating user:', error);
@@ -439,6 +451,8 @@ const deleteUser = async (req, res) => {
         // - user_skills
         // - job_readiness_scores
         // - and all other tables with ON DELETE CASCADE
+
+        emitAdminEvent('user-deleted', { userId: id });
 
         return successResponse(res, null, 'User account deleted successfully');
     } catch (error) {
@@ -488,6 +502,8 @@ const resetPlacementOfficerPassword = async (req, res) => {
             // Don't fail the request if email fails
         }
 
+        emitAdminEvent('placement-officer-password-reset', { officerId: id });
+
         return successResponse(res, {
             credentials: {
                 email: officer.email,
@@ -497,6 +513,96 @@ const resetPlacementOfficerPassword = async (req, res) => {
     } catch (error) {
         console.error('Error resetting password:', error);
         return errorResponse(res, error.message || 'Failed to reset password', 500);
+    }
+};
+
+/**
+ * Change platform admin password
+ */
+const changeAdminPassword = async (req, res) => {
+    try {
+        const { currentPassword, newPassword, confirmPassword } = req.body;
+
+        if (!currentPassword || !newPassword || !confirmPassword) {
+            return errorResponse(res, 'All password fields are required', 400);
+        }
+
+        if (newPassword.length < 8) {
+            return errorResponse(res, 'New password must be at least 8 characters', 400);
+        }
+
+        if (newPassword !== confirmPassword) {
+            return errorResponse(res, 'New password and confirmation do not match', 400);
+        }
+
+        const currentMatches = await bcrypt.compare(currentPassword, runtimeAdminPasswordHash);
+        if (!currentMatches) {
+            return errorResponse(res, 'Current password is incorrect', 401);
+        }
+
+        runtimeAdminPasswordHash = await bcrypt.hash(newPassword, 10);
+
+        emitAdminEvent('admin-password-changed', {
+            by: req.user?.id || 'admin-platform'
+        });
+
+        return successResponse(res, null, 'Admin password updated successfully');
+    } catch (error) {
+        console.error('Error changing admin password:', error);
+        return errorResponse(res, 'Failed to change admin password', 500);
+    }
+};
+
+/**
+ * Server-sent event stream for admin realtime updates
+ */
+const subscribeAdminEvents = async (req, res) => {
+    try {
+        const token = req.query?.token;
+        if (!token) {
+            return res.status(401).json({ success: false, message: 'Token required' });
+        }
+
+        let decoded;
+        try {
+            decoded = jwt.verify(token, process.env.JWT_SECRET);
+        } catch (error) {
+            return res.status(401).json({ success: false, message: 'Invalid token' });
+        }
+
+        if (decoded.role !== 'admin' && decoded.userId !== 'admin-platform') {
+            return res.status(403).json({ success: false, message: 'Admin access required' });
+        }
+
+        res.setHeader('Content-Type', 'text/event-stream');
+        res.setHeader('Cache-Control', 'no-cache, no-transform');
+        res.setHeader('Connection', 'keep-alive');
+
+        if (typeof res.flushHeaders === 'function') {
+            res.flushHeaders();
+        }
+
+        res.write(`event: connected\n`);
+        res.write(`data: ${JSON.stringify({ at: new Date().toISOString() })}\n\n`);
+
+        const unsubscribe = subscribeEvents((event) => {
+            res.write(`event: admin-event\n`);
+            res.write(`data: ${JSON.stringify(event)}\n\n`);
+        });
+
+        const heartbeat = setInterval(() => {
+            res.write(`event: ping\n`);
+            res.write(`data: ${JSON.stringify({ at: new Date().toISOString() })}\n\n`);
+        }, 25000);
+
+        req.on('close', () => {
+            clearInterval(heartbeat);
+            unsubscribe();
+            res.end();
+        });
+    } catch (error) {
+        console.error('Admin events stream error:', error);
+        return res.status(500).json({ success: false, message: 'Failed to open event stream' });
     }
 };
 
@@ -511,5 +617,7 @@ module.exports = {
     deletePlacementOfficer,
     resetPlacementOfficerPassword,
     getCompetitionParticipants,
-    adminLogin
+    adminLogin,
+    changeAdminPassword,
+    subscribeAdminEvents
 };

@@ -33,10 +33,24 @@ export default function StudentsPage() {
 
   useEffect(() => {
     fetchStudents();
-    
-    // Auto-refresh every 30 seconds
-    const interval = setInterval(fetchStudents, 30000);
-    return () => clearInterval(interval);
+
+    const handleFocus = () => fetchStudents();
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        fetchStudents();
+      }
+    };
+    const handleRealtimeEvent = () => fetchStudents();
+
+    window.addEventListener('focus', handleFocus);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('officer-realtime-event', handleRealtimeEvent);
+
+    return () => {
+      window.removeEventListener('focus', handleFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('officer-realtime-event', handleRealtimeEvent);
+    };
   }, [currentPage, filters]);
 
   const fetchStudents = async () => {
@@ -55,25 +69,10 @@ export default function StudentsPage() {
       }
     } catch (error) {
       console.error("Error fetching students:", error);
-      // Use demo data if API fails
-      setStudents(generateDemoStudents());
+      setStudents([]);
     } finally {
       setLoading(false);
     }
-  };
-
-  const generateDemoStudents = () => {
-    return Array.from({ length: 10 }, (_, i) => ({
-      id: i + 1,
-      full_name: `Student ${i + 1}`,
-      email: `student${i + 1}@college.edu`,
-      phone: `+91 98765${String(43210 + i).padStart(5, '0')}`,
-      branch: ['CSE', 'ECE', 'IT', 'MECH'][i % 4],
-      year: ['1st', '2nd', '3rd', '4th'][i % 4],
-      readiness_score: Math.floor(Math.random() * 400 + 600),
-      competitions_participated: Math.floor(Math.random() * 10),
-      created_at: new Date(2024, 0, 1 + i).toISOString()
-    }));
   };
 
   const handleSearch = () => {

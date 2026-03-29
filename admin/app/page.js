@@ -47,7 +47,10 @@ export default function Dashboard() {
         };
 
         // Fetch basic stats
-        const statsRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/admin/stats`, { headers });
+        const statsRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/admin/stats`, {
+          headers,
+          cache: 'no-store'
+        });
 
         if (statsRes.status === 401) {
           localStorage.removeItem('adminToken');
@@ -58,7 +61,10 @@ export default function Dashboard() {
         const statsData = await statsRes.json();
 
         // Fetch detailed analytics
-        const analyticsRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/admin/analytics`, { headers });
+        const analyticsRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/admin/analytics`, {
+          headers,
+          cache: 'no-store'
+        });
         // No need to check 401 again if statsRes already handled it, assuming both endpoints require same auth
         // If analyticsRes could also return 401 independently, you'd add another check here.
         const analyticsData = await analyticsRes.json();
@@ -86,10 +92,27 @@ export default function Dashboard() {
 
     fetchData();
 
-    // Polling: Refresh data every 30 seconds to keep it dynamic
-    const interval = setInterval(fetchData, 30000);
-    return () => clearInterval(interval);
-  }, []); // Empty dependency array - router is stable in Next.js App Router
+    const handleFocus = () => fetchData();
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        fetchData();
+      }
+    };
+    const handleRealtimeEvent = () => fetchData();
+
+    window.addEventListener('focus', handleFocus);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('admin-realtime-event', handleRealtimeEvent);
+
+    return () => {
+      window.removeEventListener('focus', handleFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('admin-realtime-event', handleRealtimeEvent);
+    };
+  }, [router]);
+
+  const readinessPercent = Math.max(0, Math.min(100, Number((((analytics?.avgReadiness || 0) / 1000) * 100).toFixed(1))));
+  const weeklyCompletion = stats?.stats?.assessmentsTaken || analytics?.totalAssessments || 0;
 
   if (loading) {
     return (
@@ -106,7 +129,7 @@ export default function Dashboard() {
     {
       title: "Total Students",
       value: stats?.stats?.totalStudents || "0",
-      change: "+12%",
+      change: "Live",
       icon: <IconUsers size={24} />,
       color: "text-blue-400",
       bg: "bg-blue-500/10",
@@ -345,10 +368,10 @@ export default function Dashboard() {
         <div className="lg:col-span-2 bg-[#0a0a0a] border border-neutral-800 rounded-2xl p-8 relative overflow-hidden flex items-center">
           <div className="relative z-10 flex-1">
             <h2 className="text-2xl font-black text-white mb-2 leading-tight">
-              Platform Readiness is at <span className="text-violet-500 underline decoration-violet-500/30 underline-offset-8">89.4%</span>
+              Platform Readiness is at <span className="text-violet-500 underline decoration-violet-500/30 underline-offset-8">{readinessPercent}%</span>
             </h2>
             <p className="text-gray-400 text-sm max-w-md mb-6 leading-relaxed">
-              Aptitude scores have improved by 14% this week across all departments. Technical assessment completion rate is at an all-time high.
+              Total completed assessments tracked: {weeklyCompletion}. Insights refresh automatically from live admin analytics.
             </p>
             <div className="flex gap-4">
               <button className="px-5 py-2.5 bg-white text-black text-xs font-black rounded-lg hover:bg-gray-200 transition-colors uppercase tracking-widest cursor-pointer">

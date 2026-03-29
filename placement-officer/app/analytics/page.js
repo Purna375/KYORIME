@@ -38,62 +38,48 @@ export default function AnalyticsPage() {
 
   useEffect(() => {
     fetchAnalytics();
-    
-    // Auto-refresh every 30 seconds
-    const interval = setInterval(fetchAnalytics, 30000);
-    return () => clearInterval(interval);
+
+    const handleFocus = () => fetchAnalytics();
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        fetchAnalytics();
+      }
+    };
+    const handleRealtimeEvent = () => fetchAnalytics();
+
+    window.addEventListener('focus', handleFocus);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('officer-realtime-event', handleRealtimeEvent);
+
+    return () => {
+      window.removeEventListener('focus', handleFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('officer-realtime-event', handleRealtimeEvent);
+    };
   }, []);
 
   const fetchAnalytics = async () => {
     try {
       const response = await api.getAnalytics();
       if (response.success && response.data) {
-        // Ensure all required properties exist
-        setAnalytics({
-          monthlyTrend: response.data.monthlyTrend || [],
-          skillRadar: response.data.skillRadar || [],
-          branchPerformance: response.data.branchPerformance || [],
-          yearWiseDistribution: response.data.yearWiseDistribution || []
-        });
+        setAnalytics(response.data);
       } else {
-        setAnalytics(getDemoAnalytics());
+        setAnalytics(null);
       }
     } catch (error) {
       console.error("Error fetching analytics:", error);
-      setAnalytics(getDemoAnalytics());
+      setAnalytics(null);
     } finally {
       setLoading(false);
     }
   };
 
-  const getDemoAnalytics = () => ({
-    monthlyTrend: [
-      { month: 'Jan', students: 45, active: 38, score: 550 },
-      { month: 'Feb', students: 52, active: 45, score: 580 },
-      { month: 'Mar', students: 58, active: 50, score: 620 },
-      { month: 'Apr', students: 65, active: 58, score: 650 },
-      { month: 'May', students: 70, active: 62, score: 680 },
-      { month: 'Jun', students: 75, active: 68, score: 720 },
-    ],
-    skillRadar: [
-      { skill: 'Coding', score: 75 },
-      { skill: 'Job Ready', score: 65 },
-      { skill: 'Competition', score: 55 },
-      { skill: 'Overall', score: 70 },
-    ],
-    branchPerformance: [
-      { branch: 'CSE', avg_score: 720, students: 30 },
-      { branch: 'IT', avg_score: 690, students: 25 },
-      { branch: 'ECE', avg_score: 650, students: 20 },
-      { branch: 'MECH', avg_score: 580, students: 15 },
-    ],
-    yearWiseDistribution: [
-      { name: '1st', value: 25, color: '#3b82f6' },
-      { name: '2nd', value: 30, color: '#10b981' },
-      { name: '3rd', value: 28, color: '#f59e0b' },
-      { name: '4th', value: 17, color: '#8b5cf6' },
-    ]
-  });
+  const data = analytics || {
+    monthlyTrend: [],
+    skillRadar: [],
+    branchPerformance: [],
+    yearWiseDistribution: []
+  };
 
   if (loading) {
     return (
@@ -109,8 +95,6 @@ export default function AnalyticsPage() {
     );
   }
 
-  const data = analytics || getDemoAnalytics();
-
   return (
     <div className="flex min-h-screen bg-gray-950">
       <OfficerSidebar />
@@ -118,40 +102,17 @@ export default function AnalyticsPage() {
       <div className="flex-1 overflow-auto">
         <div className="p-8 space-y-6">
           {/* Header */}
-          <div>
-            <motion.h1
-              initial={{ opacity: 0, y: -20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="text-3xl font-black text-white mb-2"
-            >
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+          >
+            <h1 className="text-3xl font-black text-white mb-2">
               Analytics
-            </motion.h1>
+            </h1>
             <p className="text-gray-400">
-              Detailed insights and performance metrics
+              Detailed insights and performance trends
             </p>
-          </div>
-
-          {/* Top Stats */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-            {[
-              { label: "Total Students", value: "75", icon: <IconUsers size={24} />, color: "blue" },
-              { label: "Active This Month", value: "68", icon: <IconTrendingUp size={24} />, color: "green" },
-              { label: "Avg. Score", value: "720", icon: <IconChartBar size={24} />, color: "amber" },
-              { label: "Competitions", value: "24", icon: <IconTrophy size={24} />, color: "violet" },
-            ].map((stat, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1 }}
-                className={`bg-${stat.color}-600/10 border border-${stat.color}-600/30 rounded-2xl p-6`}
-              >
-                <div className={`text-${stat.color}-400 mb-3`}>{stat.icon}</div>
-                <p className="text-3xl font-black text-white">{stat.value}</p>
-                <p className="text-sm text-gray-400 mt-1">{stat.label}</p>
-              </motion.div>
-            ))}
-          </div>
+          </motion.div>
 
           {/* Charts Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -164,20 +125,30 @@ export default function AnalyticsPage() {
             >
               <h2 className="text-xl font-bold text-white mb-6">Monthly Trend</h2>
               <ResponsiveContainer width="100%" height={300}>
-                <LineChart data={data.monthlyTrend}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
-                  <XAxis dataKey="month" stroke="#9ca3af" />
-                  <YAxis stroke="#9ca3af" />
-                  <Tooltip 
-                    contentStyle={{ 
-                      backgroundColor: '#1f2937', 
-                      border: '1px solid #374151',
-                      borderRadius: '8px'
-                    }}
-                  />
-                  <Line type="monotone" dataKey="students" stroke="#3b82f6" strokeWidth={2} />
-                  <Line type="monotone" dataKey="active" stroke="#10b981" strokeWidth={2} />
-                </LineChart>
+                {!analytics?.hasMonthlyData ? (
+                  <div className="flex flex-col items-center justify-center h-full text-center">
+                    <svg className="w-16 h-16 text-gray-500 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
+                    </svg>
+                    <p className="text-gray-400 font-medium mb-1">No Monthly Data Available</p>
+                    <p className="text-gray-500 text-sm">Student activity data will appear here</p>
+                  </div>
+                ) : (
+                  <LineChart data={data.monthlyTrend}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
+                    <XAxis dataKey="month" stroke="#9ca3af" />
+                    <YAxis stroke="#9ca3af" />
+                    <Tooltip 
+                      contentStyle={{ 
+                        backgroundColor: '#1f2937', 
+                        border: '1px solid #374151',
+                        borderRadius: '8px'
+                      }}
+                    />
+                    <Line type="monotone" dataKey="students" stroke="#3b82f6" strokeWidth={2} name="Students" />
+                    <Line type="monotone" dataKey="active" stroke="#10b981" strokeWidth={2} name="Active" />
+                  </LineChart>
+                )}
               </ResponsiveContainer>
             </motion.div>
 
@@ -190,12 +161,22 @@ export default function AnalyticsPage() {
             >
               <h2 className="text-xl font-bold text-white mb-6">Skill Assessment</h2>
               <ResponsiveContainer width="100%" height={300}>
-                <RadarChart data={data.skillRadar}>
-                  <PolarGrid stroke="#374151" />
-                  <PolarAngleAxis dataKey="skill" stroke="#9ca3af" />
-                  <PolarRadiusAxis stroke="#9ca3af" />
-                  <Radar name="Score" dataKey="score" stroke="#8b5cf6" fill="#8b5cf6" fillOpacity={0.6} />
-                </RadarChart>
+                {!analytics?.hasSkillData ? (
+                  <div className="flex flex-col items-center justify-center h-full text-center">
+                    <svg className="w-16 h-16 text-gray-500 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                    </svg>
+                    <p className="text-gray-400 font-medium mb-1">No Skill Data Available</p>
+                    <p className="text-gray-500 text-sm">No assessments taken by students yet</p>
+                  </div>
+                ) : (
+                  <RadarChart data={data.skillRadar}>
+                    <PolarGrid stroke="#374151" />
+                    <PolarAngleAxis dataKey="skill" stroke="#9ca3af" />
+                    <PolarRadiusAxis stroke="#9ca3af" />
+                    <Radar name="Score" dataKey="score" stroke="#8b5cf6" fill="#8b5cf6" fillOpacity={0.6} />
+                  </RadarChart>
+                )}
               </ResponsiveContainer>
             </motion.div>
 
@@ -208,19 +189,29 @@ export default function AnalyticsPage() {
             >
               <h2 className="text-xl font-bold text-white mb-6">Branch Performance</h2>
               <ResponsiveContainer width="100%" height={300}>
-                <BarChart data={data.branchPerformance}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
-                  <XAxis dataKey="branch" stroke="#9ca3af" />
-                  <YAxis stroke="#9ca3af" />
-                  <Tooltip 
-                    contentStyle={{ 
-                      backgroundColor: '#1f2937', 
-                      border: '1px solid #374151',
-                      borderRadius: '8px'
-                    }}
-                  />
-                  <Bar dataKey="avg_score" fill="#3b82f6" />
-                </BarChart>
+                {!analytics?.hasBranchData ? (
+                  <div className="flex flex-col items-center justify-center h-full text-center">
+                    <svg className="w-16 h-16 text-gray-500 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    <p className="text-gray-400 font-medium mb-1">No Branch Data Available</p>
+                    <p className="text-gray-500 text-sm">Performance scores will appear here</p>
+                  </div>
+                ) : (
+                  <BarChart data={data.branchPerformance}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
+                    <XAxis dataKey="branch" stroke="#9ca3af" />
+                    <YAxis stroke="#9ca3af" />
+                    <Tooltip 
+                      contentStyle={{ 
+                        backgroundColor: '#1f2937', 
+                        border: '1px solid #374151',
+                        borderRadius: '8px'
+                      }}
+                    />
+                    <Bar dataKey="avg_score" fill="#3b82f6" name="Avg Score" />
+                  </BarChart>
+                )}
               </ResponsiveContainer>
             </motion.div>
 
@@ -233,29 +224,39 @@ export default function AnalyticsPage() {
             >
               <h2 className="text-xl font-bold text-white mb-6">Year-wise Distribution</h2>
               <ResponsiveContainer width="100%" height={300}>
-                <PieChart>
-                  <Pie
-                    data={data.yearWiseDistribution}
-                    cx="50%"
-                    cy="50%"
-                    labelLine={false}
-                    label={({ name, value }) => `${name}: ${value}%`}
-                    outerRadius={100}
-                    fill="#8884d8"
-                    dataKey="value"
-                  >
-                    {data.yearWiseDistribution.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip 
-                    contentStyle={{ 
-                      backgroundColor: '#1f2937', 
-                      border: '1px solid #374151',
-                      borderRadius: '8px'
-                    }}
-                  />
-                </PieChart>
+                {!analytics?.hasYearData || data.yearWiseDistribution.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center h-full text-center">
+                    <svg className="w-16 h-16 text-gray-500 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                    </svg>
+                    <p className="text-gray-400 font-medium mb-1">No Student Data Available</p>
+                    <p className="text-gray-500 text-sm">Year distribution will appear here</p>
+                  </div>
+                ) : (
+                  <PieChart>
+                    <Pie
+                      data={data.yearWiseDistribution}
+                      cx="50%"
+                      cy="50%"
+                      labelLine={false}
+                      label={({ name, value }) => `${name}: ${value}%`}
+                      outerRadius={100}
+                      fill="#8884d8"
+                      dataKey="value"
+                    >
+                      {data.yearWiseDistribution.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip 
+                      contentStyle={{ 
+                        backgroundColor: '#1f2937', 
+                        border: '1px solid #374151',
+                        borderRadius: '8px'
+                      }}
+                    />
+                  </PieChart>
+                )}
               </ResponsiveContainer>
             </motion.div>
           </div>

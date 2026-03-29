@@ -33,6 +33,24 @@ export default function SettingsPage() {
 
   useEffect(() => {
     fetchProfile();
+
+    const handleFocus = () => fetchProfile();
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        fetchProfile();
+      }
+    };
+    const handleRealtimeEvent = () => fetchProfile();
+
+    window.addEventListener('focus', handleFocus);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('officer-realtime-event', handleRealtimeEvent);
+
+    return () => {
+      window.removeEventListener('focus', handleFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('officer-realtime-event', handleRealtimeEvent);
+    };
   }, []);
 
   const fetchProfile = async () => {
@@ -319,7 +337,9 @@ export default function SettingsPage() {
               </div>
               <div className="p-4 bg-gray-800/50 rounded-xl">
                 <p className="text-gray-400 text-sm mb-1">Member Since</p>
-                <p className="text-white font-bold">January 2026</p>
+                <p className="text-white font-bold">
+                  {profile.created_at ? new Date(profile.created_at).toLocaleDateString() : '-'}
+                </p>
               </div>
             </div>
           </motion.div>

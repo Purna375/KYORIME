@@ -27,12 +27,30 @@ export default function CompetitionsPage() {
 
     useEffect(() => {
         fetchCompetitions();
+        const handleFocus = () => fetchCompetitions();
+        const handleVisibilityChange = () => {
+            if (document.visibilityState === 'visible') {
+                fetchCompetitions();
+            }
+        };
+        const handleRealtimeEvent = () => fetchCompetitions();
+
+        window.addEventListener('focus', handleFocus);
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+        window.addEventListener('admin-realtime-event', handleRealtimeEvent);
+
+        return () => {
+            window.removeEventListener('focus', handleFocus);
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+            window.removeEventListener('admin-realtime-event', handleRealtimeEvent);
+        };
     }, []);
 
     const fetchCompetitions = async () => {
         try {
             const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/competitions`, {
-                credentials: 'include'
+                credentials: 'include',
+                cache: 'no-store'
             });
             const data = await res.json();
             if (data.success) {

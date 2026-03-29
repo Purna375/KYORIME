@@ -2,6 +2,7 @@ const Groq = require('groq-sdk');
 const pdf = require('pdf-parse');
 const fs = require('fs');
 const { supabaseAdmin } = require('../config/supabase');
+const { sendEmail } = require('../services/emailService');
 
 const groq = new Groq({
     apiKey: process.env.GROQ_API_KEY,
@@ -147,21 +148,36 @@ const submitAssessment = async (req, res) => {
 
         const { assessment_data } = session;
 
-        // 2. Calculate MCQ Scores
-        // Updated categories to include 'verbal'
+        // 2. Calculate MCQ Scores per section
         let mcqCorrect = 0;
         let mcqTotal = 0;
 
+        // Calculate individual section scores
+        const sectionScores = {};
         ['verbal', 'aptitude', 'technical'].forEach(section => {
             if (assessment_data[section]) {
+                let correct = 0;
+                let total = 0;
                 assessment_data[section].forEach(q => {
-                    mcqTotal++;
+                    total++;
                     if (answers[section] && answers[section][q.id] == q.answer) {
-                        mcqCorrect++;
+                        correct++;
                     }
                 });
+                // Each section score out of 250 (total 1000 divided by 4 sections)
+                sectionScores[section] = {
+                    correct,
+                    total,
+                    score: total > 0 ? Math.round((correct / total) * 250) : 0
+                };
+                mcqCorrect += correct;
+                mcqTotal += total;
+            } else {
+                sectionScores[section] = { correct: 0, total: 0, score: 0 };
             }
         });
+
+        console.log("[Job Readiness] Section Scores:", sectionScores);
 
         // 3. Use Groq to analyze the Coding solution and provide general feedback
         console.log("[Job Readiness] Step 2: Analyzing with Groq...");
@@ -171,47 +187,101 @@ const submitAssessment = async (req, res) => {
             Analyze a candidate's performance on a Job Readiness Assessment for the role: "${session.target_role}".
 
             PERFORMANCE DATA:
-            - MCQ Score: ${mcqCorrect}/${mcqTotal} (Covers Verbal, Aptitude, Technical)
-            - Technical Questions Covered: ${assessment_data.technical ? assessment_data.technical.map(q => q.question).join(", ") : "N/A"}
+            - Verbal: ${sectionScores.verbal.correct}/${sectionScores.verbal.total} correct
+            - Aptitude: ${sectionScores.aptitude.correct}/${sectionScores.aptitude.total} correct
+            - Technical: ${sectionScores.technical.correct}/${sectionScores.technical.total} correct
             - Coding Problem: "${assessment_data.coding.title}"
             - Coding Solution Submitted: 
             \`\`\`javascript
             ${answers.coding || "// No solution provided"}
             \`\`\`
 
+            Calculate scores based on this formula:
+            - Verbal: ${sectionScores.verbal.score}/250 (based on ${sectionScores.verbal.correct}/${sectionScores.verbal.total})
+            - Aptitude: ${sectionScores.aptitude.score}/250 (based on ${sectionScores.aptitude.correct}/${sectionScores.aptitude.total})
+            - Technical: ${sectionScores.technical.score}/250 (based on ${sectionScores.technical.correct}/${sectionScores.technical.total})
+            - Coding: Rate the solution quality out of 250 based on correctness, efficiency, code quality
+
             Generate a detailed qualitative feedback report in JSON format:
             {
-                "overallScore": 0-1000, 
+                "overallScore": "<sum of all 4 section scores>",
                 "sections": {
-                    "verbal": { "score": 0-1000, "feedback": "..." },
-                    "aptitude": { "score": 0-1000, "feedback": "..." },
-                    "technical": { "score": 0-1000, "feedback": "..." },
-                    "coding": { "score": 0-1000, "review": "Detailed review...", "suggestions": "..." }
+                    "verbal": { "score": ${sectionScores.verbal.score}, "feedback": "Brief qualitative feedback on verbal performance" },
+                    "aptitude": { "score": ${sectionScores.aptitude.score}, "feedback": "Brief qualitative feedback on aptitude performance" },
+                    "technical": { "score": ${sectionScores.technical.score}, "feedback": "Brief qualitative feedback on technical performance" },
+                    "coding": { "score": "<0-250 based on solution quality>", "review": "Detailed review of the code solution", "suggestions": "Improvement suggestions" }
                 },
-                "strengths": ["...", "..."],
-                "weaknesses": ["...", "..."],
-                "recommendations": ["...", "..."],
-                "scoreBreakdown": "Briefly explain how the 1000 score is distributed (e.g. 250 per section)."
+                "strengths": ["List 2-3 key strengths"],
+                "weaknesses": ["List 2-3 areas needing improvement"],
+                "recommendations": ["List 3-4 specific actionable recommendations"]
             }
 
             IMPORTANT: 
-            1. The "overallScore" must be out of 1000.
-            2. Evaluate the coding solution rigorously.
-            3. Return ONLY valid JSON.
+            1. Use the EXACT scores provided for verbal, aptitude, and technical sections.
+            2. Evaluate the coding solution and assign a score out of 250.
+            3. Calculate overallScore = verbal + aptitude + technical + coding (max 1000).
+            4. Return ONLY valid JSON with NO markdown formatting.
         `;
 
         const completion = await groq.chat.completions.create({
             model: 'llama-3.3-70b-versatile',
             messages: [
-                { role: 'system', content: 'You are a senior technical evaluator. Output strictly JSON.' },
+                { role: 'system', content: 'You are a senior technical evaluator. Output strictly valid JSON without any markdown formatting or code blocks.' },
                 { role: 'user', content: analysisPrompt }
             ],
             temperature: 0.3,
             response_format: { type: 'json_object' }
         });
 
-        const feedback = JSON.parse(completion.choices[0].message.content);
-        const finalScore = feedback.overallScore;
+        let feedback;
+        try {
+            // Remove any markdown code block markers if present
+            let content = completion.choices[0].message.content.trim();
+            content = content.replace(/```json\n?/g, '').replace(/```\n?/g, '');
+            feedback = JSON.parse(content);
+        } catch (parseError) {
+            console.error("Failed to parse AI feedback, using fallback:", parseError);
+            // Fallback to calculated scores
+            feedback = {
+                overallScore: sectionScores.verbal.score + sectionScores.aptitude.score + sectionScores.technical.score,
+                sections: {
+                    verbal: { score: sectionScores.verbal.score, feedback: "Performance analyzed based on answers" },
+                    aptitude: { score: sectionScores.aptitude.score, feedback: "Performance analyzed based on answers" },
+                    technical: { score: sectionScores.technical.score, feedback: "Performance analyzed based on answers" },
+                    coding: { score: 0, review: "No coding evaluation available", suggestions: "Practice more coding problems" }
+                },
+                strengths: ["Attempted all sections"],
+                weaknesses: ["Needs more practice"],
+                recommendations: ["Practice more problems", "Review fundamental concepts"]
+            };
+        }
+
+        // Ensure section scores exist and are properly formatted
+        if (!feedback.sections) {
+            feedback.sections = {};
+        }
+        ['verbal', 'aptitude', 'technical'].forEach(section => {
+            if (!feedback.sections[section] || typeof feedback.sections[section].score !== 'number') {
+                feedback.sections[section] = {
+                    score: sectionScores[section].score,
+                    feedback: feedback.sections[section]?.feedback || "Performance analyzed based on answers"
+                };
+            }
+        });
+        if (!feedback.sections.coding || typeof feedback.sections.coding.score !== 'number') {
+            feedback.sections.coding = {
+                score: 0,
+                review: feedback.sections.coding?.review || "Coding solution submitted",
+                suggestions: feedback.sections.coding?.suggestions || "Keep practicing"
+            };
+        }
+
+        // Recalculate overall score to ensure accuracy
+        const finalScore = feedback.sections.verbal.score + 
+                          feedback.sections.aptitude.score + 
+                          feedback.sections.technical.score + 
+                          feedback.sections.coding.score;
+        feedback.overallScore = finalScore;
 
         // 4. Update Database
         console.log("[Job Readiness] Step 3: Updating session in DB...");
@@ -227,6 +297,31 @@ const submitAssessment = async (req, res) => {
 
         if (updateError) {
             console.warn("Session update error:", updateError);
+        }
+
+        // Send job readiness completion email (best effort)
+        try {
+            const { data: user } = await supabaseAdmin
+                .from('users')
+                .select('email, full_name')
+                .eq('id', session.user_id)
+                .single();
+
+            if (user?.email) {
+                const level = finalScore >= 800 ? 'Excellent' :
+                    finalScore >= 650 ? 'Strong' :
+                        finalScore >= 500 ? 'Good' : 'Needs Improvement';
+
+                await sendEmail(user.email, 'assessmentComplete', {
+                    full_name: user.full_name,
+                    score: finalScore,
+                    level,
+                    assessmentId: sessionId,
+                    role: session.target_role
+                });
+            }
+        } catch (emailError) {
+            console.error('Failed to send job readiness completion email:', emailError);
         }
 
         res.status(200).json({

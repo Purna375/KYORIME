@@ -2,9 +2,12 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { IconBell, IconCheck, IconX, IconLoader2 } from '@tabler/icons-react';
+import { IconBell, IconCheck, IconLoader2 } from '@tabler/icons-react';
 import { competitionAPI } from '@/lib/competitionAPI';
 import { useRouter } from 'next/navigation';
+
+const OPEN_POLL_INTERVAL_MS = 5000;
+const CLOSED_POLL_INTERVAL_MS = 15000;
 
 const NotificationBell = () => {
     const router = useRouter();
@@ -15,9 +18,31 @@ const NotificationBell = () => {
 
     useEffect(() => {
         fetchNotifications();
-        // Poll for new notifications every 30 seconds
-        const interval = setInterval(fetchNotifications, 30000);
+    }, []);
+
+    useEffect(() => {
+        // Faster polling while the panel is open, lighter while closed.
+        const intervalMs = isOpen ? OPEN_POLL_INTERVAL_MS : CLOSED_POLL_INTERVAL_MS;
+        const interval = setInterval(fetchNotifications, intervalMs);
         return () => clearInterval(interval);
+    }, [isOpen]);
+
+    useEffect(() => {
+        // Refresh immediately when tab becomes active/visible.
+        const handleFocus = () => fetchNotifications();
+        const handleVisibilityChange = () => {
+            if (document.visibilityState === 'visible') {
+                fetchNotifications();
+            }
+        };
+
+        window.addEventListener('focus', handleFocus);
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+
+        return () => {
+            window.removeEventListener('focus', handleFocus);
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+        };
     }, []);
 
     const fetchNotifications = async () => {
@@ -95,11 +120,20 @@ const NotificationBell = () => {
         return `${diffDays}d ago`;
     };
 
+    const togglePanel = () => {
+        const nextOpen = !isOpen;
+        setIsOpen(nextOpen);
+        if (nextOpen) {
+            // Pull fresh notifications as soon as dropdown opens.
+            fetchNotifications();
+        }
+    };
+
     return (
         <div className="relative">
             {/* Bell Icon */}
             <button
-                onClick={() => setIsOpen(!isOpen)}
+                onClick={togglePanel}
                 className="relative p-2 rounded-full hover:bg-neutral-800 transition-colors"
             >
                 <IconBell size={22} className="text-gray-300" />

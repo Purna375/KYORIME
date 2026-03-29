@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   IconArrowRight,
@@ -28,6 +28,9 @@ const QuizInterface = ({ quizInfo, questions, onComplete, onClose }) => {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [questionDirection, setQuestionDirection] = useState(1);
+  const [isDisqualified, setIsDisqualified] = useState(false);
+  const [violationReason, setViolationReason] = useState("");
+  const strictViolationRef = useRef(false);
 
   // Get API functions
   const { quizApi, realQuizApi } = useApi();
@@ -36,21 +39,163 @@ const QuizInterface = ({ quizInfo, questions, onComplete, onClose }) => {
   // Track fullscreen exits
   const [exitCount, setExitCount] = useState(0);
 
-  // Monitor fullscreen changes
+  const handleSubmitQuiz = async (options = {}) => {
+    console.log("handleSubmitQuiz called");
+    setIsSubmitting(true);
+    setShowConfirmSubmit(false); // Close confirmation modal immediately
+
+    const forceZero = options.forceZero || strictViolationRef.current || isDisqualified;
+    const violationMessage = options.violationReason || violationReason;
+
+    try {
+      // Prepare answers array for backend
+      const answersArray = questions.map((q, index) => ({
+        questionId: q.id,
+        selectedAnswer: forceZero
+          ? null
+          : (selectedAnswers[index] !== undefined
+            ? q.options[selectedAnswers[index]]
+            : null),
+      }));
+
+      // Call backend API to submit quiz
+      const response = await realQuizApi.submit({
+        quizId: quizInfo.quizId,
+        answers: answersArray,
+        timeTaken: timeSpent,
+        exitCount: exitCount,
+        disqualified: forceZero,
+        violationReason: violationMessage,
+        userId: user?.id || 'guest',
+      });
+
+      console.log("Backend response:", response);
+
+      if (!response.success) {
+        throw new Error('Failed to submit quiz');
+      }
+
+      const totalQuestions = response.result.totalQuestions || questions.length;
+
+      // Create the complete result object with backend data
+      const completeResultData = {
+        quizInfo: {
+          ...quizInfo,
+          questions: questions,
+        },
+        results: {
+          score: forceZero ? 0 : response.result.score,
+          total: totalQuestions,
+          timeSpent: response.result.timeTaken,
+          answers: selectedAnswers,
+          percentage: forceZero ? 0 : response.result.percentage,
+          feedback: forceZero
+            ? `Score set to 0 due to exam rule violation. ${violationMessage || ''}`.trim()
+            : response.result.feedback,
+          detailedAnswers: response.result.detailedAnswers,
+          disqualified: forceZero,
+          violationReason: violationMessage || null,
+        },
+      };
+
+      // Store result for the results page
+      localStorage.setItem("lastQuizResult", JSON.stringify(completeResultData));
+
+      // Trigger completion handler
+      if (onComplete) {
+        onComplete(completeResultData);
+      }
+
+      setIsSubmitting(false);
+      console.log("Quiz completed successfully");
+    } catch (error) {
+      console.error("Error submitting quiz:", error);
+
+      // Keep strict behavior even if API submit fails
+      if (forceZero) {
+        const fallbackResultData = {
+          quizInfo: {
+            ...quizInfo,
+            questions: questions,
+          },
+          results: {
+            score: 0,
+            total: questions.length,
+            timeSpent: timeSpent,
+            answers: selectedAnswers,
+            percentage: 0,
+            feedback: `Score set to 0 due to exam rule violation. ${violationMessage || ''}`.trim(),
+            detailedAnswers: [],
+            disqualified: true,
+            violationReason: violationMessage || null,
+          },
+        };
+
+        localStorage.setItem("lastQuizResult", JSON.stringify(fallbackResultData));
+        if (onComplete) {
+          onComplete(fallbackResultData);
+        }
+      } else {
+        toast.error("Failed to submit quiz. Please try again.");
+      }
+
+      setIsSubmitting(false);
+    }
+  };
+
+  const triggerStrictViolation = (reason) => {
+    if (!quizStarted || isSubmitting || strictViolationRef.current) {
+      return;
+    }
+
+    strictViolationRef.current = true;
+    setIsDisqualified(true);
+    setViolationReason(reason);
+    setExitCount((prev) => prev + 1);
+
+    toast.error(`Rule violation detected: ${reason}. Score will be 0.`);
+    handleSubmitQuiz({ forceZero: true, violationReason: reason });
+  };
+
+  // Monitor strict exam rules (fullscreen, tab switches, window focus)
   useEffect(() => {
     const handleFullscreenChange = () => {
-      if (!document.fullscreenElement && quizStarted && !isSubmitting) {
-        // User exited fullscreen during quiz
-        setExitCount(prev => prev + 1);
-        // Auto-submit if they exit fullscreen
-        toast.warning('You exited fullscreen mode. The quiz will be submitted automatically.');
-        handleSubmitQuiz();
+      if (!document.fullscreenElement) {
+        triggerStrictViolation('Fullscreen mode was exited');
       }
     };
 
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        triggerStrictViolation('Tab/window switching was detected');
+      }
+    };
+
+    const handleWindowBlur = () => {
+      triggerStrictViolation('Window focus was lost');
+    };
+
+    const handleBeforeUnload = (event) => {
+      if (quizStarted && !isSubmitting) {
+        event.preventDefault();
+        event.returnValue = '';
+      }
+    };
+
+    if (!quizStarted) {
+      return;
+    }
+
     document.addEventListener('fullscreenchange', handleFullscreenChange);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('blur', handleWindowBlur);
+    window.addEventListener('beforeunload', handleBeforeUnload);
+
     return () => {
       document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('blur', handleWindowBlur);
+      window.removeEventListener('beforeunload', handleBeforeUnload);
     };
   }, [quizStarted, isSubmitting]);
 
@@ -146,70 +291,6 @@ const QuizInterface = ({ quizInfo, questions, onComplete, onClose }) => {
     }
   };
 
-  // In QuizInterface.jsx:
-  // In QuizInterface.jsx:
-  const handleSubmitQuiz = async () => {
-    console.log("handleSubmitQuiz called");
-    setIsSubmitting(true);
-    setShowConfirmSubmit(false); // Close confirmation modal immediately
-
-    try {
-      // Prepare answers array for backend
-      const answersArray = questions.map((q, index) => ({
-        questionId: q.id,
-        selectedAnswer: selectedAnswers[index] !== undefined
-          ? q.options[selectedAnswers[index]]
-          : null,
-      }));
-
-      // Call backend API to submit quiz
-      const response = await realQuizApi.submit({
-        quizId: quizInfo.quizId,
-        answers: answersArray,
-        timeTaken: timeSpent,
-        exitCount: exitCount,
-        userId: user?.id || 'guest',
-      });
-
-      console.log("Backend response:", response);
-
-      if (!response.success) {
-        throw new Error('Failed to submit quiz');
-      }
-
-      // Create the complete result object with backend data
-      const completeResultData = {
-        quizInfo: {
-          ...quizInfo,
-          questions: questions,
-        },
-        results: {
-          score: response.result.score,
-          total: response.result.totalQuestions,
-          timeSpent: response.result.timeTaken,
-          answers: selectedAnswers,
-          percentage: response.result.percentage,
-          feedback: response.result.feedback,
-          detailedAnswers: response.result.detailedAnswers,
-        },
-      };
-
-      // Store result for the results page
-      localStorage.setItem("lastQuizResult", JSON.stringify(completeResultData));
-
-      // Trigger completion handler
-      if (onComplete) {
-        onComplete(completeResultData);
-      }
-
-      setIsSubmitting(false);
-      console.log("Quiz completed successfully");
-    } catch (error) {
-      console.error("Error submitting quiz:", error);
-      toast.error("Failed to submit quiz. Please try again.");
-      setIsSubmitting(false);
-    }
-  };
   // Navigation within the quiz
   const goToQuestion = (index) => {
     setQuestionDirection(index > currentQuestion ? 1 : -1);
@@ -278,6 +359,11 @@ const QuizInterface = ({ quizInfo, questions, onComplete, onClose }) => {
           <p className="text-sm text-gray-400 mt-1">
             Question {currentQuestion + 1} of {questions.length} • {answeredCount} answered
           </p>
+          {isDisqualified && (
+            <p className="text-xs text-red-400 mt-1 font-semibold">
+              Disqualified: {violationReason || 'Exam rule violation detected'}
+            </p>
+          )}
         </div>
 
         <div className="flex items-center gap-4">

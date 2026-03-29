@@ -16,30 +16,43 @@ class ApiClient {
     const url = `${API_BASE_URL}${endpoint}`;
     const headers = this.getHeaders();
 
-    const response = await fetch(url, {
-      ...options,
-      headers: {
-        ...headers,
-        ...options.headers,
-      },
-    });
+    try {
+      console.log(`[API] ${options.method || 'GET'} ${endpoint}`);
+      
+      const response = await fetch(url, {
+        ...options,
+        headers: {
+          ...headers,
+          ...options.headers,
+        },
+      });
 
-    if (response.status === 401) {
-      if (typeof window !== 'undefined') {
-        localStorage.removeItem('officerToken');
-        localStorage.removeItem('officerUser');
-        window.location.href = '/login';
+      if (response.status === 401) {
+        console.error('[API] Unauthorized - Token invalid or expired');
+        if (typeof window !== 'undefined') {
+          localStorage.removeItem('officerToken');
+          localStorage.removeItem('officerUser');
+          window.location.href = '/login';
+        }
+        throw new Error('Unauthorized');
       }
-      throw new Error('Unauthorized');
-    }
 
-    const data = await response.json();
-    
-    if (!response.ok) {
-      throw new Error(data.message || 'API request failed');
-    }
+      const data = await response.json();
+      
+      if (!response.ok) {
+        console.error('[API] Error:', data.message || 'API request failed');
+        throw new Error(data.message || 'API request failed');
+      }
 
-    return data;
+      console.log(`[API] Success: ${endpoint}`, data);
+      return data;
+    } catch (error) {
+      if (error.message === 'Failed to fetch') {
+        console.error('[API] Network Error - Cannot connect to backend server at', API_BASE_URL);
+        throw new Error('Cannot connect to server. Please ensure backend is running on ' + API_BASE_URL);
+      }
+      throw error;
+    }
   }
 
   // Authentication
@@ -76,6 +89,14 @@ class ApiClient {
       method: 'POST',
       body: JSON.stringify({ type, filters }),
     });
+  }
+
+  async getReportHistory(limit = 10) {
+    return this.request(`/api/placement-officer/reports/history?limit=${limit}`);
+  }
+
+  async getReportDetails(reportId) {
+    return this.request(`/api/placement-officer/reports/${reportId}`);
   }
 
   async exportStudents(filters) {
@@ -115,6 +136,26 @@ class ApiClient {
       method: 'PUT',
       body: JSON.stringify({ oldPassword, newPassword }),
     });
+  }
+
+  // Health check
+  async healthCheck() {
+    try {
+      const response = await fetch(`${API_BASE_URL}/health`);
+      return response.ok;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Debug info
+  getDebugInfo() {
+    return {
+      apiUrl: API_BASE_URL,
+      hasToken: !!localStorage.getItem('officerToken'),
+      hasUser: !!localStorage.getItem('officerUser'),
+      user: JSON.parse(localStorage.getItem('officerUser') || '{}')
+    };
   }
 }
 

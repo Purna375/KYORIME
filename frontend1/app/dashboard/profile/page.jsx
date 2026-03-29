@@ -102,17 +102,20 @@ export default function ProfilePage() {
                 body: JSON.stringify(formData)
             });
 
+            const data = await response.json();
+
             if (response.ok) {
-                const data = await response.json();
                 setProfile(data.data.profile);
                 setEditing(false);
                 toast.success("Profile updated successfully!");
             } else {
-                toast.error("Failed to update profile.");
+                // Display the error message from the backend
+                const errorMessage = data.message || "Failed to update profile.";
+                toast.error(errorMessage);
             }
         } catch (error) {
             console.error("Error saving profile:", error);
-            toast.error("An error occurred while saving.");
+            toast.error("An error occurred while saving. Please try again.");
         } finally {
             setSaveLoading(false);
         }

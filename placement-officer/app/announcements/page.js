@@ -21,16 +21,49 @@ export default function AnnouncementsPage() {
   const [newAnnouncement, setNewAnnouncement] = useState({
     title: '',
     message: '',
-    priority: 'normal'
+    priority: 'normal',
+    expires_at: ''
   });
   const [sending, setSending] = useState(false);
 
+  const priorityStyles = {
+    high: {
+      badge: 'bg-red-600/20 text-red-400',
+      iconWrap: 'bg-red-600/20',
+      icon: 'text-red-400'
+    },
+    normal: {
+      badge: 'bg-blue-600/20 text-blue-400',
+      iconWrap: 'bg-blue-600/20',
+      icon: 'text-blue-400'
+    },
+    low: {
+      badge: 'bg-gray-600/20 text-gray-300',
+      iconWrap: 'bg-gray-600/20',
+      icon: 'text-gray-300'
+    }
+  };
+
   useEffect(() => {
     fetchAnnouncements();
-    
-    // Auto-refresh every 30 seconds
-    const interval = setInterval(fetchAnnouncements, 30000);
-    return () => clearInterval(interval);
+
+    const handleFocus = () => fetchAnnouncements();
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        fetchAnnouncements();
+      }
+    };
+    const handleRealtimeEvent = () => fetchAnnouncements();
+
+    window.addEventListener('focus', handleFocus);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('officer-realtime-event', handleRealtimeEvent);
+
+    return () => {
+      window.removeEventListener('focus', handleFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('officer-realtime-event', handleRealtimeEvent);
+    };
   }, []);
 
   const fetchAnnouncements = async () => {
@@ -42,38 +75,11 @@ export default function AnnouncementsPage() {
       }
     } catch (error) {
       console.error("Error fetching announcements:", error);
-      setAnnouncements(getDemoAnnouncements());
+      setAnnouncements([]);
     } finally {
       setLoading(false);
     }
   };
-
-  const getDemoAnnouncements = () => [
-    {
-      id: 1,
-      title: "New Assessment Available",
-      message: "A new AI/ML assessment is now available. Encourage your students to participate!",
-      priority: "high",
-      created_at: new Date().toISOString(),
-      officer_name: "You"
-    },
-    {
-      id: 2,
-      title: "Placement Drive Update",
-      message: "Campus placement drive scheduled for next month. Prepare your students.",
-      priority: "normal",
-      created_at: new Date(Date.now() - 86400000).toISOString(),
-      officer_name: "You"
-    },
-    {
-      id: 3,
-      title: "Workshop Reminder",
-      message: "Technical workshop on Data Structures will be conducted tomorrow at 10 AM.",
-      priority: "low",
-      created_at: new Date(Date.now() - 172800000).toISOString(),
-      officer_name: "You"
-    }
-  ];
 
   const handleCreateAnnouncement = async () => {
     if (!newAnnouncement.title || !newAnnouncement.message) {
@@ -87,7 +93,7 @@ export default function AnnouncementsPage() {
       if (response.success) {
         toast.success("Announcement sent successfully!");
         setShowCreateModal(false);
-        setNewAnnouncement({ title: '', message: '', priority: 'normal' });
+        setNewAnnouncement({ title: '', message: '', priority: 'normal', expires_at: '' });
         fetchAnnouncements();
       }
     } catch (error) {
@@ -97,14 +103,7 @@ export default function AnnouncementsPage() {
     }
   };
 
-  const getPriorityColor = (priority) => {
-    switch (priority) {
-      case 'high': return 'red';
-      case 'normal': return 'blue';
-      case 'low': return 'gray';
-      default: return 'blue';
-    }
-  };
+  const getPriorityStyle = (priority) => priorityStyles[priority] || priorityStyles.normal;
 
   if (loading) {
     return (
@@ -162,37 +161,45 @@ export default function AnnouncementsPage() {
                 <p className="text-gray-600 text-sm mt-2">Create your first announcement to notify students</p>
               </motion.div>
             ) : (
-              announcements.map((announcement, index) => (
-                <motion.div
-                  key={announcement.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.1 }}
-                  className="bg-gray-900/50 backdrop-blur border border-gray-800 rounded-2xl p-6 hover:border-gray-700 transition-all"
-                >
-                  <div className="flex items-start justify-between mb-4">
-                    <div className="flex items-start gap-3">
-                      <div className={`p-3 bg-${getPriorityColor(announcement.priority)}-600/20 rounded-xl`}>
-                        <IconDeviceMobile className={`text-${getPriorityColor(announcement.priority)}-400`} size={24} />
+              announcements.map((announcement, index) => {
+                const style = getPriorityStyle(announcement.priority);
+                return (
+                  <motion.div
+                    key={announcement.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.1 }}
+                    className="bg-gray-900/50 backdrop-blur border border-gray-800 rounded-2xl p-6 hover:border-gray-700 transition-all"
+                  >
+                    <div className="flex items-start justify-between mb-4">
+                      <div className="flex items-start gap-3">
+                        <div className={`p-3 rounded-xl ${style.iconWrap}`}>
+                          <IconDeviceMobile className={style.icon} size={24} />
+                        </div>
+                        <div>
+                          <h3 className="text-xl font-bold text-white mb-1">{announcement.title}</h3>
+                          <p className="text-gray-400">{announcement.message}</p>
+                        </div>
                       </div>
-                      <div>
-                        <h3 className="text-xl font-bold text-white mb-1">{announcement.title}</h3>
-                        <p className="text-gray-400">{announcement.message}</p>
+                      <span className={`px-3 py-1 text-xs font-bold uppercase rounded-full ${style.badge}`}>
+                        {announcement.priority}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-4 text-sm text-gray-500">
+                      <div className="flex items-center gap-1">
+                        <IconCalendar size={14} />
+                        {new Date(announcement.created_at).toLocaleDateString()}
                       </div>
+                      <div>By {announcement.officer_name || 'Placement Officer'}</div>
+                      {announcement.expires_at && (
+                        <div>
+                          Expires {new Date(announcement.expires_at).toLocaleDateString()}
+                        </div>
+                      )}
                     </div>
-                    <span className={`px-3 py-1 bg-${getPriorityColor(announcement.priority)}-600/20 text-${getPriorityColor(announcement.priority)}-400 text-xs font-bold uppercase rounded-full`}>
-                      {announcement.priority}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-4 text-sm text-gray-500">
-                    <div className="flex items-center gap-1">
-                      <IconCalendar size={14} />
-                      {new Date(announcement.created_at).toLocaleDateString()}
-                    </div>
-                    <div>By {announcement.officer_name}</div>
-                  </div>
-                </motion.div>
-              ))
+                  </motion.div>
+                );
+              })
             )}
           </div>
         </div>
@@ -250,6 +257,17 @@ export default function AnnouncementsPage() {
                   <option value="normal">Normal</option>
                   <option value="high">High</option>
                 </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-bold text-gray-400 mb-2">Expiry (optional)</label>
+                <input
+                  type="datetime-local"
+                  value={newAnnouncement.expires_at}
+                  onChange={(e) => setNewAnnouncement({ ...newAnnouncement, expires_at: e.target.value })}
+                  className="w-full px-4 py-3 bg-gray-950 border border-gray-800 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                <p className="text-xs text-gray-500 mt-1">If left empty, reminders continue for 7 days.</p>
               </div>
             </div>
 

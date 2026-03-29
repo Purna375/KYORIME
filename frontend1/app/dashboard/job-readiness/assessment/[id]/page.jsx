@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import Editor from "@monaco-editor/react";
@@ -35,6 +35,9 @@ export default function AssessmentPage() {
     const [timeLeft, setTimeLeft] = useState(1800); // 30 mins
     const [submitting, setSubmitting] = useState(false);
     const [quizStarted, setQuizStarted] = useState(false);
+    const [isDisqualified, setIsDisqualified] = useState(false);
+    const [violationReason, setViolationReason] = useState("");
+    const strictViolationRef = useRef(false);
 
     const sections = [
         { name: "Aptitude", icon: IconMathFunction, key: "aptitude", color: "cyan" },
@@ -83,17 +86,54 @@ export default function AssessmentPage() {
         };
     }, [quizStarted]);
 
-    // Monitor fullscreen exit
+    const triggerStrictViolation = (reason) => {
+        if (!quizStarted || submitting || strictViolationRef.current) return;
+
+        strictViolationRef.current = true;
+        setIsDisqualified(true);
+        setViolationReason(reason);
+        toast.error(`Rule violation detected: ${reason}. Score will be set to 0.`);
+        handleSubmit({ forceZero: true, reason });
+    };
+
+    // Monitor strict assessment rules (fullscreen, tab switch, focus loss)
     useEffect(() => {
+        if (!quizStarted) return;
+
         const handleFullscreenChange = () => {
-            if (!document.fullscreenElement && quizStarted && !submitting) {
-                toast.warning('You exited fullscreen mode. The assessment will be submitted automatically.');
-                handleSubmit();
+            if (!document.fullscreenElement) {
+                triggerStrictViolation('Fullscreen mode was exited');
+            }
+        };
+
+        const handleVisibilityChange = () => {
+            if (document.visibilityState === 'hidden') {
+                triggerStrictViolation('Tab/window switching was detected');
+            }
+        };
+
+        const handleWindowBlur = () => {
+            triggerStrictViolation('Window focus was lost');
+        };
+
+        const handleBeforeUnload = (event) => {
+            if (quizStarted && !submitting) {
+                event.preventDefault();
+                event.returnValue = '';
             }
         };
 
         document.addEventListener('fullscreenchange', handleFullscreenChange);
-        return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+        window.addEventListener('blur', handleWindowBlur);
+        window.addEventListener('beforeunload', handleBeforeUnload);
+
+        return () => {
+            document.removeEventListener('fullscreenchange', handleFullscreenChange);
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+            window.removeEventListener('blur', handleWindowBlur);
+            window.removeEventListener('beforeunload', handleBeforeUnload);
+        };
     }, [quizStarted, submitting]);
 
     // Timer
@@ -152,9 +192,12 @@ export default function AssessmentPage() {
         return Math.round((score / totalCount) * 100);
     };
 
-    const handleSubmit = async () => {
+    const handleSubmit = async (options = {}) => {
         if (submitting) return;
         setSubmitting(true);
+
+        const forceZero = options.forceZero || strictViolationRef.current || isDisqualified;
+        const reason = options.reason || violationReason;
 
         try {
             const token = localStorage.getItem("backend_token");
@@ -166,7 +209,9 @@ export default function AssessmentPage() {
                 },
                 body: JSON.stringify({
                     sessionId: id,
-                    answers: answers
+                    answers: answers,
+                    disqualified: forceZero,
+                    violationReason: reason,
                 })
             });
 
@@ -175,8 +220,12 @@ export default function AssessmentPage() {
                 if (resData.success) {
                     const report = {
                         sessionId: id,
-                        score: resData.data.score,
-                        feedback: resData.data.feedback,
+                        score: forceZero ? 0 : resData.data.score,
+                        feedback: forceZero
+                            ? `Score set to 0 due to exam rule violation. ${reason || ''}`.trim()
+                            : resData.data.feedback,
+                        disqualified: forceZero,
+                        violationReason: reason || null,
                         timestamp: new Date().toISOString(),
                     };
                     localStorage.setItem(`assessment_result_${id}`, JSON.stringify(report));
@@ -189,11 +238,14 @@ export default function AssessmentPage() {
         } catch (err) {
             console.error("Submit failed:", err);
             // Fallback for demo if API fails
-            const finalScore = calculateScore();
+            const finalScore = forceZero ? 0 : calculateScore();
             const report = {
                 sessionId: id,
                 score: finalScore,
                 answers: answers,
+                feedback: forceZero ? `Score set to 0 due to exam rule violation. ${reason || ''}`.trim() : undefined,
+                disqualified: forceZero,
+                violationReason: reason || null,
                 timestamp: new Date().toISOString(),
             };
             localStorage.setItem(`assessment_result_${id}`, JSON.stringify(report));
@@ -320,6 +372,11 @@ export default function AssessmentPage() {
                         <IconClock size={20} className={timeLeft < 300 ? 'animate-pulse' : ''} />
                         {formatTime(timeLeft)}
                     </div>
+                    {isDisqualified && (
+                        <div className="px-3 py-2 rounded-xl border border-red-500/40 bg-red-500/10 text-red-400 text-xs font-bold uppercase tracking-wider">
+                            Disqualified
+                        </div>
+                    )}
                     <button
                         onClick={handleSubmit}
                         disabled={submitting}

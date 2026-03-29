@@ -34,6 +34,37 @@ export default function AdminGuard({ children }) {
         checkAuth();
     }, [pathname, isClient]); // isLoginPage is derived from pathname, no need to include it
 
+    useEffect(() => {
+        if (!isClient || isLoginPage) return;
+
+        const token = localStorage.getItem('adminToken');
+        if (!token) return;
+
+        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+        const streamUrl = `${baseUrl}/api/admin/events?token=${encodeURIComponent(token)}`;
+        const eventSource = new EventSource(streamUrl);
+
+        const dispatchRealtimeEvent = (eventPayload) => {
+            window.dispatchEvent(new CustomEvent('admin-realtime-event', { detail: eventPayload }));
+        };
+
+        eventSource.addEventListener('admin-event', (event) => {
+            try {
+                dispatchRealtimeEvent(JSON.parse(event.data));
+            } catch (error) {
+                console.error('Failed to parse admin realtime event:', error);
+            }
+        });
+
+        eventSource.onerror = () => {
+            // EventSource reconnects automatically.
+        };
+
+        return () => {
+            eventSource.close();
+        };
+    }, [isClient, isLoginPage, pathname]);
+
     if (loading) {
         return <div className="min-h-screen bg-black flex items-center justify-center">
             <div className="w-8 h-8 border-4 border-violet-600 border-t-transparent rounded-full animate-spin"></div>

@@ -752,6 +752,33 @@ class CodingPracticeController {
         const userId = req.user.id;
 
         try {
+            // Check if user profile exists first
+            const { data: userProfile, error: profileError } = await supabaseAdmin
+                .from('user_profiles')
+                .select('id')
+                .eq('id', userId)
+                .single();
+
+            if (profileError && profileError.code !== 'PGRST116') {
+                throw profileError;
+            }
+
+            if (!userProfile) {
+                // User profile doesn't exist yet - return empty progress
+                return res.json({
+                    success: true,
+                    progress: {
+                        user_id: userId,
+                        total_problems_attempted: 0,
+                        total_problems_solved: 0,
+                        total_submissions: 0,
+                        average_score: 0,
+                        coding_readiness_score: 0
+                    },
+                    message: 'Complete your profile to track coding progress'
+                });
+            }
+
             const { data: progress, error: progressError } = await supabaseAdmin
                 .from('user_coding_progress')
                 .select('*')
@@ -771,6 +798,21 @@ class CodingPracticeController {
                     .single();
 
                 if (insertError) {
+                    // If foreign key constraint, return empty data
+                    if (insertError.code === '23503') {
+                        return res.json({
+                            success: true,
+                            progress: {
+                                user_id: userId,
+                                total_problems_attempted: 0,
+                                total_problems_solved: 0,
+                                total_submissions: 0,
+                                average_score: 0,
+                                coding_readiness_score: 0
+                            },
+                            message: 'Complete your profile to track coding progress'
+                        });
+                    }
                     throw insertError;
                 }
 
@@ -793,10 +835,19 @@ class CodingPracticeController {
             });
         } catch (error) {
             console.error('Get progress error:', error);
-            res.status(500).json({
-                success: false,
-                error: 'Failed to retrieve progress',
-                details: error.message
+            
+            // Return empty progress instead of error for better UX
+            res.json({
+                success: true,
+                progress: {
+                    user_id: userId,
+                    total_problems_attempted: 0,
+                    total_problems_solved: 0,
+                    total_submissions: 0,
+                    average_score: 0,
+                    coding_readiness_score: 0
+                },
+                message: 'Unable to load progress at this time'
             });
         }
     }

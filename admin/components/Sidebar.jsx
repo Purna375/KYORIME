@@ -56,6 +56,15 @@ export default function AdminSidebar() {
 
     const [adminUser, setAdminUser] = useState(null);
 
+    const displayName = adminUser?.full_name || adminUser?.name || 'Admin';
+    const displayRole = adminUser?.role || 'Admin';
+    const initials = displayName
+        .split(' ')
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0]?.toUpperCase())
+        .join('') || 'AD';
+
     useEffect(() => {
         const user = localStorage.getItem('adminUser');
         if (user) setAdminUser(JSON.parse(user));
@@ -68,7 +77,7 @@ export default function AdminSidebar() {
     };
 
     return (
-        <div className={cn("h-screen flex-shrink-0 border-r border-gray-800 bg-gray-900 sticky top-0 left-0 z-50")}>
+        <div className={cn("h-screen shrink-0 border-r border-gray-800 bg-gray-900 sticky top-0 left-0 z-50")}>
             <Sidebar open={open} setOpen={setOpen}>
                 <SidebarBody className="justify-between gap-10">
                     <div className="flex flex-1 flex-col overflow-x-hidden overflow-y-auto">
@@ -100,11 +109,11 @@ export default function AdminSidebar() {
                                     className="flex items-center gap-3 px-3 py-2 bg-neutral-800/50 rounded-xl"
                                 >
                                     <div className="w-8 h-8 rounded-full bg-violet-600 flex items-center justify-center text-white text-xs font-bold uppercase shadow-lg shadow-violet-500/20">
-                                        SA
+                                        {initials}
                                     </div>
                                     <div className="flex flex-col min-w-0">
-                                        <span className="text-xs font-black text-white truncate">Super Admin</span>
-                                        <span className="text-[10px] text-gray-500 font-bold uppercase tracking-tight">Level 04 Access</span>
+                                        <span className="text-xs font-black text-white truncate">{displayName}</span>
+                                        <span className="text-[10px] text-gray-500 font-bold uppercase tracking-tight">{displayRole}</span>
                                     </div>
                                 </motion.div>
                             )}
@@ -140,7 +149,7 @@ export default function AdminSidebar() {
 export const Logo = () => {
     return (
         <Link href="/" className="font-normal flex space-x-2 items-center text-sm py-1 relative z-20">
-            <div className="h-6 w-6 bg-violet-600 rounded-br-lg rounded-tr-sm rounded-tl-lg rounded-bl-sm flex-shrink-0 flex items-center justify-center">
+            <div className="h-6 w-6 bg-violet-600 rounded-br-lg rounded-tr-sm rounded-tl-lg rounded-bl-sm shrink-0 flex items-center justify-center">
                 <IconBrain className="h-4 w-4 text-white" />
             </div>
             <motion.span
@@ -157,7 +166,7 @@ export const Logo = () => {
 export const LogoIcon = () => {
     return (
         <Link href="/" className="font-normal flex space-x-2 items-center text-sm py-1 relative z-20">
-            <div className="h-6 w-6 bg-violet-600 rounded-br-lg rounded-tr-sm rounded-tl-lg rounded-bl-sm flex-shrink-0 flex items-center justify-center">
+            <div className="h-6 w-6 bg-violet-600 rounded-br-lg rounded-tr-sm rounded-tl-lg rounded-bl-sm shrink-0 flex items-center justify-center">
                 <IconBrain className="h-4 w-4 text-white" />
             </div>
         </Link>

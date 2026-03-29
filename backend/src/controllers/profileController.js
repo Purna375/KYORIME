@@ -53,9 +53,22 @@ const upsertUserProfile = async (req, res) => {
     // Check if profile already exists
     const { data: existingProfile } = await supabaseAdmin
       .from('user_profiles')
-      .select('college_locked')
+      .select('college_locked, college_name, roll_number')
       .eq('id', userId)
       .single();
+
+    // Check if user is trying to change locked college information
+    if (existingProfile && existingProfile.college_locked) {
+      const isChangingCollege = college_name && college_name !== existingProfile.college_name;
+      const isChangingRollNumber = roll_number && roll_number !== existingProfile.roll_number;
+      
+      if (isChangingCollege || isChangingRollNumber) {
+        return errorResponse(res, 
+          '🔒 College name and roll number cannot be changed once set. Please contact support if you need to update this information.', 
+          400
+        );
+      }
+    }
 
     // Prepare profile data
     let profileData = {
@@ -77,11 +90,17 @@ const upsertUserProfile = async (req, res) => {
       updated_at: new Date().toISOString()
     };
 
-    // If college info is being set for the first time
+    // Handle college information
     if (!existingProfile || !existingProfile.college_locked) {
+      // First time setting college info - allow it and lock it
       profileData.college_name = college_name;
       profileData.roll_number = roll_number;
-      profileData.college_locked = true; // Lock college info after first save
+      profileData.college_locked = true;
+    } else {
+      // College is locked - keep existing values
+      profileData.college_name = existingProfile.college_name;
+      profileData.roll_number = existingProfile.roll_number;
+      profileData.college_locked = true;
     }
 
     const { data: profile, error } = await supabaseAdmin
@@ -120,7 +139,34 @@ const upsertUserProfile = async (req, res) => {
     });
   } catch (error) {
     console.error('Error upserting user profile:', error);
-    return errorResponse(res, 'Failed to save user profile', 500);
+    
+    // Handle specific error types
+    if (error.code === '23505') {
+      // Duplicate key constraint violation
+      if (error.details && error.details.includes('college_name, roll_number')) {
+        return errorResponse(res, 
+          '⚠️ This roll number is already registered for this college. Please verify your roll number or contact support.', 
+          400
+        );
+      }
+      return errorResponse(res, 
+        '⚠️ This information is already registered. Please check your details and try again.', 
+        400
+      );
+    }
+    
+    if (error.code === '23503') {
+      // Foreign key constraint violation
+      return errorResponse(res, 
+        '⚠️ Invalid reference. Please refresh the page and try again.', 
+        400
+      );
+    }
+    
+    return errorResponse(res, 
+      'Failed to save user profile. Please try again or contact support if the issue persists.', 
+      500
+    );
   }
 };
 
