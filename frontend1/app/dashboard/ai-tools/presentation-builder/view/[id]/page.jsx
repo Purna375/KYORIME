@@ -15,7 +15,7 @@ import {
 } from "@tabler/icons-react";
 import { toast } from 'react-toastify';
 import { useAuth } from "@/contexts/AuthContext";
-import SlideRenderer from "../_components/SlideRenderer";
+import SlideRenderer from "../../_components/SlideRenderer";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
