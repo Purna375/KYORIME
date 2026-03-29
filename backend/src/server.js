@@ -31,16 +31,27 @@ const competitionRoutes = require('./routes/competitionRoutes');
 const leaderboardRoutes = require('./routes/leaderboardRoutes');
 
 const app = express();
-const server = http.createServer(app);
 const PORT = process.env.PORT || 5000;
+const isServerlessRuntime = Boolean(
+  process.env.VERCEL ||
+  process.env.AWS_LAMBDA_FUNCTION_NAME ||
+  process.env.NOW_REGION ||
+  process.env.VERCEL_ENV
+);
 
-// Initialize WebSocket server
-const io = initializeSocket(server);
-logger.info('✅ WebSocket server initialized');
+let server = null;
 
-// Initialize cron jobs for automated tasks
-cronService.start();
-logger.info('✅ Cron jobs initialized');
+if (!isServerlessRuntime) {
+  server = http.createServer(app);
+
+  // Initialize WebSocket server
+  initializeSocket(server);
+  logger.info('✅ WebSocket server initialized');
+
+  // Initialize cron jobs for automated tasks
+  cronService.start();
+  logger.info('✅ Cron jobs initialized');
+}
 
 // Middleware
 app.use(helmet()); // Security headers
@@ -60,6 +71,7 @@ app.use(cors({
     const whitelist = [
       process.env.FRONTEND_URL || 'http://localhost:3000',
       process.env.ADMIN_URL || 'http://localhost:3001',
+      process.env.PLACEMENT_OFFICER_URL || 'http://localhost:3002',
       'http://localhost:3000',
       'http://localhost:3001',
       'http://localhost:3002',
@@ -134,24 +146,26 @@ app.use(notFound);
 // Error handler (must be last)
 app.use(errorHandler);
 
-// Start server (using http server for WebSocket)
-server.listen(PORT, () => {
-  logger.info(`🚀 Server is running on port ${PORT}`);
-  logger.info(`📝 Environment: ${process.env.NODE_ENV || 'development'}`);
-  logger.info(`🌐 CORS enabled for: ${process.env.FRONTEND_URL || 'http://localhost:3000'}`);
-  logger.info(`🎤 AI Mock Interview WebSocket ready`);
-});
+if (!isServerlessRuntime) {
+  // Start server (using http server for WebSocket)
+  server.listen(PORT, () => {
+    logger.info(`🚀 Server is running on port ${PORT}`);
+    logger.info(`📝 Environment: ${process.env.NODE_ENV || 'development'}`);
+    logger.info(`🌐 CORS enabled for: ${process.env.FRONTEND_URL || 'http://localhost:3000'}`);
+    logger.info(`🎤 AI Mock Interview WebSocket ready`);
+  });
 
-// Handle unhandled promise rejections
-process.on('unhandledRejection', (err) => {
-  logger.error('Unhandled Promise Rejection:', err);
-  process.exit(1);
-});
+  // Handle unhandled promise rejections
+  process.on('unhandledRejection', (err) => {
+    logger.error('Unhandled Promise Rejection:', err);
+    process.exit(1);
+  });
 
-// Handle uncaught exceptions
-process.on('uncaughtException', (err) => {
-  logger.error('Uncaught Exception:', err);
-  process.exit(1);
-});
+  // Handle uncaught exceptions
+  process.on('uncaughtException', (err) => {
+    logger.error('Uncaught Exception:', err);
+    process.exit(1);
+  });
+}
 
 module.exports = app;

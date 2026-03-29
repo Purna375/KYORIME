@@ -5,10 +5,16 @@ const winston = require('winston');
 const isServerlessRuntime = Boolean(
   process.env.VERCEL ||
   process.env.AWS_LAMBDA_FUNCTION_NAME ||
-  process.env.NOW_REGION
+  process.env.NOW_REGION ||
+  process.env.VERCEL_ENV
 );
 
-const useFileLogging = process.env.LOG_TO_FILES === 'true' && !isServerlessRuntime;
+// File logging is only allowed in local non-production runs.
+const useFileLogging = (
+  process.env.LOG_TO_FILES === 'true' &&
+  process.env.NODE_ENV !== 'production' &&
+  !isServerlessRuntime
+);
 
 const transports = [
   new winston.transports.Console({
