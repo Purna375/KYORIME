@@ -1,6 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const multer = require('multer');
+
+console.info('[jobReadinessRoutes] upload storage: memoryStorage (no temp dir writes)');
+
 const upload = multer({ storage: multer.memoryStorage() });
 const { initAssessment, submitAssessment, getHistory, getSession, deleteSession } = require('../controllers/jobReadinessController');
 const { authenticate } = require('../middleware/auth');
