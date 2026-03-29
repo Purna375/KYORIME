@@ -1,6 +1,5 @@
 const { supabaseAdmin } = require('../config/supabase');
 const { groq } = require('../config/groq');
-const { v4: uuidv4 } = require('uuid');
 const { sendEmail, sendBulkEmails } = require('../services/emailService');
 const { emitAdminEvent } = require('../services/adminEvents');
 

@@ -11,7 +11,7 @@
  * 7. Progress tracking
  */
 
-const { v4: uuidv4 } = require('uuid');
+const { randomUUID } = require('crypto');
 const { supabaseAdmin } = require('../config/supabase');
 const codingPracticeAI = require('../services/codingPracticeAI');
 const judge0Service = require('../services/judge0Service');
@@ -43,7 +43,7 @@ class CodingPracticeController {
             });
 
             // Step 2: Store problem in database (FROZEN)
-            const problemId = `CP-${Date.now()}-${uuidv4().slice(0, 8)}`;
+            const problemId = `CP-${Date.now()}-${randomUUID().replace(/-/g, '').slice(0, 8)}`;
 
             const { data: problem, error: problemError } = await supabaseAdmin
                 .from('coding_problems')
@@ -376,7 +376,7 @@ class CodingPracticeController {
             const attemptNumber = (submissions?.length || 0) + 1;
 
             // Step 4: Create submission record
-            const submissionId = `SUB-${Date.now()}-${uuidv4().slice(0, 8)}`;
+            const submissionId = `SUB-${Date.now()}-${randomUUID().replace(/-/g, '').slice(0, 8)}`;
 
             const { error: insertError } = await supabaseAdmin
                 .from('coding_submissions')
