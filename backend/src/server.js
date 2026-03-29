@@ -55,6 +55,37 @@ if (!isServerlessRuntime) {
 
 // Middleware
 app.use(helmet()); // Security headers
+const configuredOrigins = [
+  process.env.FRONTEND_URL,
+  process.env.ADMIN_URL,
+  process.env.PLACEMENT_OFFICER_URL,
+  process.env.FRONTEND1_URL,
+  process.env.FRONTEND_APP_URL,
+  process.env.ADMIN_APP_URL,
+  process.env.PLACEMENT_OFFICER_APP_URL,
+];
+
+const additionalOrigins = (process.env.ALLOWED_ORIGINS || '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+const staticLocalOrigins = [
+  'http://localhost:3000',
+  'http://localhost:3001',
+  'http://localhost:3002',
+  'http://localhost:3003',
+];
+
+const allowedOrigins = new Set([
+  ...configuredOrigins.filter(Boolean),
+  ...additionalOrigins,
+  ...staticLocalOrigins,
+]);
+
+const isTrustedVercelPreviewOrigin = (origin) =>
+  /^https:\/\/[a-z0-9-]+(?:-[a-z0-9-]+)*\.vercel\.app$/i.test(origin);
+
 app.use(cors({
   origin: function (origin, callback) {
     // Allow requests with no origin (like mobile apps, Postman, or server-to-server)
@@ -66,22 +97,11 @@ app.use(cors({
         return callback(null, true);
       }
     }
-    
-    // Production whitelist
-    const whitelist = [
-      process.env.FRONTEND_URL || 'http://localhost:3000',
-      process.env.ADMIN_URL || 'http://localhost:3001',
-      process.env.PLACEMENT_OFFICER_URL || 'http://localhost:3002',
-      'http://localhost:3000',
-      'http://localhost:3001',
-      'http://localhost:3002',
-      'http://localhost:3003'
-    ];
-    
-    if (whitelist.indexOf(origin) !== -1) {
+
+    if (allowedOrigins.has(origin) || isTrustedVercelPreviewOrigin(origin)) {
       callback(null, true);
     } else {
-      callback(new Error('Not allowed by CORS'));
+      callback(new Error(`Not allowed by CORS: ${origin}`));
     }
   },
   credentials: true

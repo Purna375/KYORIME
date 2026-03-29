@@ -6,6 +6,17 @@ import { initializeSocket, disconnectSocket } from '@/lib/socket';
 
 const AuthContext = createContext({});
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL;
+
+const getAppOrigin = () => {
+  if (APP_URL) {
+    return APP_URL.replace(/\/$/, '');
+  }
+  if (typeof window !== 'undefined') {
+    return window.location.origin;
+  }
+  return '';
+};
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
@@ -151,10 +162,11 @@ export const AuthProvider = ({ children }) => {
 
   const signInWithOAuth = async (provider) => {
     try {
+      const appOrigin = getAppOrigin();
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {
-          redirectTo: `${window.location.origin}/auth/callback`,
+          redirectTo: `${appOrigin}/auth/callback`,
         },
       });
 
@@ -177,8 +189,9 @@ export const AuthProvider = ({ children }) => {
 
   const resetPassword = async (email) => {
     try {
+      const appOrigin = getAppOrigin();
       const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/reset-password`,
+        redirectTo: `${appOrigin}/reset-password`,
       });
       if (error) throw error;
       return { data, error: null };
