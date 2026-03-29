@@ -2,7 +2,6 @@ const { supabaseAdmin } = require('../config/supabase');
 const geminiService = require('../services/geminiService');
 const pdfParse = require('pdf-parse');
 const logger = require('../utils/logger');
-const fs = require('fs');
 const { sendEmail } = require('../services/emailService');
 
 /**
@@ -23,26 +22,17 @@ const analyzeResumeCompliance = async (req, res) => {
 
         logger.info(`Starting resume analysis for user ${userId}, role: ${role}`);
 
-        // Extract text from PDF
+        // Extract text directly from in-memory upload buffer (serverless-safe)
         let resumeText = '';
         if (file.mimetype === 'application/pdf') {
-            const dataBuffer = fs.readFileSync(file.path);
+            const dataBuffer = file.buffer;
             const pdfData = await pdfParse(dataBuffer);
             resumeText = pdfData.text;
         } else if (file.mimetype === 'text/plain') {
-            resumeText = fs.readFileSync(file.path, 'utf8');
+            resumeText = file.buffer.toString('utf8');
         } else {
-            // For docx/etc, we'd need mammal or similar, but for now support PDF/Text
-            // Or just try to read as utf8 if it's not binary
             logger.warn('Unsupported file type, trying to read as text');
-            resumeText = fs.readFileSync(file.path, 'utf8');
-        }
-
-        // Clean up file
-        try {
-            fs.unlinkSync(file.path);
-        } catch (e) {
-            logger.warn('Failed to delete temp file:', e);
+            resumeText = file.buffer.toString('utf8');
         }
 
         if (!resumeText || resumeText.length < 50) {
