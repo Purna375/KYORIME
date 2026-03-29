@@ -1,4 +1,52 @@
+const fs = require('fs');
+const path = require('path');
 const winston = require('winston');
+
+const isServerlessRuntime = Boolean(
+  process.env.VERCEL ||
+  process.env.AWS_LAMBDA_FUNCTION_NAME ||
+  process.env.NOW_REGION
+);
+
+const useFileLogging = process.env.LOG_TO_FILES === 'true' && !isServerlessRuntime;
+
+const transports = [
+  new winston.transports.Console({
+    format: winston.format.combine(
+      winston.format.colorize(),
+      winston.format.simple()
+    )
+  })
+];
+
+if (useFileLogging) {
+  try {
+    const logDir = path.resolve(process.cwd(), 'logs');
+    fs.mkdirSync(logDir, { recursive: true });
+
+    transports.push(
+      new winston.transports.File({
+        filename: path.join(logDir, 'error.log'),
+        level: 'error'
+      }),
+      new winston.transports.File({
+        filename: path.join(logDir, 'combined.log')
+      })
+    );
+  } catch (error) {
+    transports.push(
+      new winston.transports.Console({
+        level: 'warn',
+        format: winston.format.combine(
+          winston.format.colorize(),
+          winston.format.simple()
+        )
+      })
+    );
+    // Do not crash app startup because local file logging is unavailable.
+    console.warn('File logging disabled because log directory is unavailable:', error.message);
+  }
+}
 
 const logger = winston.createLogger({
   level: process.env.NODE_ENV === 'production' ? 'info' : 'debug',
@@ -8,24 +56,7 @@ const logger = winston.createLogger({
     winston.format.json()
   ),
   defaultMeta: { service: 'kyorime-backend' },
-  transports: [
-    // Write all logs to console
-    new winston.transports.Console({
-      format: winston.format.combine(
-        winston.format.colorize(),
-        winston.format.simple()
-      )
-    }),
-    // Write all logs with level 'error' to error.log
-    new winston.transports.File({
-      filename: 'logs/error.log',
-      level: 'error'
-    }),
-    // Write all logs to combined.log
-    new winston.transports.File({
-      filename: 'logs/combined.log'
-    })
-  ]
+  transports
 });
 
 module.exports = logger;
