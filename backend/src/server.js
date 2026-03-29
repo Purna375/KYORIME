@@ -117,6 +117,25 @@ app.get('/health', (req, res) => {
   });
 });
 
+// Root/status endpoint for platform probes and manual browser checks.
+app.get('/', (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: 'Kyorime backend is live',
+    health: '/health',
+    timestamp: new Date().toISOString()
+  });
+});
+
+// Avoid noisy 404 logs for automatic browser favicon requests.
+app.get('/favicon.ico', (req, res) => {
+  res.status(204).end();
+});
+
+app.get('/favicon.png', (req, res) => {
+  res.status(204).end();
+});
+
 // API routes
 app.use('/api/admin', require('./routes/adminRoutes'));
 app.use('/api/placement-officer', require('./routes/placementOfficerRoutes'));
