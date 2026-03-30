@@ -93,7 +93,7 @@ function Dashboard() {
       if (res.success) {
         const tasks = Array.isArray(res.tasks) ? res.tasks : [];
         setDailyTasks(tasks);
-        setDailyTaskMessage(res.message || (tasks.length === 0 ? "No tasks available right now. Complete your profile and try again." : ""));
+        setDailyTaskMessage(res.message || (tasks.length === 0 ? "Complete your profile to get daily tasks." : ""));
       }
     } catch (e) {
       console.error("Failed to generate", e);
@@ -520,7 +520,7 @@ function Dashboard() {
           if (genRes.success) {
             const tasks = Array.isArray(genRes.tasks) ? genRes.tasks : [];
             setDailyTasks(tasks);
-            setDailyTaskMessage(genRes.message || (tasks.length === 0 ? "No tasks available right now. Complete your profile and try again." : ""));
+            setDailyTaskMessage(genRes.message || (tasks.length === 0 ? "Complete your profile to get daily tasks." : ""));
           }
         }
       } catch (e) {
@@ -1871,6 +1871,15 @@ function Dashboard() {
                   <div className="h-full flex flex-col items-center justify-center text-center opacity-50">
                     <IconSparkles className="w-12 h-12 text-gray-600 mb-4" />
                     <p className="text-sm font-bold text-gray-400">{dailyTaskMessage || 'Click Generate to get your tasks'}</p>
+                    {dailyTaskMessage.toLowerCase().includes('complete your profile') && (
+                      <Link
+                        href="/dashboard/profile"
+                        className="mt-4 inline-flex items-center gap-2 rounded-lg border border-cyan-400/30 bg-cyan-500/10 px-3 py-2 text-xs font-bold text-cyan-300 transition hover:bg-cyan-500/20"
+                      >
+                        Complete Profile
+                        <IconArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    )}
                   </div>
                 )}
               </div>
