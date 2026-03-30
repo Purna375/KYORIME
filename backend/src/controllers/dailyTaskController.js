@@ -120,7 +120,11 @@ const getDailyTasks = async (req, res) => {
         }
 
         if (newTasks.length === 0) {
-            return res.status(200).json({ success: true, tasks: [] });
+            return res.status(200).json({
+                success: true,
+                tasks: [],
+                message: 'No daily tasks available right now. Please try again later.'
+            });
         }
 
         // Insert into DB
@@ -162,7 +166,7 @@ const getDailyTasks = async (req, res) => {
             return res.status(200).json({ 
                 success: true, 
                 tasks: [],
-                message: 'Complete your profile to get daily tasks'
+                message: 'Unable to generate tasks due to account data mismatch. Please sign out and sign in again.'
             });
         }
         

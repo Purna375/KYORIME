@@ -93,7 +93,7 @@ function Dashboard() {
       if (res.success) {
         const tasks = Array.isArray(res.tasks) ? res.tasks : [];
         setDailyTasks(tasks);
-        setDailyTaskMessage(res.message || (tasks.length === 0 ? "Complete your profile to get daily tasks." : ""));
+        setDailyTaskMessage(res.message || (tasks.length === 0 ? "No tasks available right now. Please try again shortly." : ""));
       }
     } catch (e) {
       console.error("Failed to generate", e);
@@ -520,7 +520,7 @@ function Dashboard() {
           if (genRes.success) {
             const tasks = Array.isArray(genRes.tasks) ? genRes.tasks : [];
             setDailyTasks(tasks);
-            setDailyTaskMessage(genRes.message || (tasks.length === 0 ? "Complete your profile to get daily tasks." : ""));
+            setDailyTaskMessage(genRes.message || (tasks.length === 0 ? "No tasks available right now. Please try again shortly." : ""));
           }
         }
       } catch (e) {
