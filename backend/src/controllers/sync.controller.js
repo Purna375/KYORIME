@@ -48,64 +48,66 @@ const syncUser = async (req, res) => {
 
     const user = data.user;
 
-    // Check if user exists in our user_profiles table
-    const { data: existingUser, error: fetchError } = await supabaseAdmin
+    // Best-effort profile lookup for response payload only.
+    let userData = null;
+    const { data: profileData, error: profileFetchError } = await supabaseAdmin
       .from('user_profiles')
-      .select('*')
+      .select('full_name, avatar_url')
       .eq('id', user.id)
-      .single();
+      .maybeSingle();
 
-    let userData;
-
-    if (fetchError && fetchError.code === 'PGRST116') {
-      // User doesn't exist, create them
-      const { data: newUser, error: insertError } = await supabaseAdmin
-        .from('user_profiles')
-        .insert({
-          id: user.id,
-          email: user.email,
-          full_name: fullName || user.user_metadata?.full_name,
-          college_name: 'Not Provided', // Default required fields
-          roll_number: `TEMP-${user.id.substring(0, 8)}`
-        })
-        .select()
-        .single();
-
-      if (insertError) {
-        logger.error('Error creating user:', insertError);
-        return res.status(500).json({
-          success: false,
-          error: 'Failed to create user in database',
-        });
-      }
-
-      userData = newUser;
-    } else if (fetchError) {
-      logger.error('Database fetch error:', fetchError);
-      return res.status(500).json({
-        success: false,
-        error: 'Database error',
-      });
+    if (profileFetchError) {
+      logger.warn('Profile lookup failed during sync (non-blocking):', profileFetchError);
     } else {
-      userData = existingUser;
+      userData = profileData;
     }
 
     // Ensure canonical users row exists for features that FK to users.id (e.g., daily_tasks).
-    const { error: usersUpsertError } = await supabaseAdmin
+    const normalizedName = userData?.full_name || fullName || user.user_metadata?.full_name || user.email;
+    const { data: existingAccount, error: accountFetchError } = await supabaseAdmin
       .from('users')
-      .upsert({
-        id: user.id,
-        email: user.email,
-        full_name: userData?.full_name || fullName || user.user_metadata?.full_name || user.email,
-        role: 'student'
-      }, { onConflict: 'id' });
+      .select('id')
+      .eq('id', user.id)
+      .maybeSingle();
 
-    if (usersUpsertError) {
-      logger.error('Error syncing users table:', usersUpsertError);
+    if (accountFetchError) {
+      logger.error('Error checking users table during sync:', accountFetchError);
       return res.status(500).json({
         success: false,
-        error: 'Failed to sync user account record',
+        error: 'Failed to verify user account record',
       });
+    }
+
+    if (!existingAccount) {
+      const { error: usersInsertError } = await supabaseAdmin
+        .from('users')
+        .insert({
+          id: user.id,
+          full_name: normalizedName
+        });
+
+      if (usersInsertError) {
+        logger.error('Error creating users table record during sync:', usersInsertError);
+        return res.status(500).json({
+          success: false,
+          error: 'Failed to create user account record',
+        });
+      }
+    } else {
+      const { error: usersUpdateError } = await supabaseAdmin
+        .from('users')
+        .update({
+          full_name: normalizedName
+        })
+        .eq('id', user.id);
+
+      if (usersUpdateError) {
+        logger.error('Error updating users table record during sync:', usersUpdateError);
+        return res.status(500).json({
+          success: false,
+          error: 'Failed to update user account record',
+        });
+      }
     }
 
     // Generate backend JWT tokens
@@ -120,7 +122,7 @@ const syncUser = async (req, res) => {
       user: {
         id: user.id,
         email: user.email,
-        fullName: userData?.full_name,
+        fullName: normalizedName,
         avatarUrl: userData?.avatar_url,
       },
     });
