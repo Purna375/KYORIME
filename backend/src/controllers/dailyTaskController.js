@@ -15,7 +15,7 @@ const getDailyTasks = async (req, res) => {
 
         // Check if user profile exists first
         const { data: userProfile, error: profileError } = await supabaseAdmin
-            .from('user_profiles')
+            .from('users')
             .select('id')
             .eq('id', userId)
             .single();
@@ -139,13 +139,14 @@ const getDailyTasks = async (req, res) => {
         try {
             const { data: user } = await supabaseAdmin
                 .from('users')
-                .select('email, full_name')
+                .select('full_name')
                 .eq('id', userId)
                 .single();
 
-            if (user?.email) {
-                sendEmail(user.email, 'dailyTaskReminder', {
-                    full_name: user.full_name,
+            const userEmail = req.user.email;
+            if (userEmail) {
+                sendEmail(userEmail, 'dailyTaskReminder', {
+                    full_name: user?.full_name || 'User',
                     pendingCount: insertedTasks.length,
                     tasks: insertedTasks.map((task) => ({ title: task.title }))
                 }).catch((emailErr) => {
@@ -299,13 +300,14 @@ const completeTask = async (req, res) => {
         try {
             const { data: user } = await supabaseAdmin
                 .from('users')
-                .select('email, full_name')
+                .select('full_name')
                 .eq('id', userId)
                 .single();
 
-            if (user?.email) {
-                sendEmail(user.email, 'dailyTaskCompleted', {
-                    full_name: user.full_name,
+            const userEmail = req.user.email;
+            if (userEmail) {
+                sendEmail(userEmail, 'dailyTaskCompleted', {
+                    full_name: user?.full_name || 'User',
                     title: updatedTask?.title || 'Daily Task'
                 }).catch((emailErr) => {
                     console.error('Failed to send daily task completion email:', emailErr);
