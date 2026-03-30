@@ -34,14 +34,14 @@ const ResumePreview = () => {
   const fetchResume = async () => {
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"}/resume/${params.id}`
+        `${process.env.NEXT_PUBLIC_API_URL || "https://kyorime.vercel.app/api"}/resume/${params.id}`
       );
       const data = await response.json();
 
       if (data.success) {
         setResume(data.resume);
         // Generate PDF URL by fetching blob
-        const pdfEndpoint = `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"}/resume/${params.id}/pdf`;
+        const pdfEndpoint = `${process.env.NEXT_PUBLIC_API_URL || "https://kyorime.vercel.app/api"}/resume/${params.id}/pdf`;
         fetchPdfBlob(pdfEndpoint);
 
         console.log('[Resume Preview] Resume data:', data.resume);
@@ -277,3 +277,4 @@ const ResumePreview = () => {
 };
 
 export default ResumePreview;
+

@@ -44,7 +44,7 @@ Create a `.env.local` file in `frontend1/`:
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key-here
-NEXT_PUBLIC_API_URL=http://localhost:5000/api
+NEXT_PUBLIC_API_URL=https://kyorime.vercel.app/api
 ```
 
 **How to get Supabase credentials:**
@@ -60,7 +60,7 @@ NEXT_PUBLIC_API_URL=http://localhost:5000/api
 2. Enable Google provider
 3. Create OAuth credentials at https://console.cloud.google.com/apis/credentials
 4. Add authorized redirect URI: `https://your-project.supabase.co/auth/v1/callback`
-5. Add authorized JavaScript origin: `http://localhost:3000` (development)
+5. Add authorized JavaScript origin: `https://kyorime-app.vercel.app` (development)
 6. Copy Client ID and Secret to Supabase
 
 **GitHub OAuth:**
@@ -81,7 +81,7 @@ NEXT_PUBLIC_API_URL=http://localhost:5000/api
 npm run dev
 ```
 
-Visit http://localhost:3000
+Visit https://kyorime-app.vercel.app
 
 ---
 
@@ -119,10 +119,10 @@ CLOUDINARY_API_KEY=your-api-key
 CLOUDINARY_API_SECRET=your-api-secret
 
 # Redis (optional)
-REDIS_URL=redis://localhost:6379
+REDIS_URL=redis://your-redis-host:6379
 
 # CORS
-FRONTEND_URL=http://localhost:3000
+FRONTEND_URL=https://kyorime-app.vercel.app
 
 # Gemini AI
 GEMINI_API_KEY=your-gemini-api-key
@@ -156,7 +156,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 npm run dev
 ```
 
-Server runs on http://localhost:5000
+Server runs on https://kyorime.vercel.app
 
 ---
 
@@ -312,12 +312,12 @@ CREATE POLICY "Users can insert own scores" ON public.scores
 ### 4. Test Authentication
 
 #### Test Sign Up
-1. Go to http://localhost:3000/sign-up
+1. Go to https://kyorime-app.vercel.app/sign-up
 2. Fill in details and create account
 3. Should redirect to dashboard
 
 #### Test Sign In
-1. Go to http://localhost:3000/sign-in
+1. Go to https://kyorime-app.vercel.app/sign-in
 2. Enter credentials
 3. Should redirect to dashboard
 

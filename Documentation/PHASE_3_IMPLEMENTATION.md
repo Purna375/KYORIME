@@ -127,7 +127,7 @@ SMTP_USER=your-email@gmail.com
 SMTP_PASS=your-16-char-app-password
 
 # Frontend URL
-FRONTEND_URL=http://localhost:3000
+FRONTEND_URL=https://kyorime-app.vercel.app
 ```
 
 **Gmail App Password Setup**:
@@ -165,7 +165,7 @@ You should see:
 ### Test 1: Welcome Email
 1. Register new account via frontend or API:
    ```bash
-   POST http://localhost:5000/api/auth/register
+   POST https://kyorime.vercel.app/api/auth/register
    {
      "email": "test@example.com",
      "password": "Test123!",
@@ -182,7 +182,7 @@ You should see:
 4. Check email for registration confirmation with competition details
 
 ### Test 3: Announcement Email
-1. Login as admin (http://localhost:3001)
+1. Login as admin (https://kyorime-tnze.vercel.app)
 2. Go to competition → Announcements
 3. Create announcement with "Send Notification" checked
 4. Registered participants should receive email

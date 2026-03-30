@@ -54,7 +54,7 @@ async function createPlacementOfficer() {
     console.log('\nLogin credentials:');
     console.log('Email: officer@college.edu');
     console.log('Password: officer123');
-    console.log('\nAccess portal at: http://localhost:3002');
+    console.log('\nAccess portal at: https://kyorime-tnze.vercel.app');
     
   } catch (err) {
     console.error('Error:', err.message);

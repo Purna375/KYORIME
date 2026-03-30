@@ -80,7 +80,7 @@ function CoverLetterBuilder() {
     setIsLoading(true);
     try {
       const uid = user?.id || 'guest';
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/cover-letter/user/${uid}`);
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app/api'}/cover-letter/user/${uid}`);
       const data = await res.json();
       if (data.success) {
         setLetters((data.covers || []).map(c => ({
@@ -144,7 +144,7 @@ function CoverLetterBuilder() {
     e.preventDefault();
 
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/cover-letter/${id}`, { method: 'DELETE' });
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app/api'}/cover-letter/${id}`, { method: 'DELETE' });
       const data = await res.json();
       if (data.success) {
         setLetters((prev) => prev.filter((item) => item.id !== id));
@@ -1041,3 +1041,4 @@ function CoverLetterBuilder() {
 }
 
 export default CoverLetterBuilder;
+

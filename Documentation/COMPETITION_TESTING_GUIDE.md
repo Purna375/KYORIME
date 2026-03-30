@@ -32,7 +32,7 @@ Ensure Row Level Security policies are active on all new tables.
 ## Phase 2: Student-Side Testing
 
 ### Test 1: Browse Competitions
-**URL**: `http://localhost:3000/dashboard/quizes-comp`
+**URL**: `https://kyorime-app.vercel.app/dashboard/quizes-comp`
 **Steps**:
 1. Click on "Competitions" tab
 2. Verify competitions are displayed with:
@@ -143,7 +143,7 @@ Ensure Row Level Security policies are active on all new tables.
 ## Phase 3: Admin-Side Testing
 
 ### Test 1: View Competition Registrations
-**URL**: `http://localhost:3001/competitions/[compId]`
+**URL**: `https://kyorime-tnze.vercel.app/competitions/[compId]`
 **Steps**:
 1. Login to admin panel
 2. Navigate to competitions list

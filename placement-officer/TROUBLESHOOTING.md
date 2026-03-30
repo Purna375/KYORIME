@@ -13,12 +13,12 @@ cd backend
 npm start
 ```
 
-The server should be running on `http://localhost:5000`
+The server should be running on `https://kyorime.vercel.app`
 
 **Test backend health:**
 Open your browser console (F12) and run:
 ```javascript
-fetch('http://localhost:5000/health').then(r => r.json()).then(console.log)
+fetch('https://kyorime.vercel.app/health').then(r => r.json()).then(console.log)
 ```
 
 You should see: `{ status: "OK", message: "Server is running" }`
@@ -63,7 +63,7 @@ GROUP BY college_name;
 2. Use this curl command (replace YOUR_TOKEN):
 
 ```bash
-curl -H "Authorization: Bearer YOUR_TOKEN" http://localhost:5000/api/placement-officer/dashboard/stats
+curl -H "Authorization: Bearer YOUR_TOKEN" https://kyorime.vercel.app/api/placement-officer/dashboard/stats
 ```
 
 You should see a JSON response with totalStudents, activeStudents, avgReadiness, etc.
@@ -101,7 +101,7 @@ Backend Health: ✓ Connected or ✗ Not responding
 - **Cause:** CORS issues or wrong API URL
 - **Solution:** Check `.env.local` file has correct API URL:
   ```
-  NEXT_PUBLIC_API_URL=http://localhost:5000
+  NEXT_PUBLIC_API_URL=https://kyorime.vercel.app
   ```
 
 ### Manual Data Check
@@ -136,13 +136,13 @@ Run this in the browser console on the dashboard page:
     hasToken: !!localStorage.getItem('officerToken'),
     hasUser: !!localStorage.getItem('officerUser'),
     user: JSON.parse(localStorage.getItem('officerUser') || '{}'),
-    apiUrl: 'http://localhost:5000'
+    apiUrl: 'https://kyorime.vercel.app'
   };
   
   console.table(debug);
   
   try {
-    const response = await fetch('http://localhost:5000/api/placement-officer/dashboard/stats', {
+    const response = await fetch('https://kyorime.vercel.app/api/placement-officer/dashboard/stats', {
       headers: {
         'Authorization': `Bearer ${localStorage.getItem('officerToken')}`,
         'Content-Type': 'application/json'

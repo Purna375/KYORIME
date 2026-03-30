@@ -40,7 +40,7 @@ export default function AdminGuard({ children }) {
         const token = localStorage.getItem('adminToken');
         if (!token) return;
 
-        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app';
         const streamUrl = `${baseUrl}/api/admin/events?token=${encodeURIComponent(token)}`;
         const eventSource = new EventSource(streamUrl);
 

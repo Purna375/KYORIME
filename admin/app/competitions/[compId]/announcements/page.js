@@ -38,7 +38,7 @@ const CompetitionAnnouncementsPage = () => {
     const fetchAnnouncements = async () => {
         setLoading(true);
         try {
-            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/competitions/${competitionId}/announcements`);
+            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app'}/api/competitions/${competitionId}/announcements`);
             const data = await res.json();
             
             if (data.success) {
@@ -63,7 +63,7 @@ const CompetitionAnnouncementsPage = () => {
         setCreating(true);
         try {
             const res = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/competitions/${competitionId}/announcements`,
+                `${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app'}/api/competitions/${competitionId}/announcements`,
                 {
                     method: 'POST',
                     headers: {
@@ -97,7 +97,7 @@ const CompetitionAnnouncementsPage = () => {
 
         try {
             const res = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/competitions/${competitionId}/announcements/${announcementId}`,
+                `${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app'}/api/competitions/${competitionId}/announcements/${announcementId}`,
                 {
                     method: 'DELETE',
                     headers: {

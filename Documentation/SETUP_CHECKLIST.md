@@ -43,7 +43,7 @@ Create/Update `backend/.env`:
 ```env
 PORT=5000
 NODE_ENV=development
-FRONTEND_URL=http://localhost:3000
+FRONTEND_URL=https://kyorime-app.vercel.app
 
 # Supabase Configuration
 SUPABASE_URL=your_supabase_project_url
@@ -66,8 +66,8 @@ npm run dev
 ```
 
 - [ ] Server starts without errors
-- [ ] Server running on http://localhost:5000
-- [ ] Health check endpoint works: http://localhost:5000/health
+- [ ] Server running on https://kyorime.vercel.app
+- [ ] Health check endpoint works: https://kyorime.vercel.app/health
 
 ## Frontend Setup
 
@@ -80,7 +80,7 @@ npm install
 ### 2. Environment Configuration
 Create/Update `frontend1/.env.local`:
 ```env
-NEXT_PUBLIC_API_URL=http://localhost:5000
+NEXT_PUBLIC_API_URL=https://kyorime.vercel.app
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
 ```
@@ -95,13 +95,13 @@ npm run dev
 ```
 
 - [ ] Next.js starts without errors
-- [ ] Frontend running on http://localhost:3000
+- [ ] Frontend running on https://kyorime-app.vercel.app
 - [ ] No build errors in console
 
 ## Testing the Complete Flow
 
 ### 1. New User Registration
-- [ ] Navigate to http://localhost:3000
+- [ ] Navigate to https://kyorime-app.vercel.app
 - [ ] Click "Sign Up"
 - [ ] Create a new account with email/password
 - [ ] Verify email (if required by Supabase)

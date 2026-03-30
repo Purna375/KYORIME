@@ -54,7 +54,7 @@ Create `backend/.env`:
 ```env
 PORT=5000
 NODE_ENV=development
-FRONTEND_URL=http://localhost:3000
+FRONTEND_URL=https://kyorime-app.vercel.app
 
 # Get these from Supabase Dashboard → Settings → API
 SUPABASE_URL=https://your-project.supabase.co
@@ -72,9 +72,9 @@ npm start
 npm run dev
 ```
 
-✅ Backend running at http://localhost:5000
+✅ Backend running at https://kyorime.vercel.app
 
-**Quick Test**: Visit http://localhost:5000/health
+**Quick Test**: Visit https://kyorime.vercel.app/health
 - Should see: `{"success": true, "message": "Server is running"}`
 
 ---
@@ -91,7 +91,7 @@ npm install
 Create `frontend1/.env.local`:
 ```env
 # Same values from Supabase Dashboard → Settings → API
-NEXT_PUBLIC_API_URL=http://localhost:5000
+NEXT_PUBLIC_API_URL=https://kyorime.vercel.app
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your_anon_key_here
 ```
@@ -101,14 +101,14 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your_anon_key_here
 npm run dev
 ```
 
-✅ Frontend running at http://localhost:3000
+✅ Frontend running at https://kyorime-app.vercel.app
 
 ---
 
 ## Step 4: Test the System (4 minutes)
 
 ### 4.1 Create New User
-1. Open http://localhost:3000
+1. Open https://kyorime-app.vercel.app
 2. Click "Sign Up"
 3. Enter email: `test@example.com`
 4. Enter password: `Test123456!`

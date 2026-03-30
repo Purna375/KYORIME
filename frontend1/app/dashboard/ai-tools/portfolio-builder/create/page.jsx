@@ -108,7 +108,7 @@ export default function CreatePortfolio() {
       }
 
       // Call backend API to generate portfolio
-      const response = await fetch('http://localhost:5000/api/portfolio/generate', {
+      const response = await fetch('https://kyorime.vercel.app/api/portfolio/generate', {
         method: 'POST',
         headers,
         body,
@@ -596,4 +596,5 @@ export default function CreatePortfolio() {
     </div>
   );
 }
+
 

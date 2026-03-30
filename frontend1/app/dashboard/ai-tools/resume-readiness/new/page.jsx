@@ -79,7 +79,7 @@ export default function NewAnalysisPage() {
         formData.append('role', role);
 
         try {
-            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/resume-readiness/analyze`, {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app/api'}/resume-readiness/analyze`, {
                 method: 'POST',
                 headers: {
                     'Authorization': `Bearer ${token}`
@@ -236,3 +236,4 @@ export default function NewAnalysisPage() {
         </div>
     );
 }
+

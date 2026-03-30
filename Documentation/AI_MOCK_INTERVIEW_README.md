@@ -228,7 +228,7 @@ GET /api/interviews/:id/results
 ## 🐛 Known Issues & Solutions
 
 ### Issue: Camera not working
-**Solution**: Ensure HTTPS or localhost, check browser permissions
+**Solution**: Ensure HTTPS with a secure origin, check browser permissions
 
 ### Issue: Fullscreen exits on tab switch
 **Solution**: This is expected behavior, interview auto-submits

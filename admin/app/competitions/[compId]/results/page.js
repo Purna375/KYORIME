@@ -33,7 +33,7 @@ const CompetitionResultsPage = () => {
         setLoading(true);
         try {
             // Fetch competition details
-            const compRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/competitions/${competitionId}`);
+            const compRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app'}/api/competitions/${competitionId}`);
             const compData = await compRes.json();
             if (compData.success) {
                 setCompetition(compData.data);
@@ -41,7 +41,7 @@ const CompetitionResultsPage = () => {
 
             // Fetch registrations
             const regRes = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/competitions/${competitionId}/admin/registrations?status=registered&limit=1000`,
+                `${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app'}/api/competitions/${competitionId}/admin/registrations?status=registered&limit=1000`,
                 {
                     headers: {
                         'Authorization': `Bearer ${localStorage.getItem('adminToken')}`
@@ -65,7 +65,7 @@ const CompetitionResultsPage = () => {
             }
 
             // Fetch existing results if any
-            const resultsRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/competitions/${competitionId}/leaderboard`);
+            const resultsRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app'}/api/competitions/${competitionId}/leaderboard`);
             const resultsData = await resultsRes.json();
             
             if (resultsData.success && resultsData.data.length > 0) {
@@ -143,7 +143,7 @@ const CompetitionResultsPage = () => {
         setSubmitting(true);
         try {
             const res = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/competitions/${competitionId}/results`,
+                `${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app'}/api/competitions/${competitionId}/results`,
                 {
                     method: 'POST',
                     headers: {

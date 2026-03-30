@@ -24,7 +24,7 @@ export default function AnalyticsPage() {
         const fetchAnalytics = async () => {
             try {
                 const token = localStorage.getItem('adminToken');
-                const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/admin/analytics`, {
+                const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app'}/api/admin/analytics`, {
                     headers: {
                         Authorization: `Bearer ${token}`,
                         'Content-Type': 'application/json'

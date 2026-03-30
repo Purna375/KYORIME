@@ -2,7 +2,7 @@
 
 ## Base URL
 ```
-http://localhost:5000/api
+https://kyorime.vercel.app/api
 ```
 
 All API routes require authentication via JWT token in the Authorization header:
@@ -304,11 +304,11 @@ Delete an interview and all associated data.
 
 ### Connection
 
-**URL:** `ws://localhost:5000`
+**URL:** `wss://kyorime.vercel.app`
 
 **Authentication:**
 ```javascript
-const socket = io('http://localhost:5000', {
+const socket = io('https://kyorime.vercel.app', {
   auth: {
     token: 'your_jwt_token'
   }
@@ -704,7 +704,7 @@ import { io } from 'socket.io-client';
 const formData = new FormData();
 formData.append('resume', pdfFile);
 
-const uploadResponse = await fetch('http://localhost:5000/api/interviews/resumes/upload', {
+const uploadResponse = await fetch('https://kyorime.vercel.app/api/interviews/resumes/upload', {
   method: 'POST',
   headers: {
     'Authorization': `Bearer ${token}`
@@ -715,7 +715,7 @@ const uploadResponse = await fetch('http://localhost:5000/api/interviews/resumes
 const { data: { resumeId } } = await uploadResponse.json();
 
 // 2. Create Interview
-const createResponse = await fetch('http://localhost:5000/api/interviews', {
+const createResponse = await fetch('https://kyorime.vercel.app/api/interviews', {
   method: 'POST',
   headers: {
     'Authorization': `Bearer ${token}`,
@@ -732,7 +732,7 @@ const createResponse = await fetch('http://localhost:5000/api/interviews', {
 const { data: { interviewId } } = await createResponse.json();
 
 // 3. Connect WebSocket
-const socket = io('http://localhost:5000', {
+const socket = io('https://kyorime.vercel.app', {
   auth: { token }
 });
 
@@ -795,14 +795,14 @@ socket.emit('interview:end', { interviewId });
 
 ### Upload Resume
 ```bash
-curl -X POST http://localhost:5000/api/interviews/resumes/upload \
+curl -X POST https://kyorime.vercel.app/api/interviews/resumes/upload \
   -H "Authorization: Bearer YOUR_TOKEN" \
   -F "resume=@/path/to/resume.pdf"
 ```
 
 ### Create Interview
 ```bash
-curl -X POST http://localhost:5000/api/interviews \
+curl -X POST https://kyorime.vercel.app/api/interviews \
   -H "Authorization: Bearer YOUR_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -815,7 +815,7 @@ curl -X POST http://localhost:5000/api/interviews \
 
 ### Get Interview Results
 ```bash
-curl -X GET http://localhost:5000/api/interviews/{interviewId}/results \
+curl -X GET https://kyorime.vercel.app/api/interviews/{interviewId}/results \
   -H "Authorization: Bearer YOUR_TOKEN"
 ```
 
@@ -826,7 +826,7 @@ curl -X GET http://localhost:5000/api/interviews/{interviewId}/results \
 ```javascript
 const io = require('socket.io-client');
 
-const socket = io('http://localhost:5000', {
+const socket = io('https://kyorime.vercel.app', {
   auth: {
     token: 'YOUR_JWT_TOKEN'
   }

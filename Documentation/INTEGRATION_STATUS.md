@@ -108,14 +108,14 @@ frontend1/
 # Add these lines:
 GROQ_API_KEY=gsk_your_key_here
 HUGGINGFACE_API_KEY=hf_your_key_here
-FRONTEND_URL=http://localhost:3000
+FRONTEND_URL=https://kyorime-app.vercel.app
 ```
 
 **Frontend (.env.local):**
 ```env
 # Create this file:
-NEXT_PUBLIC_BACKEND_URL=http://localhost:5000
-NEXT_PUBLIC_API_URL=http://localhost:5000/api
+NEXT_PUBLIC_BACKEND_URL=https://kyorime.vercel.app
+NEXT_PUBLIC_API_URL=https://kyorime.vercel.app/api
 ```
 
 ### 2. Database Migration
@@ -151,7 +151,7 @@ npm run dev
 Expected: `ready started server on 0.0.0.0:3000`
 
 ### Test
-Open: http://localhost:3000/dashboard/ai-interview
+Open: https://kyorime-app.vercel.app/dashboard/ai-interview
 
 ---
 

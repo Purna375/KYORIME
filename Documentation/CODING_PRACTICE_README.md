@@ -142,7 +142,7 @@ JUDGE0_API_KEY=your_rapidapi_key
 JUDGE0_API_HOST=judge0-ce.p.rapidapi.com
 
 # Database
-DATABASE_URL=postgresql://user:password@localhost:5432/kalki
+DATABASE_URL=postgresql://user:password@your-db-host:5432/kalki
 ```
 
 ### 3. Install & Run
@@ -161,7 +161,7 @@ npm run dev
 
 ### 4. Access the Module
 
-Navigate to: `http://localhost:3000/dashboard/coding-practice`
+Navigate to: `https://kyorime-app.vercel.app/dashboard/coding-practice`
 
 ## 📡 API Endpoints
 

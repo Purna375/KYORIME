@@ -98,7 +98,7 @@ export default function ProjectIdeaGenerator() {
     setExpandedCards(new Set());
 
     try {
-      const response = await fetch('http://localhost:5000/api/project-ideas/generate', {
+      const response = await fetch('https://kyorime.vercel.app/api/project-ideas/generate', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -695,3 +695,4 @@ export default function ProjectIdeaGenerator() {
     </div>
   );
 }
+

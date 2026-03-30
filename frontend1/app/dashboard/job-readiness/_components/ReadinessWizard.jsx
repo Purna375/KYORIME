@@ -47,7 +47,7 @@ export default function ReadinessWizard({ onClose }) {
             formData.append('role', role);
             formData.append('resume', file);
 
-            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/job-readiness/init`, {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app/api'}/job-readiness/init`, {
                 method: 'POST',
                 body: formData,
                 headers: {
@@ -267,3 +267,4 @@ export default function ReadinessWizard({ onClose }) {
         </div>
     );
 }
+

@@ -28,7 +28,7 @@ HUGGINGFACE_API_KEY=hf_your_key_here
 ```bash
 cd frontend1
 # Create .env.local file:
-NEXT_PUBLIC_BACKEND_URL=http://localhost:5000
+NEXT_PUBLIC_BACKEND_URL=https://kyorime.vercel.app
 ```
 
 ### Step 3: Setup Database (1 minute)
@@ -54,7 +54,7 @@ npm run dev
 
 ### Step 5: Test Interview
 
-1. Open: http://localhost:3000/dashboard/ai-interview
+1. Open: https://kyorime-app.vercel.app/dashboard/ai-interview
 2. Click "Start New Interview"
 3. Upload resume PDF
 4. Allow camera & microphone
@@ -116,7 +116,7 @@ curl https://huggingface.co/api/whoami \
 → Check `SUPABASE_URL` and `SUPABASE_KEY` in backend `.env`
 
 ### "CORS error"
-→ Verify `FRONTEND_URL=http://localhost:3000` in backend `.env`
+→ Verify `FRONTEND_URL=https://kyorime-app.vercel.app` in backend `.env`
 
 ---
 

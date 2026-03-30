@@ -13,7 +13,7 @@ SMTP_USER=your-email@gmail.com
 SMTP_PASS=your-app-specific-password
 
 # Frontend URL for email links
-FRONTEND_URL=http://localhost:3000
+FRONTEND_URL=https://kyorime-app.vercel.app
 ```
 
 ## Gmail Configuration (Recommended for Development)
@@ -37,7 +37,7 @@ SMTP_PORT=587
 SMTP_SECURE=false
 SMTP_USER=your-email@gmail.com
 SMTP_PASS=xxxx xxxx xxxx xxxx  # Your 16-char app password
-FRONTEND_URL=http://localhost:3000
+FRONTEND_URL=https://kyorime-app.vercel.app
 ```
 
 ## Alternative Email Providers

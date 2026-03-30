@@ -31,7 +31,7 @@ export default function AnalysisReportPage() {
         const fetchData = async () => {
             if (!id) return;
             try {
-                const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/resume-readiness/${id}`, {
+                const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app/api'}/resume-readiness/${id}`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
 
@@ -462,3 +462,4 @@ export default function AnalysisReportPage() {
         </div>
     );
 }
+

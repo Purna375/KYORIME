@@ -472,7 +472,7 @@ JWT_SECRET=your-secret-key
 JWT_REFRESH_SECRET=your-refresh-secret
 
 # Redis
-REDIS_URL=redis://localhost:6379
+REDIS_URL=redis://your-redis-host:6379
 
 # Cloudinary
 CLOUDINARY_CLOUD_NAME=xxx
@@ -491,10 +491,10 @@ PISTON_API_URL=https://emkc.org/api/v2/piston
 
 ### Frontend (.env.local)
 ```env
-NEXT_PUBLIC_API_URL=http://localhost:5000
+NEXT_PUBLIC_API_URL=https://kyorime.vercel.app
 NEXT_PUBLIC_SUPABASE_URL=https://xxx.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJxxx...
-NEXT_PUBLIC_SOCKET_URL=http://localhost:5000
+NEXT_PUBLIC_SOCKET_URL=https://kyorime.vercel.app
 ```
 
 ---

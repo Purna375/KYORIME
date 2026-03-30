@@ -62,7 +62,7 @@ JWT_SECRET=your_jwt_secret_key_here
 JWT_EXPIRES_IN=24h
 
 # Frontend URL (CORS)
-FRONTEND_URL=http://localhost:3000
+FRONTEND_URL=https://kyorime-app.vercel.app
 ```
 
 ### 2. Get Hugging Face API Key
@@ -81,7 +81,7 @@ npm install
 npm run dev
 ```
 
-Backend should be running on `http://localhost:5000`
+Backend should be running on `https://kyorime.vercel.app`
 
 ---
 
@@ -97,7 +97,7 @@ NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
 
 # Backend API
-NEXT_PUBLIC_API_URL=http://localhost:5000/api
+NEXT_PUBLIC_API_URL=https://kyorime.vercel.app/api
 ```
 
 ### 2. Start Frontend
@@ -108,7 +108,7 @@ npm install
 npm run dev
 ```
 
-Frontend should be running on `http://localhost:3000`
+Frontend should be running on `https://kyorime-app.vercel.app`
 
 ---
 
@@ -139,7 +139,7 @@ Frontend should be running on `http://localhost:3000`
 ### 1. Navigate to Learning Dashboard
 
 ```
-http://localhost:3000/dashboard/learning
+https://kyorime-app.vercel.app/dashboard/learning
 ```
 
 ### 2. Create a Course
@@ -213,11 +213,11 @@ When you create a course, the AI (Qwen model) generates:
 # Frontend should be running on port 3000
 
 # Open browser console (F12)
-# Navigate to: http://localhost:3000/dashboard/learning
+# Navigate to: https://kyorime-app.vercel.app/dashboard/learning
 # Click "Create New Course"
 # Fill form and submit
 # Check browser Network tab for:
-#   - Request to: http://localhost:5000/api/courses/generate
+#   - Request to: https://kyorime.vercel.app/api/courses/generate
 #   - Status: 201 Created
 #   - Response: { success: true, data: {...} }
 ```
@@ -228,7 +228,7 @@ When you create a course, the AI (Qwen model) generates:
 # Open browser console
 # Navigate to "My Courses" tab
 # Check Network tab for:
-#   - Request to: http://localhost:5000/api/courses?userId=xxx
+#   - Request to: https://kyorime.vercel.app/api/courses?userId=xxx
 #   - Status: 200 OK
 #   - Response: { success: true, data: [...] }
 ```
@@ -239,7 +239,7 @@ When you create a course, the AI (Qwen model) generates:
 # Click trash icon on a course
 # Confirm deletion
 # Check Network tab for:
-#   - Request to: http://localhost:5000/api/courses/:id
+#   - Request to: https://kyorime.vercel.app/api/courses/:id
 #   - Method: DELETE
 #   - Status: 200 OK
 ```
@@ -251,7 +251,7 @@ When you create a course, the AI (Qwen model) generates:
 ### Issue: "Failed to fetch courses"
 
 **Solution:**
-1. Check backend is running: `http://localhost:5000/health`
+1. Check backend is running: `https://kyorime.vercel.app/health`
 2. Verify `NEXT_PUBLIC_API_URL` in frontend `.env.local`
 3. Check browser console for CORS errors
 4. Ensure `FRONTEND_URL` in backend `.env` matches frontend URL

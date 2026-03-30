@@ -413,7 +413,7 @@ const InterviewInterface = ({ interviewData, onComplete, onClose }) => {
     // First check if interview is already completed
     const checkInterviewStatus = async () => {
       try {
-        const response = await fetch(`http://localhost:5000/api/interviews/${interviewData.id}`, {
+        const response = await fetch(`https://kyorime.vercel.app/api/interviews/${interviewData.id}`, {
           headers: {
             'Authorization': `Bearer ${localStorage.getItem('backendToken')}`
           }
@@ -1174,3 +1174,4 @@ const InterviewInterface = ({ interviewData, onComplete, onClose }) => {
 };
 
 export default InterviewInterface;
+

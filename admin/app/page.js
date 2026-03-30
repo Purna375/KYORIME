@@ -47,7 +47,7 @@ export default function Dashboard() {
         };
 
         // Fetch basic stats
-        const statsRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/admin/stats`, {
+        const statsRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app'}/api/admin/stats`, {
           headers,
           cache: 'no-store'
         });
@@ -61,7 +61,7 @@ export default function Dashboard() {
         const statsData = await statsRes.json();
 
         // Fetch detailed analytics
-        const analyticsRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/admin/analytics`, {
+        const analyticsRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app'}/api/admin/analytics`, {
           headers,
           cache: 'no-store'
         });
@@ -84,7 +84,7 @@ export default function Dashboard() {
         setLastUpdated(new Date().toLocaleTimeString());
 
       } catch (error) {
-        console.error("Connectivity Issue: Dashboard could not reach the backend at http://localhost:5000/", error);
+        console.error("Connectivity Issue: Dashboard could not reach the backend at https://kyorime.vercel.app/", error);
       } finally {
         setLoading(false);
       }

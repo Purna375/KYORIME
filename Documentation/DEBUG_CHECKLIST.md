@@ -4,7 +4,7 @@
 
 Open a terminal and run:
 ```bash
-curl http://localhost:5000/api/health
+curl https://kyorime.vercel.app/api/health
 ```
 
 Expected: `{"status":"ok"}` or similar response
@@ -36,7 +36,7 @@ cat .env.local | grep BACKEND_URL
 ```
 
 Should see:
-- `NEXT_PUBLIC_BACKEND_URL=http://localhost:5000`
+- `NEXT_PUBLIC_BACKEND_URL=https://kyorime.vercel.app`
 
 ## 3. Check Database Tables
 
@@ -67,7 +67,7 @@ If no tables found, run the migration:
 TOKEN="your_token_here"
 
 # Test upload endpoint
-curl -X POST http://localhost:5000/api/interviews/resumes/upload \
+curl -X POST https://kyorime.vercel.app/api/interviews/resumes/upload \
   -H "Authorization: Bearer $TOKEN" \
   -F "resume=@path/to/resume.pdf"
 ```
@@ -79,7 +79,7 @@ Expected: `{"success":true, "data": {...}}`
 In browser console (F12):
 ```javascript
 const { io } = require('socket.io-client');
-const socket = io('http://localhost:5000', {
+const socket = io('https://kyorime.vercel.app', {
   auth: {
     token: localStorage.getItem('backend_token')
   }
@@ -151,7 +151,7 @@ Look for:
 ✅ "ready started server on 0.0.0.0:3000"
 ```
 
-Then visit: http://localhost:3000/dashboard/ai-interview
+Then visit: https://kyorime-app.vercel.app/dashboard/ai-interview
 
 ---
 

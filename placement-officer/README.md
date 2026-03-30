@@ -63,7 +63,7 @@ The Placement Officer Portal is a dedicated management system for college placem
 
 ### Prerequisites
 - Node.js 18+ installed
-- Backend API running on http://localhost:5000
+- Backend API running on https://kyorime.vercel.app
 - Admin must create your placement officer account first
 
 ### Installation
@@ -81,7 +81,7 @@ npm install
 3. Create environment file:
 ```bash
 # .env.local
-NEXT_PUBLIC_API_URL=http://localhost:5000
+NEXT_PUBLIC_API_URL=https://kyorime.vercel.app
 ```
 
 4. Run the development server:
@@ -89,7 +89,7 @@ NEXT_PUBLIC_API_URL=http://localhost:5000
 npm run dev
 ```
 
-The portal will be available at **http://localhost:3002**
+The portal will be available at **https://kyorime-tnze.vercel.app**
 
 ### Production Build
 

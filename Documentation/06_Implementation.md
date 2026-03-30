@@ -147,7 +147,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, {
   cors: {
-    origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+    origin: process.env.FRONTEND_URL || 'https://kyorime-app.vercel.app',
     credentials: true
   }
 });
@@ -157,9 +157,9 @@ app.use(helmet());  // Security headers
 app.use(compression());  // Response compression
 app.use(cors({
   origin: [
-    'http://localhost:3000',  // Student portal
-    'http://localhost:3001',  // TPO portal
-    'http://localhost:3002',  // Admin portal
+    'https://kyorime-app.vercel.app',  // Student portal
+    'https://kyorime-tnze.vercel.app',  // TPO portal
+    'https://kyorime-tnze.vercel.app',  // Admin portal
     process.env.STUDENT_PORTAL_URL,
     process.env.TPO_PORTAL_URL,
     process.env.ADMIN_PORTAL_URL
@@ -1339,7 +1339,7 @@ export function useAuth() {
 ```javascript
 import axios from 'axios';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app/api';
 
 const axiosInstance = axios.create({
   baseURL: API_BASE_URL,

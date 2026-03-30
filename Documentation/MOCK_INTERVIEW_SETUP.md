@@ -77,11 +77,11 @@ Back to Dashboard OR Retry Interview
 
 1. **Navigate to Dashboard**
    ```
-   http://localhost:3000/dashboard
+   https://kyorime-app.vercel.app/dashboard
    ```
 
 2. **Click "Start Mock Interview" in Quick Actions**
-   - OR go directly to: `http://localhost:3000/dashboard/ai-interview`
+   - OR go directly to: `https://kyorime-app.vercel.app/dashboard/ai-interview`
 
 3. **Click "Start New Interview" button**
    - Dialog opens

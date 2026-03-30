@@ -979,7 +979,7 @@ const templates = {
                     </div>
 
                     <div style="text-align: center; margin: 30px 0;">
-                        <a href="${process.env.FRONTEND_URL || 'http://localhost:3000'}/placement-officer/login" 
+                        <a href="${process.env.FRONTEND_URL || 'https://kyorime-app.vercel.app'}/placement-officer/login" 
                            style="background: linear-gradient(135deg, #2563EB 0%, #1E40AF 100%); 
                                   color: white; 
                                   padding: 15px 40px; 
@@ -1052,7 +1052,7 @@ const templates = {
                     </div>
 
                     <div style="text-align: center; margin: 30px 0;">
-                        <a href="${process.env.FRONTEND_URL || 'http://localhost:3000'}/placement-officer/login" 
+                        <a href="${process.env.FRONTEND_URL || 'https://kyorime-app.vercel.app'}/placement-officer/login" 
                            style="background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%); 
                                   color: white; 
                                   padding: 15px 40px; 

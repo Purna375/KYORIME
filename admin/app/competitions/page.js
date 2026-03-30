@@ -48,7 +48,7 @@ export default function CompetitionsPage() {
 
     const fetchCompetitions = async () => {
         try {
-            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/competitions`, {
+            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app'}/api/competitions`, {
                 credentials: 'include',
                 cache: 'no-store'
             });

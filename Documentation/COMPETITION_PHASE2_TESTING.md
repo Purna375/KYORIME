@@ -3,12 +3,12 @@
 ## Quick Test URLs
 
 **Admin Panel**:
-- Announcements: `http://localhost:3001/competitions/[compId]/announcements`
-- Results Entry: `http://localhost:3001/competitions/[compId]/results`
-- Competition Detail: `http://localhost:3001/competitions/[compId]`
+- Announcements: `https://kyorime-tnze.vercel.app/competitions/[compId]/announcements`
+- Results Entry: `https://kyorime-tnze.vercel.app/competitions/[compId]/results`
+- Competition Detail: `https://kyorime-tnze.vercel.app/competitions/[compId]`
 
 **Student Side**:
-- Leaderboard: `http://localhost:3000/dashboard/quizes-comp/[compId]/leaderboard`
+- Leaderboard: `https://kyorime-app.vercel.app/dashboard/quizes-comp/[compId]/leaderboard`
 
 ---
 
@@ -17,7 +17,7 @@
 ### Create Announcement (Admin)
 
 **Steps**:
-1. Navigate to `http://localhost:3001/competitions/[compId]/announcements`
+1. Navigate to `https://kyorime-tnze.vercel.app/competitions/[compId]/announcements`
 2. Click "New Announcement" button
 3. Fill in form:
    - Title: "Important Update"
@@ -73,7 +73,7 @@
 ### Submit Results (Admin)
 
 **Steps**:
-1. Navigate to `http://localhost:3001/competitions/[compId]/results`
+1. Navigate to `https://kyorime-tnze.vercel.app/competitions/[compId]/results`
 2. Verify participant list loads
 3. Enter scores for participants:
    - Participant 1: 95
@@ -189,7 +189,7 @@ await competitionAPI.broadcastNotification(competitionId, {
 
 **Or using Terminal/Postman**:
 ```bash
-curl -X POST http://localhost:5000/api/competitions/[compId]/broadcast \
+curl -X POST https://kyorime.vercel.app/api/competitions/[compId]/broadcast \
   -H "Authorization: Bearer YOUR_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -221,7 +221,7 @@ await competitionAPI.updateRegistrationStatus(competitionId, registrationId, {
 
 **Or using Terminal/Postman**:
 ```bash
-curl -X PATCH http://localhost:5000/api/competitions/[compId]/registrations/[regId]/status \
+curl -X PATCH https://kyorime.vercel.app/api/competitions/[compId]/registrations/[regId]/status \
   -H "Authorization: Bearer YOUR_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{

@@ -59,7 +59,7 @@ const ResumeEdit = () => {
   const fetchResume = async () => {
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"}/resume/${params.id}`
+        `${process.env.NEXT_PUBLIC_API_URL || "https://kyorime.vercel.app/api"}/resume/${params.id}`
       );
       const data = await response.json();
 
@@ -68,7 +68,7 @@ const ResumeEdit = () => {
         setLatexCode(data.resume.latex_code);
         // Set initial PDF URL
         setPdfUrl(
-          `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"}/resume/${params.id}/pdf`
+          `${process.env.NEXT_PUBLIC_API_URL || "https://kyorime.vercel.app/api"}/resume/${params.id}/pdf`
         );
       } else {
         toast.error("Failed to load resume");
@@ -89,7 +89,7 @@ const ResumeEdit = () => {
 
       // Create a blob URL for the preview
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"}/resume/preview/pdf`,
+        `${process.env.NEXT_PUBLIC_API_URL || "https://kyorime.vercel.app/api"}/resume/preview/pdf`,
         {
           method: "POST",
           headers: {
@@ -121,7 +121,7 @@ const ResumeEdit = () => {
       setIsSaving(true);
 
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"}/resume/${params.id}`,
+        `${process.env.NEXT_PUBLIC_API_URL || "https://kyorime.vercel.app/api"}/resume/${params.id}`,
         {
           method: "PUT",
           headers: {
@@ -369,3 +369,4 @@ const ResumeEdit = () => {
 };
 
 export default ResumeEdit;
+

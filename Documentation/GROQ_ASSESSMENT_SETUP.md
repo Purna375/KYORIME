@@ -63,7 +63,7 @@ ALTER TABLE public.user_assessment_answers
 npm run dev
 ```
 
-Server runs on `http://localhost:5000`
+Server runs on `https://kyorime.vercel.app`
 
 ---
 
@@ -81,7 +81,7 @@ Monaco editor (`@monaco-editor/react`) is already listed in `package.json`.
 Add to `frontend1/.env.local`:
 
 ```env
-NEXT_PUBLIC_API_URL=http://localhost:5000/api
+NEXT_PUBLIC_API_URL=https://kyorime.vercel.app/api
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your_anon_key
 ```
@@ -91,7 +91,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your_anon_key
 npm run dev
 ```
 
-App runs on `http://localhost:3000`
+App runs on `https://kyorime-app.vercel.app`
 
 ---
 

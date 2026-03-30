@@ -42,7 +42,7 @@ Add the following to your `backend/.env` file:
 
 ```env
 # Existing variables...
-DATABASE_URL=postgresql://user:password@localhost:5432/kalki
+DATABASE_URL=postgresql://user:password@your-db-host:5432/kalki
 
 # Groq AI Configuration
 GROQ_API_KEY=gsk_your_groq_api_key_here
@@ -55,7 +55,7 @@ RAPIDAPI_KEY=your_rapidapi_key_here
 JUDGE0_API_HOST=judge0-ce.p.rapidapi.com
 
 # OR Judge0 Configuration (Option 2: Self-Hosted)
-# JUDGE0_API_URL=http://localhost:2358
+# JUDGE0_API_URL=https://your-judge0-server.example.com
 # JUDGE0_API_KEY=your_auth_token_if_needed
 ```
 
@@ -121,7 +121,7 @@ Expected output:
 ```
 🚀 Server is running on port 5000
 📝 Environment: development
-🌐 CORS enabled for: http://localhost:3000
+🌐 CORS enabled for: https://kyorime-app.vercel.app
 ✅ Coding Practice routes registered
 ```
 
@@ -134,14 +134,14 @@ npm run dev
 
 Expected output:
 ```
-✓ Ready on http://localhost:3000
+✓ Ready on https://kyorime-app.vercel.app
 ```
 
 ## Step 6: Test the Module
 
 ### Via Browser
 
-1. Navigate to http://localhost:3000/dashboard/coding-practice
+1. Navigate to https://kyorime-app.vercel.app/dashboard/coding-practice
 2. Click "Generate Problem"
 3. Select a role (e.g., "Backend Developer")
 4. Click "Generate Problem with AI"
@@ -157,7 +157,7 @@ Expected output:
 
 ```bash
 # Generate a problem
-curl -X POST http://localhost:5000/api/coding-practice/generate-problem \
+curl -X POST https://kyorime.vercel.app/api/coding-practice/generate-problem \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer YOUR_JWT_TOKEN" \
   -d '{
@@ -167,7 +167,7 @@ curl -X POST http://localhost:5000/api/coding-practice/generate-problem \
   }'
 
 # Get supported languages
-curl http://localhost:5000/api/coding-practice/languages \
+curl https://kyorime.vercel.app/api/coding-practice/languages \
   -H "Authorization: Bearer YOUR_JWT_TOKEN"
 ```
 

@@ -2,7 +2,7 @@
  * Leaderboard API Client
  */
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app/api';
 
 const leaderboardAPI = {
     /**
@@ -166,3 +166,4 @@ const leaderboardAPI = {
 };
 
 export default leaderboardAPI;
+

@@ -38,7 +38,7 @@ export default function OfficerGuard({ children }) {
             return;
         }
 
-        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app';
         const streamUrl = `${baseUrl}/api/placement-officer/events?token=${encodeURIComponent(token)}`;
         const eventSource = new EventSource(streamUrl);
 

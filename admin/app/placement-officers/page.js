@@ -51,7 +51,7 @@ export default function PlacementOfficersPage() {
     const fetchOfficers = async () => {
         const token = localStorage.getItem('adminToken');
         try {
-            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/admin/placement-officers`, {
+            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app'}/api/admin/placement-officers`, {
                 headers: { 'Authorization': `Bearer ${token}` },
                 cache: 'no-store'
             });
@@ -71,7 +71,7 @@ export default function PlacementOfficersPage() {
         const token = localStorage.getItem('adminToken');
 
         try {
-            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/admin/placement-officers`, {
+            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app'}/api/admin/placement-officers`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -105,7 +105,7 @@ export default function PlacementOfficersPage() {
         const token = localStorage.getItem('adminToken');
 
         try {
-            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/admin/placement-officers/${officerId}`, {
+            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app'}/api/admin/placement-officers/${officerId}`, {
                 method: 'DELETE',
                 headers: { 'Authorization': `Bearer ${token}` }
             });
@@ -132,7 +132,7 @@ export default function PlacementOfficersPage() {
         const token = localStorage.getItem('adminToken');
 
         try {
-            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/admin/placement-officers/${officerId}/reset-password`, {
+            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app'}/api/admin/placement-officers/${officerId}/reset-password`, {
                 method: 'POST',
                 headers: { 'Authorization': `Bearer ${token}` }
             });

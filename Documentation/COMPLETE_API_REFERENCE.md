@@ -7,7 +7,7 @@ The KALKI platform provides a comprehensive REST API for all platform features. 
 ### Base URL
 ```
 Production: https://api.kalki-platform.com
-Development: http://localhost:5000
+Development: https://kyorime.vercel.app
 ```
 
 ### Authentication

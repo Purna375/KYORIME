@@ -43,7 +43,7 @@ export default function CompetitionManagePage() {
     const fetchParticipants = async () => {
         setLoadingParticipants(true);
         try {
-            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/admin/competitions/${compId}/participants`);
+            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app'}/api/admin/competitions/${compId}/participants`);
             const data = await res.json();
             if (data.success) {
                 setParticipants(data.data);
@@ -57,7 +57,7 @@ export default function CompetitionManagePage() {
 
     const fetchCompetition = async () => {
         try {
-            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/competitions/${compId}`);
+            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app'}/api/competitions/${compId}`);
             const data = await res.json();
             if (data.success) {
                 setCompetition(data.data);
@@ -72,7 +72,7 @@ export default function CompetitionManagePage() {
     const generateQuestions = async (sectionId) => {
         setGeneratingSection(sectionId);
         try {
-            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/competitions/${compId}/sections/${sectionId}/generate`, {
+            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app'}/api/competitions/${compId}/sections/${sectionId}/generate`, {
                 method: 'POST'
             });
             const data = await res.json();
@@ -92,7 +92,7 @@ export default function CompetitionManagePage() {
 
     const publishCompetition = async () => {
         try {
-            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/competitions/${compId}/publish`, {
+            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app'}/api/competitions/${compId}/publish`, {
                 method: 'PATCH'
             });
             const data = await res.json();

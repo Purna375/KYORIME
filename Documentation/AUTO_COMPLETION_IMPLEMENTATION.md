@@ -51,7 +51,7 @@ const [completedInterviewData, setCompletedInterviewData] = useState(null);
 ```javascript
 const checkInterviewStatus = async () => {
   try {
-    const response = await fetch(`http://localhost:5000/api/interviews/${interviewData.id}`);
+    const response = await fetch(`https://kyorime.vercel.app/api/interviews/${interviewData.id}`);
     const data = await response.json();
     
     // Check if interview already finished

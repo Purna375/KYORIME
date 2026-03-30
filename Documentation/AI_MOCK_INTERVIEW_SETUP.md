@@ -37,13 +37,13 @@ GROQ_API_KEY=gsk_your_key_here
 HUGGINGFACE_API_KEY=hf_your_key_here
 
 # Frontend URL (already exists)
-FRONTEND_URL=http://localhost:3000
+FRONTEND_URL=https://kyorime-app.vercel.app
 ```
 
 **Frontend (.env.local file)**
 Create/update `frontend1/.env.local`:
 ```env
-NEXT_PUBLIC_BACKEND_URL=http://localhost:5000
+NEXT_PUBLIC_BACKEND_URL=https://kyorime.vercel.app
 ```
 
 ---
@@ -88,7 +88,7 @@ npm run dev
 
 Expected output:
 ```
-- ready started server on 0.0.0.0:3000, url: http://localhost:3000
+- ready started server on 0.0.0.0:3000, url: https://kyorime-app.vercel.app
 ```
 
 ---
@@ -96,7 +96,7 @@ Expected output:
 ## 🎤 Testing the Interview Flow
 
 ### Step 1: Access the Interview Page
-1. Navigate to: `http://localhost:3000/dashboard/ai-interview`
+1. Navigate to: `https://kyorime-app.vercel.app/dashboard/ai-interview`
 2. You should see the **InterviewStartDialog**
 
 ### Step 2: Upload Resume & Start
@@ -182,7 +182,7 @@ SUPABASE_KEY=your_anon_key_here
 **Cause**: Frontend/Backend URL mismatch
 
 **Solution**:
-1. Verify `FRONTEND_URL=http://localhost:3000` in backend `.env`
+1. Verify `FRONTEND_URL=https://kyorime-app.vercel.app` in backend `.env`
 2. Check CORS configuration in `backend/src/server.js`
 
 ---
@@ -362,7 +362,7 @@ console.log('Socket ID:', socket.id);
 
 ### API Health Check
 ```bash
-curl http://localhost:5000/api/health
+curl https://kyorime.vercel.app/api/health
 ```
 
 ---

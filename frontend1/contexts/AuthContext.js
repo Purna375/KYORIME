@@ -5,7 +5,7 @@ import { supabase } from '@/lib/supabase';
 import { initializeSocket, disconnectSocket } from '@/lib/socket';
 
 const AuthContext = createContext({});
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app/api';
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL;
 
 const getAppOrigin = () => {
@@ -227,4 +227,5 @@ export const AuthProvider = ({ children }) => {
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
+
 

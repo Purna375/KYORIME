@@ -78,7 +78,7 @@ function ResumeBuilder() {
     try {
       const userId = user?.id || 'guest';
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"}/resume/user/${userId}`
+        `${process.env.NEXT_PUBLIC_API_URL || "https://kyorime.vercel.app/api"}/resume/user/${userId}`
       );
       const data = await response.json();
 
@@ -105,7 +105,7 @@ function ResumeBuilder() {
 
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"}/resume/${id}`,
+        `${process.env.NEXT_PUBLIC_API_URL || "https://kyorime.vercel.app/api"}/resume/${id}`,
         {
           method: "DELETE",
         }
@@ -1100,3 +1100,4 @@ function ResumeBuilder() {
 }
 
 export default ResumeBuilder;
+

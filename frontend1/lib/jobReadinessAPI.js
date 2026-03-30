@@ -3,7 +3,7 @@
  * Handles all API calls related to the job readiness assessment system
  */
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app/api';
 
 const getAuthHeaders = () => {
   const token = typeof window !== 'undefined' ? localStorage.getItem('backend_token') : null;
@@ -215,3 +215,4 @@ export default {
   assessment: assessmentAPI,
   utils: jobReadinessUtils
 };
+

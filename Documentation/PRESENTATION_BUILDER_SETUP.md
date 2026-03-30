@@ -97,7 +97,7 @@ npm run dev
 ```
 
 ### 3. Access the Feature
-1. Navigate to http://localhost:3000
+1. Navigate to https://kyorime-app.vercel.app
 2. Sign in to your account
 3. Click **"Presentation Builder"** in the sidebar
 4. Click **"Create Presentation"** button

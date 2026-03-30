@@ -51,11 +51,11 @@ export default function SettingsPage() {
             };
 
             const [statsRes, analyticsRes] = await Promise.all([
-                fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/admin/stats`, {
+                fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app'}/api/admin/stats`, {
                     headers,
                     cache: 'no-store'
                 }),
-                fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/admin/analytics`, {
+                fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app'}/api/admin/analytics`, {
                     headers,
                     cache: 'no-store'
                 })
@@ -201,7 +201,7 @@ export default function SettingsPage() {
 
         setPasswordLoading(true);
         try {
-            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/admin/change-password`, {
+            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app'}/api/admin/change-password`, {
                 method: 'PATCH',
                 headers: {
                     Authorization: `Bearer ${token}`,

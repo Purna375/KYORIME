@@ -32,7 +32,7 @@ Expected output:
 ```
 🚀 Server is running on port 5000
 📝 Environment: development
-🌐 CORS enabled for: http://localhost:3000
+🌐 CORS enabled for: https://kyorime-app.vercel.app
 ```
 
 ### Terminal 2 - Start Frontend
@@ -43,12 +43,12 @@ npm run dev
 Expected output:
 ```
 ✓ Ready in 2.5s
-○ Local:   http://localhost:3000
+○ Local:   https://kyorime-app.vercel.app
 ```
 
 ### Terminal 3 - Test API
 ```bash
-curl http://localhost:5000/health
+curl https://kyorime.vercel.app/health
 ```
 Expected output:
 ```json
@@ -60,7 +60,7 @@ Expected output:
 ## Test the Complete Integration
 
 ### 1. Navigate to Dashboard
-Open browser: `http://localhost:3000/dashboard/learning`
+Open browser: `https://kyorime-app.vercel.app/dashboard/learning`
 
 ### 2. Create Your First AI Course
 1. Click **"Create New Course"** button
@@ -245,7 +245,7 @@ HUGGINGFACE_API_KEY=your_huggingface_key
 
 # Default values work:
 PORT=5000
-FRONTEND_URL=http://localhost:3000
+FRONTEND_URL=https://kyorime-app.vercel.app
 NODE_ENV=development
 ```
 
@@ -254,7 +254,7 @@ NODE_ENV=development
 # Must be configured:
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your_anon_key
-NEXT_PUBLIC_API_URL=http://localhost:5000/api
+NEXT_PUBLIC_API_URL=https://kyorime.vercel.app/api
 ```
 
 ---

@@ -1,13 +1,25 @@
 import { io } from 'socket.io-client';
 
 let socket = null;
+const DEFAULT_BACKEND_URL = 'https://kyorime.vercel.app';
+
+const resolveBackendUrl = () => {
+  const envUrl = (process.env.NEXT_PUBLIC_BACKEND_URL || '').trim();
+
+  // Prevent accidental localhost env values from breaking production sockets.
+  if (!envUrl || /localhost|127\.0\.0\.1|0\.0\.0\.0/i.test(envUrl)) {
+    return DEFAULT_BACKEND_URL;
+  }
+
+  return envUrl;
+};
 
 export const initializeSocket = (token) => {
   if (socket) {
     socket.disconnect();
   }
 
-  socket = io(process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:5000', {
+  socket = io(resolveBackendUrl(), {
     auth: {
       token
     },
@@ -51,3 +63,4 @@ export default {
   getSocket,
   disconnectSocket
 };
+

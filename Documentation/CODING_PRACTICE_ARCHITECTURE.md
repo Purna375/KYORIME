@@ -434,7 +434,7 @@ Coding Readiness = (AvgScore × 0.6) + (VolumeBonus × 0.25) + (DiversityBonus �
 
 ```env
 # Database
-DATABASE_URL=postgresql://user:password@localhost:5432/kalki
+DATABASE_URL=postgresql://user:password@your-db-host:5432/kalki
 
 # AI Service
 GROQ_API_KEY=your_groq_api_key

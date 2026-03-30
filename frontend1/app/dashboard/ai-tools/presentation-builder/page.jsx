@@ -19,7 +19,7 @@ import CreatePresentationDialog from "./_components/CreatePresentationDialog";
 import PresentationCard from "./_components/PresentationCard";
 import ConfirmationModal from "@/components/ui/ConfirmationModal";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app/api';
 
 export default function PresentationBuilderPage() {
   const { backendToken } = useAuth();
@@ -246,3 +246,4 @@ export default function PresentationBuilderPage() {
     </div>
   );
 }
+

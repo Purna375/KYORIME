@@ -18,7 +18,7 @@ Verify that new users receive a welcome email immediately after account creation
 ### Steps
 1. **Via API**:
    ```bash
-   curl -X POST http://localhost:5000/api/auth/register \
+   curl -X POST https://kyorime.vercel.app/api/auth/register \
      -H "Content-Type: application/json" \
      -d '{
        "email": "testuser1@example.com",
@@ -28,7 +28,7 @@ Verify that new users receive a welcome email immediately after account creation
    ```
 
 2. **Via Frontend**:
-   - Open http://localhost:3000
+   - Open https://kyorime-app.vercel.app
    - Click "Register" or "Sign Up"
    - Fill form with test email
    - Submit
@@ -90,7 +90,7 @@ Confirm participants receive confirmation email after registering for competitio
 Test that registered participants receive announcement emails.
 
 ### Steps
-1. Login as admin (http://localhost:3001)
+1. Login as admin (https://kyorime-tnze.vercel.app)
 2. Go to Competitions → Select competition → Announcements
 3. Create new announcement:
    - Title: "Important Update"

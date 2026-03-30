@@ -133,7 +133,7 @@ const ResumeInputForm = () => {
       };
 
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"}/resume/generate`,
+        `${process.env.NEXT_PUBLIC_API_URL || "https://kyorime.vercel.app/api"}/resume/generate`,
         {
           method: "POST",
           headers: {
@@ -693,3 +693,4 @@ const CustomSection = ({ section, index, customSections, setCustomSections }) =>
 };
 
 export default ResumeInputForm;
+

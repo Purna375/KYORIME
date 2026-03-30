@@ -24,6 +24,7 @@ import {
   IconArrowUp,
   IconFlame,
   IconSparkles,
+  IconLoader2,
 } from "@tabler/icons-react";
 
 import { createPortal } from "react-dom";
@@ -174,7 +175,7 @@ function Dashboard() {
       });
 
       // 5. Fetch Mock Interviews (New)
-      const interviewPromise = fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/interviews`, {
+      const interviewPromise = fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app/api'}/interviews`, {
         headers: { 'Authorization': `Bearer ${token}` }
       }).then(res => res.json()).catch(() => ({ success: false, data: [] }));
 
@@ -1890,7 +1891,7 @@ function Dashboard() {
                   whileHover={{ scale: 1.02, x: 5 }}
                   whileTap={{ scale: 0.98 }}
                 >
-                  <Link href="/dashboard/resumes" className="w-full p-3 flex items-center justify-between">
+                  <Link href="/dashboard/ai-tools/resume-builder" className="w-full p-3 flex items-center justify-between">
                     <div className="flex items-center">
                       <div className="bg-blue-500/20 p-2 rounded-lg mr-3">
                         <IconFileText className="w-5 h-5 text-blue-400" />
@@ -1926,4 +1927,5 @@ function Dashboard() {
 }
 
 export default Dashboard;
+
 

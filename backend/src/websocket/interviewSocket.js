@@ -18,7 +18,7 @@ const socketToInterview = new Map();
 function initializeSocket(server) {
   io = new Server(server, {
     cors: {
-      origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+      origin: process.env.FRONTEND_URL || 'https://kyorime-app.vercel.app',
       methods: ['GET', 'POST'],
       credentials: true,
     },

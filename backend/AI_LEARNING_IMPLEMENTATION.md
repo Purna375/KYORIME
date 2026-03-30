@@ -294,7 +294,7 @@ npm run dev
 
 **Generate Course Layout:**
 \`\`\`
-POST http://localhost:5000/api/ai-learning/generate-layout
+POST https://kyorime.vercel.app/api/ai-learning/generate-layout
 Headers: Authorization: Bearer <your-token>
 Body:
 {
@@ -309,7 +309,7 @@ Body:
 
 **Generate Course Content:**
 \`\`\`
-POST http://localhost:5000/api/ai-learning/courses/<course-id>/generate-content
+POST https://kyorime.vercel.app/api/ai-learning/courses/<course-id>/generate-content
 Headers: Authorization: Bearer <your-token>
 \`\`\`
 

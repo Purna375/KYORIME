@@ -388,7 +388,7 @@ SMTP_USER=your-email@gmail.com
 SMTP_PASS=your-app-password
 
 # Frontend URL for email links
-FRONTEND_URL=http://localhost:3000
+FRONTEND_URL=https://kyorime-app.vercel.app
 
 # Email Sending
 EMAIL_FROM=KALKI <noreply@kalki.com>

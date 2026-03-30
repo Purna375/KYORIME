@@ -26,7 +26,7 @@ export default function CompetitionViewPage() {
     useEffect(() => {
         const fetchCompetition = async () => {
             try {
-                const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/competitions/${compId}`);
+                const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app'}/api/competitions/${compId}`);
                 const data = await res.json();
                 if (data.success) {
                     setCompetition(data.data);
@@ -42,7 +42,7 @@ export default function CompetitionViewPage() {
 
     const publishCompetition = async () => {
         try {
-            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/competitions/${compId}/publish`, {
+            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app'}/api/competitions/${compId}/publish`, {
                 method: 'PATCH'
             });
             const data = await res.json();

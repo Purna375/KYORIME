@@ -67,7 +67,7 @@ export default function ResumeReadinessPage() {
             if (!token) return;
 
             try {
-                const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/resume-readiness/history`, {
+                const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app/api'}/resume-readiness/history`, {
                     headers: {
                         'Authorization': `Bearer ${token}`
                     }
@@ -347,7 +347,7 @@ export default function ResumeReadinessPage() {
                                                         confirmText: "Delete",
                                                         onConfirm: async () => {
                                                             try {
-                                                                const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/resume-readiness/${item.id}`, {
+                                                                const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app/api'}/resume-readiness/${item.id}`, {
                                                                     method: 'DELETE',
                                                                     headers: {
                                                                         'Authorization': `Bearer ${token}`
@@ -429,3 +429,4 @@ export default function ResumeReadinessPage() {
         </div>
     );
 }
+

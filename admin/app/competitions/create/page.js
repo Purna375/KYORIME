@@ -63,7 +63,7 @@ function CreateCompetitionContent() {
             console.log("Generating Competition:", formData);
 
             try {
-                const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/competitions/create`, {
+                const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app'}/api/competitions/create`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',

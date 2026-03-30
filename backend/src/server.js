@@ -71,10 +71,9 @@ const additionalOrigins = (process.env.ALLOWED_ORIGINS || '')
   .filter(Boolean);
 
 const staticLocalOrigins = [
-  'http://localhost:3000',
-  'http://localhost:3001',
-  'http://localhost:3002',
-  'http://localhost:3003',
+  'https://kyorime-app.vercel.app',
+  'https://kyorime-tnze.vercel.app',
+  'https://kyorime-tnze.vercel.app',
   'https://kyorime-app.vercel.app',
   'https://kyorime-tnze.vercel.app',
 ];
@@ -93,9 +92,9 @@ const corsOptions = {
     // Allow requests with no origin (like mobile apps, Postman, or server-to-server)
     if (!origin) return callback(null, true);
     
-    // In development, allow all localhost origins
+    // In development, allow loopback-origin requests
     if (process.env.NODE_ENV !== 'production') {
-      if (origin.startsWith('http://localhost:') || origin.startsWith('http://127.0.0.1:')) {
+      if (origin.startsWith('http://127.0.0.1:')) {
         return callback(null, true);
       }
     }
@@ -198,7 +197,7 @@ if (!isServerlessRuntime) {
   server.listen(PORT, () => {
     logger.info(`🚀 Server is running on port ${PORT}`);
     logger.info(`📝 Environment: ${process.env.NODE_ENV || 'development'}`);
-    logger.info(`🌐 CORS enabled for: ${process.env.FRONTEND_URL || 'http://localhost:3000'}`);
+    logger.info(`🌐 CORS enabled for: ${process.env.FRONTEND_URL || 'https://kyorime-app.vercel.app'}`);
     logger.info(`🎤 AI Mock Interview WebSocket ready`);
   });
 
