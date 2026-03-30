@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import { initializeSocket, disconnectSocket } from '@/lib/socket';
+import { disconnectSocket } from '@/lib/socket';
 
 const AuthContext = createContext({});
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://kyorime.vercel.app/api';
@@ -64,13 +64,6 @@ export const AuthProvider = ({ children }) => {
           localStorage.setItem('refresh_token', data.refreshToken);
         }
 
-        // Initialize WebSocket connection with the token
-        try {
-          initializeSocket(data.token);
-          console.log('WebSocket initialized successfully');
-        } catch (socketError) {
-          console.error('WebSocket initialization failed:', socketError);
-        }
       } else {
         if (response.status === 401) {
           console.warn('Backend sync failed (Unauthorized). Token may be expired.');

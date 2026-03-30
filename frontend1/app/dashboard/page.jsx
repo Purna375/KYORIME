@@ -72,6 +72,7 @@ function Dashboard() {
   const [skillProgress, setSkillProgress] = useState([]);
   const [learningPaths, setLearningPaths] = useState([]);
   const [dailyTasks, setDailyTasks] = useState([]);
+  const [dailyTaskMessage, setDailyTaskMessage] = useState("");
   const [isDataLoaded, setIsDataLoaded] = useState(false);
   const [isTaskGenerating, setIsTaskGenerating] = useState(false);
   const [realLeaderboardData, setRealLeaderboardData] = useState(null);
@@ -85,14 +86,18 @@ function Dashboard() {
   const handleGenerateTasks = async () => {
     setIsTaskGenerating(true);
     setDailyTasks([]); // Clear existing to show regeneration
+    setDailyTaskMessage("");
 
     try {
       const res = await dailyTaskAPI.generateTasks();
-      if (res.success && res.tasks) {
-        setDailyTasks(res.tasks);
+      if (res.success) {
+        const tasks = Array.isArray(res.tasks) ? res.tasks : [];
+        setDailyTasks(tasks);
+        setDailyTaskMessage(res.message || (tasks.length === 0 ? "No tasks available right now. Complete your profile and try again." : ""));
       }
     } catch (e) {
       console.error("Failed to generate", e);
+      setDailyTaskMessage("Failed to generate tasks. Please try again.");
     } finally {
       setIsTaskGenerating(false);
     }
@@ -506,14 +511,22 @@ function Dashboard() {
       // Fetch Real Daily Tasks
       try {
         const dtRes = await dailyTaskAPI.getTasks();
-        if (dtRes.success && dtRes.tasks && dtRes.tasks.length > 0) {
+        if (dtRes.success && Array.isArray(dtRes.tasks) && dtRes.tasks.length > 0) {
           setDailyTasks(dtRes.tasks);
+          setDailyTaskMessage("");
         } else {
           // Trigger generation if empty for the day
           const genRes = await dailyTaskAPI.generateTasks();
-          if (genRes.success && genRes.tasks) setDailyTasks(genRes.tasks);
+          if (genRes.success) {
+            const tasks = Array.isArray(genRes.tasks) ? genRes.tasks : [];
+            setDailyTasks(tasks);
+            setDailyTaskMessage(genRes.message || (tasks.length === 0 ? "No tasks available right now. Complete your profile and try again." : ""));
+          }
         }
-      } catch (e) { console.error("Error fetching tasks", e); }
+      } catch (e) {
+        console.error("Error fetching tasks", e);
+        setDailyTaskMessage("Unable to load daily tasks right now.");
+      }
 
       setIsDataLoaded(true);
     } catch (error) {
@@ -1789,6 +1802,8 @@ function Dashboard() {
               <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar space-y-3">
                 <AnimatePresence mode='wait'>
                   {dailyTasks.map((task, index) => {
+                    const priority = String(task.priority || 'medium').toLowerCase();
+                    const taskType = task.type || task.task_type || 'coding';
                     const priorityColors = {
                       high: 'bg-red-500 text-red-500',
                       medium: 'bg-yellow-500 text-yellow-500',
@@ -1809,7 +1824,7 @@ function Dashboard() {
                     };
 
                     // Fallback icon
-                    const Icon = icons[task.type] || <IconCode className="w-5 h-5 text-gray-400" />;
+                    const Icon = icons[taskType] || <IconCode className="w-5 h-5 text-gray-400" />;
 
                     return (
                       <motion.div
@@ -1818,7 +1833,7 @@ function Dashboard() {
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.9 }}
                         transition={{ delay: index * 0.05 }}
-                        className={`group relative bg-neutral-800/40 hover:bg-neutral-800/60 transition-all rounded-xl p-0 border-l-4 ${borderColors[task.priority.toLowerCase()] || 'border-gray-500'} border-y border-r border-white/5 cursor-pointer shadow-lg hover:shadow-2xl overflow-hidden`}
+                        className={`group relative bg-neutral-800/40 hover:bg-neutral-800/60 transition-all rounded-xl p-0 border-l-4 ${borderColors[priority] || 'border-gray-500'} border-y border-r border-white/5 cursor-pointer shadow-lg hover:shadow-2xl overflow-hidden`}
                       >
                         <Link href={`/dashboard/activity/${task.id}`} className="block p-4 w-full h-full">
                           {/* Hover Gradient Effect */}
@@ -1841,8 +1856,8 @@ function Dashboard() {
                                     {task.difficulty}
                                   </span>
                                 )}
-                                <span className={`text-[10px] font-black px-2 py-0.5 rounded uppercase tracking-wider bg-transparent ${priorityColors[task.priority.toLowerCase()]?.replace('bg-', 'text-') || 'text-gray-400'}`}>
-                                  {task.priority}
+                                <span className={`text-[10px] font-black px-2 py-0.5 rounded uppercase tracking-wider bg-transparent ${priorityColors[priority]?.replace('bg-', 'text-') || 'text-gray-400'}`}>
+                                  {task.priority || 'medium'}
                                 </span>
                               </div>
                             </div>
@@ -1855,7 +1870,7 @@ function Dashboard() {
                 {dailyTasks.length === 0 && (
                   <div className="h-full flex flex-col items-center justify-center text-center opacity-50">
                     <IconSparkles className="w-12 h-12 text-gray-600 mb-4" />
-                    <p className="text-sm font-bold text-gray-400">Click Generate to get your tasks</p>
+                    <p className="text-sm font-bold text-gray-400">{dailyTaskMessage || 'Click Generate to get your tasks'}</p>
                   </div>
                 )}
               </div>

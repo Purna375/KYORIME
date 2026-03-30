@@ -20,7 +20,7 @@ import {
   IconCheck,
 } from "@tabler/icons-react";
 import InterviewSettings from "./InterviewSettings";
-import { getSocket } from "@/lib/socket";
+import { getSocket, initializeSocket } from "@/lib/socket";
 import AlertDialog from "@/components/ui/AlertDialog";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -76,7 +76,16 @@ const InterviewInterface = ({ interviewData, onComplete, onClose }) => {
   // Initialize WebSocket
   useEffect(() => {
     try {
-      const socket = getSocket();
+      let socket;
+      try {
+        socket = getSocket();
+      } catch (socketError) {
+        if (!backendToken) {
+          throw socketError;
+        }
+        socket = initializeSocket(backendToken);
+      }
+
       socketRef.current = socket;
 
       // Log connection status
