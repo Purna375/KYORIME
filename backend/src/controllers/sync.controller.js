@@ -90,6 +90,25 @@ const syncUser = async (req, res) => {
       userData = existingUser;
     }
 
+    // Ensure canonical users row exists for features that FK to users.id (e.g., daily_tasks).
+    const { error: usersUpsertError } = await supabaseAdmin
+      .from('users')
+      .upsert({
+        id: user.id,
+        email: user.email,
+        full_name: userData?.full_name || fullName || user.user_metadata?.full_name || user.email,
+        role: 'student',
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'id' });
+
+    if (usersUpsertError) {
+      logger.error('Error syncing users table:', usersUpsertError);
+      return res.status(500).json({
+        success: false,
+        error: 'Failed to sync user account record',
+      });
+    }
+
     // Generate backend JWT tokens
     const tokens = generateTokens(user.id);
 
