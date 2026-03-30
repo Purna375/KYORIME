@@ -97,8 +97,7 @@ const syncUser = async (req, res) => {
         id: user.id,
         email: user.email,
         full_name: userData?.full_name || fullName || user.user_metadata?.full_name || user.email,
-        role: 'student',
-        updated_at: new Date().toISOString()
+        role: 'student'
       }, { onConflict: 'id' });
 
     if (usersUpsertError) {
